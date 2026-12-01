@@ -1,10 +1,21 @@
 /* All visual state is a pure function of scroll position. Text nodes are never
-   removed, reparented or reflowed during the sequence. */
+   removed or reparented. Only the surviving first phrase grows at the end. */
 const intro = document.querySelector('.intro');
 const stage = document.querySelector('.stage');
 const title = document.querySelector('.title-screen');
 const quotes = [...document.querySelectorAll('.quote')];
-const question = document.querySelector('.question');
+const lead = quotes[0];
+let quoteSize = 30, finalSize = 60;
+function measure(){
+  // Resolve responsive CSS sizes without reading layout on every scroll frame.
+  const probe = document.createElement('span');
+  probe.style.cssText = 'position:absolute;visibility:hidden;font-size:var(--quote-size)';
+  stage.append(probe);
+  quoteSize = parseFloat(getComputedStyle(probe).fontSize);
+  probe.style.fontSize = 'var(--final-size)';
+  finalSize = parseFloat(getComputedStyle(probe).fontSize);
+  probe.remove();
+}
 const endnote = document.querySelector('.endnote');
 const progress = document.querySelector('.reading-progress span');
 const clamp = n => Math.min(1, Math.max(0, n));
@@ -17,23 +28,28 @@ function render() {
   title.style.opacity = 1-ramp(p,.035,.085);
   quotes.forEach((quote, i) => {
     const start = .09 + i*.175;
-    // Appearance, a full-sentence reading pause, underline, then context fade.
+    // After a reading pause, paint and context fade share the same progress.
     const appear = ramp(p,start,start+.025);
-    const underline = ramp(p,start+.055,start+.105);
-    const context = 1-ramp(p,start+.125,start+.16);
+    const fill = ramp(p,start+.065,start+.15);
+    const context = 1-fill;
     const exit = i === 0 ? 1 : 1-ramp(p,.84,.90);
     quote.style.opacity = appear*exit;
-    quote.style.setProperty('--underline',underline);
-    quote.style.setProperty('--underline-reduced',underline > .5 ? 1 : 0);
+    quote.style.setProperty('--fill', `${fill*100}%`);
     quote.querySelectorAll('.context').forEach(el => el.style.opacity = context);
   });
-  question.style.opacity = ramp(p,.915,.96);
+  const grow = ramp(p,.90,.975);
+  lead.style.setProperty('--lead-size', `${quoteSize+(finalSize-quoteSize)*grow}px`);
+  lead.style.setProperty('--lead-weight', 600+300*grow);
+  lead.style.top = `${36+14*grow}%`;
+  lead.style.setProperty('--question-opacity', ramp(p,.92,.98));
   endnote.style.opacity = ramp(p,.95,.99);
   progress.style.transform = `scaleX(${p})`;
 }
 function requestRender(){if(!scheduled){scheduled=true;requestAnimationFrame(render)}}
 addEventListener('scroll',requestRender,{passive:true});
-addEventListener('resize',requestRender);
-new ResizeObserver(requestRender).observe(stage);
-document.fonts.ready.then(requestRender);
+function resize(){measure();requestRender()}
+addEventListener('resize',resize);
+new ResizeObserver(resize).observe(stage);
+document.fonts.ready.then(resize);
+measure();
 render();
