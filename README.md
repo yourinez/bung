@@ -12,16 +12,12 @@ python3 -m http.server 4173
 
 ## 구성
 
-- `index.html`: 타이틀, 네 개의 인터뷰 문장, 마지막 질문
-- `style.css`: 반응형 타이포그래피와 문장별 고정 배치
-- `script.js`: 스크롤 진행률에 따른 문장 표시, 붉은 형광펜, 주변 텍스트 페이드, 동시 페이드 및 기존 구절의 마지막 질문 전환
+- `index.html`: 네 개의 인터뷰 인용문, 기사 질문, 첫 인물 캡션
+- `style.css`, `script.js`: 스크롤과 동기화된 밑줄, 명암 전환, 질문 배치와 인물 포커스
+- `images/bungeoppang.webp`: 인물 소개를 위한 붕어빵 이미지
 
-강조 구절은 원래 문장 안에 남아 있습니다. 주변 텍스트는 삭제하지 않고 투명도만 조절하므로 스크롤 중 강조 구절의 위치와 문장 공간이 유지됩니다. 모든 시각 상태는 현재 스크롤 위치에서 계산되며 역방향 스크롤에서도 복원됩니다.
+스크롤 위치만으로 화면 상태를 계산하므로 반대 방향으로 스크롤해도 같은 장면으로 돌아갑니다. 시스템에서 모션 줄이기를 켜면 전환 장면의 지지직 효과를 끕니다. 실제 취재 본문은 인트로 다음에 이어 붙일 수 있습니다.
 
-실제 인물 소개와 취재 본문은 `index.html`의 인트로 다음 주석 위치에 이어 붙일 수 있습니다. 현재 저장소에는 인트로만 포함되어 있습니다.
+붕어빵 이미지는 내장 ImageGen으로 제작했습니다.
 
-## 검증 범위
-
-JavaScript 문법 및 문장 표시, 붉은 형광펜 완료, 구절 누적, 동시 페이드 및 기존 구절의 마지막 질문 전환, 역스크롤 상태 계산을 검증했습니다. 실제 브라우저의 시각 검수는 별도로 필요합니다.
-
-첫 번째 강조 구절은 처음부터 X축 중앙에 고정되어 있으며, 같은 DOM 요소를 확대해 세 줄 질문으로 이어집니다. 붉은 면과 흰색 글자는 동일한 진행률의 그라디언트로 채워지고 주변 문장은 동시에 사라집니다.
+> Photorealistic editorial cutout photograph of one Korean bungeoppang fish-shaped baked street pastry, viewed nearly from above, horizontal head left and fan tail right, authentic embossed fish scales and fin, irregular golden-brown crisp baked surface, soft neutral daylight, understated newspaper food photography. One whole pastry filling the frame with margin, sitting on genuinely transparent background, no other objects, no props, no lettering, no cast shadow.

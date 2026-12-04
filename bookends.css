@@ -1,0 +1,35 @@
+@font-face {
+  font-family:"Bookend Serif";
+  src:url("fonts/bookends.woff2") format("woff2");
+  font-weight:400;
+  font-display:swap;
+}
+.story-bookend {
+  background:#191a18;
+  color:#f6f4ed;
+  font:400 clamp(17px,1.7vw,24px)/1.8 "Bookend Serif","AppleMyungjo",serif;
+  font-synthesis:none;
+  word-break:keep-all;
+}
+.story-closing {background:white}
+.bookend-stage {padding:clamp(44px,9vh,90px) max(24px,8vw);box-sizing:border-box}
+.bookend-panel {margin:1em auto;max-width:37em;text-wrap:balance;text-align:center}
+.opening-copy p {margin:0}
+.opening-copy p+p {margin-top:1em}
+.story-bookend em {font:inherit;color:var(--accent)}
+.story-bookend .closing-bridge {font-size:clamp(19px,2.1vw,32px);line-height:1.75;color:#24231f}
+.closing-bridge em {color:#986822}
+.has-bookends .story-opening {height:210svh}
+.has-bookends .story-closing {height:322svh}
+.has-bookends .bookend-stage {
+  height:100svh;
+  position:sticky;
+  top:0;
+  display:grid;
+  place-items:center;
+}
+.has-bookends .bookend-panel {grid-area:1/1;opacity:0}
+@media (prefers-reduced-motion:no-preference) {
+  .has-bookends .opening-copy p:first-child {animation:opening-ink 550ms ease-out both}
+  @keyframes opening-ink {from {opacity:0} to {opacity:1}}
+}

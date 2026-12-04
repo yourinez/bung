@@ -6,31 +6,227 @@
 <meta name="description" content="붕어빵 틀 앞에 선 사람들의 말에서 시작하는 이야기.">
 <title>붕어빵 틀 앞에 서게 된 사람들</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="bookends.css">
+<script src="bookends.js" defer></script>
+<script src="images/pastry-tiles.js" defer></script>
 <script src="script.js" defer></script>
 </head>
 <body>
-<header class="masthead"><a href="#" aria-label="처음으로">붕어빵 틀 앞에 서게 된 사람들</a><span>인터뷰로 시작하는 이야기</span></header>
 <main>
+<section class="story-bookend story-opening" aria-label="기사 도입">
+  <div class="bookend-stage">
+    <div class="bookend-panel opening-copy">
+      <p>붕어빵 가게가 있는 곳을 찾아다니고, 붕어빵을 쉽게 사 먹을 수 있는 동네를 ‘<em>붕세권</em>’이라 부르는 사람들.</p>
+      <p>소비자에게 붕어빵 가게는 추운 겨울, 반가운 존재다.</p>
+    </div>
+    <p class="bookend-panel">그러나 붕어빵을 굽는 사장님들이 전한 이야기는 조금 달랐다.</p>
+  </div>
+</section>
 <section class="intro" aria-label="인터뷰 인트로">
 <div class="stage">
-<div class="title-screen">
-<p class="eyebrow">일과 사람에 관한 기록</p>
-<h1>붕어빵 틀 앞에<br>서게 된 사람들</h1>
-<p class="scroll-note">천천히 스크롤하며 읽어주세요</p>
-</div>
 <div class="quotes">
-<p class="quote q1"><span class="context">“고상하게 생겨서 </span><span class="emphasis"><span>이런 일</span></span><span class="question-part question-before">그들은 어쩌다</span><span class="question-part question-after">을 하게</span><span class="question-part question-below">되었을까?</span><span class="context"> 할 줄은 몰랐는데.”</span></p>
+<p class="quote q1"><span class="context">“고상하게 생겨서 </span><span class="emphasis"><span>이런 일</span></span><span class="context context-suffix"> 할 줄은 몰랐는데.”</span><span class="attribution">64세 · 붕어빵 장사 1년 차<br>주변인에게 들은 말을 회상하며</span></p>
 <p class="quote q2"><span class="context">“가족한테? 에이 뭘… </span><span class="emphasis"><span>얘기 안 했지</span></span><span class="context">.”</span></p>
 <p class="quote q3"><span class="context">“이거 하는지는 </span><span class="emphasis"><span>모르지예</span></span><span class="context">.”</span></p>
 <p class="quote q4"><span class="context">“아무래도 이 일이 </span><span class="emphasis"><span>위치가 좀 낮은</span></span><span class="context"> 그런 직업이잖아?”</span></p>
 </div>
 
-<p class="endnote">붕어빵 틀 앞에 선 사람들의 이야기</p>
+<h1 class="question" aria-label="그들은 어쩌다 붕어빵 사장이 되었을까">
+  <span class="part">1부</span>
+  <span class="question-prefix" aria-hidden="true">그들은 어쩌다</span>
+  <span class="question-line" aria-hidden="true"><span class="question-word">붕어빵 사장</span><span class="question-suffix">이 되었을까</span></span>
+</h1>
+<div class="fish-field" aria-hidden="true">
+  <img class="fish" style="--desktop-x:9%;--mobile-x:-14%;--y:14%" src="images/bungeoppang.webp" alt="">
+  <img class="fish" style="--desktop-x:88%;--mobile-x:114%;--y:22%" src="images/bungeoppang.webp" alt="">
+  <img class="fish" style="--desktop-x:-6%;--mobile-x:-32%;--y:59%" src="images/bungeoppang.webp" alt="">
+  <img class="fish" style="--desktop-x:107%;--mobile-x:139%;--y:65%" src="images/bungeoppang.webp" alt="">
+  <canvas class="fish fish-b-portrait" style="--desktop-x:13%;--mobile-x:-6%;--y:97%" width="800" height="640"></canvas>
+  <canvas class="fish fish-e" style="--desktop-x:68%;--mobile-x:63%;--y:80%" width="800" height="640"></canvas>
+</div>
+<div class="profile">
+  <h2>67세 A씨</h2>
+  <p>붕어빵 장사 20년 차</p>
+</div>
+<article class="interview" aria-label="A씨 인터뷰">
+  <blockquote>“이것저것 많이 했지.”</blockquote>
+  <div class="interview-copy">
+    <p>지하철역 앞에서 붕어빵을 파는 A씨. 올해로 붕어빵 장사를 한 지 20년이 되었다.</p>
+    <p>붕어빵을 굽기 전, A씨는 전혀 다른 일을 했다.</p>
+  </div>
+</article>
+<section class="jobs" aria-label="A씨가 경험했던 직업">
+  <span>식당 직원</span>
+  <span>경리 사무직</span>
+  <span>슈퍼마켓 직원</span>
+  <span>부동산업</span>
+  <span>···</span>
+</section>
+<canvas class="job-pixels" aria-hidden="true"></canvas>
+<section class="crisis" aria-label="1997년 외환위기">
+  <p>1997</p><h2>IMF</h2><p>외환위기</p>
+</section>
 <div class="reading-progress" aria-hidden="true"><span></span></div>
 </div>
 </section>
-<!-- 실제 인물 소개와 취재 원고는 이 지점 이후에 연결합니다. -->
+<article class="account" aria-label="외환위기 이후 A씨의 이야기">
+  <p>1997년, IMF 외환위기는 수많은 사람의 생업을 뒤흔들었다. 일자리를 잃거나 하던 사업을 접고 새로운 생계 수단을 찾아야 하는 사람들이 늘어났다.</p>
+  <p>당시 부동산업에 종사했던 A씨 역시 외환위기를 겪었다. 이후 여러 직업을 거치며 생업을 이어갔다.</p>
+  <p>여러 일을 거쳐 붕어빵 틀 앞에 선 A씨는 어느덧 20년째 같은 일을 하고 있다.</p>
+  <p>A씨는 가족에게 붕어빵 장사를 한다는 사실을 따로 이야기하지 않았다고 한다.</p>
+<div class="quote-flow family-flow">
+  <div class="family-scene"><div class="quote-pin">
+  <figure class="family-quotes">
+    <blockquote>“가족한테? 에이 뭘… 얘기 안 했지.”</blockquote>
+    <blockquote class="family-reply">“뭘 얘기를 해. 그냥 하는 거지.”</blockquote>
+    <figcaption>67세 A씨 · 붕어빵 장사 20년 차</figcaption>
+  </figure></div>
+  </div>
+  <div class="family-follow">
+  <p>겨울철 거리에서 반가운 존재로 여겨지는 붕어빵 가게. 그러나 취재에서 만난 판매자들이 전한 주변의 시선은 사뭇 달랐다.</p>
+  <p>지난해 붕어빵 장사를 시작한 B씨는 지인으로부터 이런 말을 들었다.</p>
+  </div>
+</div>
+</article>
+<section class="second-intro" aria-label="B씨 인물 소개">
+  <div class="stage second-stage">
+    <div class="profile profile-b">
+      <h2>64세 B씨</h2>
+      <p>붕어빵 장사 1년 차</p>
+    </div>
+  </div>
+</section>
+<div class="quote-flow opening-flow">
+<div class="b-quote-scene"><div class="quote-pin">
+  <figure class="b-opening">
+    <blockquote>“고상하게 생겨서 <span>이런 일</span> 할 줄은 몰랐는데.”</blockquote>
+    <figcaption>64세 B씨 · 붕어빵 장사 1년 차<br>주변인에게 들은 말</figcaption>
+  </figure></div>
+</div>
+<article class="account b-account" aria-label="B씨의 이야기">
+  <p>약 10년간 수선 일을 해온 B씨(64). 수선집을 운영하던 B씨는 지난해 10월부터 붕어빵 장사를 시작했다.</p>
+  <p>수선집의 장사가 잘되지 않던 때, 지인이 붕어빵 장사를 권했다. 별도의 점포를 마련할 필요 없이 기존 수선집 공간을 활용할 수 있었기에 장사를 시작하기도 수월했다.</p>
+  <p>이전에 분식 장사를 했던 경험도 있었다. 조리와 판매를 동시에 해야 하는 붕어빵 장사는 B씨에게 완전히 낯선 일이 아니었다.</p>
+  <p>B씨는 붕어빵 장사의 사회적 위치에 대해서도 언급했다.</p>
+<div class="quote-flow observation-flow">
+  <div class="b-observation-quote"><div class="quote-pin">
+    <figure class="b-observation-figure">
+      <blockquote class="b-closing">“아무래도 이 일이 <span>위치가 좀 낮은</span> 그런 직업이잖아?”</blockquote>
+      <figcaption>64세 B씨 · 붕어빵 장사 1년 차</figcaption>
+    </figure></div>
+  </div>
+  <div class="b-observation-notes">
+    <p>붕어빵 장사를 시작한 이후 B씨는 자신의 외모와 직업이 어울리지 않는다는 이야기를 여러 차례 들었다. B씨는 붕어빵 장사가 사회적으로 다소 낮은 위치의 직업으로 여겨지기 때문인 것 같다고 설명했다.</p>
+    <p>약 10년간 수선집을 운영해 온 B씨에게 붕어빵 장사는 생업을 이어가기 위해 시작한 또 하나의 일이었다. 하지만 주변 사람들에게는 다소 의외의 선택으로 받아들여졌다.</p>
+  </div>
+</div>
+</article>
+</div>
+<section class="chapter-transition" aria-label="1부 마무리와 2부 시작">
+  <div class="stage chapter-stage">
+    <!-- Temporary quote for interaction review, pending transcript verification. -->
+    <figure class="rank-quote">
+      <blockquote><span class="rank-context">“아무래도 있지, 직업에 </span><span class="rank-origin">귀천</span><span class="rank-context">이. 내가 해보니까 그렇더라고.”</span></blockquote>
+      <figcaption>64세 B씨 · 붕어빵 장사 1년 차</figcaption>
+    </figure>
+    <div class="rank-morph" aria-hidden="true"></div>
+    <p class="bias-result" aria-hidden="true">선입견</p>
+    <p class="bias-sentence"><span class="bias-lead">직업에 대한 사회적 </span><span class="bias-unit"><span class="bias-slot">선입견</span><span class="bias-tail">을</span></span><span class="bias-tail"> 마주한 두 사장님.</span></p>
+    <div class="bridge-lines">
+      <p>사회적 시선으로부터 자유롭지 못한 직업.</p>
+      <p>그러나 사장님에게서 뜻밖의 대답이 돌아왔다.</p>
+    </div>
+    <!-- Dialogue copy is provisional pending transcript verification. -->
+    <div class="bridge-dialogue">
+      <p class="dialogue-question">붕어빵 장사를 하면서 좋은 점은 뭐예요?</p>
+      <p class="dialogue-answer">
+        <span class="answer-surface" aria-hidden="true"></span>
+        <span class="answer-anchor">자유</span><span class="answer-bang">!</span><span class="answer-context"> 내가 하고 싶은 대로 할 수 있잖아. 내 마음대로 하는 거지.</span>
+      </p>
+    </div>
+    <span class="freedom-live" aria-hidden="true">자유</span>
+    <header class="chapter-two">
+      <p class="part">2부</p>
+      <h2 id="chapter-two-title"><span class="title-anchor">자유</span><span class="title-completion">로운 사장님</span></h2>
+    </header>
+  </div>
+</section>
+<div class="day-reading">
+  <article class="account day-account" aria-labelledby="chapter-two-title">
+    <p>주변의 평가와 달리, A씨가 자신의 일에서 중요하게 여긴 것은 자유였다.</p>
+    <p>여러 직업을 거쳐온 A씨가 붕어빵 장사의 가장 큰 장점으로 꼽은 것은 자신의 노동을 스스로 결정할 수 있다는 점이었다.</p>
+    <h3>1. 자유로운 하루</h3>
+    <p>장시간 야외에서 일해야 하고, 수입도 일정하지 않은 붕어빵 장사. 그럼에도 A씨는 자신의 근무시간을 스스로 결정할 수 있다는 점을 장점으로 꼽았다.</p>
+    <p>수입이나 안정성뿐만 아니라 자신의 시간과 일상을 스스로 운영할 수 있다는 점도 A씨에게는 중요한 직업 선택의 조건이었다.</p>
+    <p>그렇다면 자유롭게 출퇴근하는 A씨의 하루는 어떤 모습일까?</p>
+  </article>
+</div>
+<section class="time-track day-clock" aria-label="A씨의 하루 일과">
+  <div class="time-stage">
+<ol class="day-timeline" aria-label="A씨의 하루 일과">
+  <li><span>09:00</span><span>영업 준비 및 청소</span></li>
+  <li><span>오후</span><span>붕어빵 판매</span></li>
+  <li><span>23:00</span><span>판매 종료 및 정리</span></li>
+  <li><span>24:00</span><span>퇴근</span></li>
+</ol>
+    <div class="time-reading"><p><strong>15시간</strong>영업 준비부터 퇴근까지</p></div>
+  </div>
+</section>
+<div class="day-reading day-clock-copy">
+  <article class="account day-account">
+    <p>오전 9시부터 시작되는 영업 준비. 밤 11시에 판매를 마치고도 청소와 정리가 남아 있다. A씨의 하루 일과가 끝나는 시각은 자정이다.</p>
+    <p>출퇴근 시간을 스스로 결정할 수 있다는 자유가 반드시 짧은 노동시간을 의미하는 것은 아니었다.</p>
+    <p>그렇다면 사장님은 어떤 기준으로 하루의 장사를 마칠까?</p>
+  </article>
+</div>
+<section class="sales-story" aria-label="하루의 판매량과 비용">
+  <div class="sales-screen">
+    <header class="sales-header">
+      <div class="sales-stats"></div>
+      <div class="sales-phase" hidden><span></span><i aria-hidden="true"></i></div>
+      <p class="sales-key"></p>
+    </header>
+    <div class="sales-plot"></div>
+
+  </div>
+  <div class="sales-notes"></div>
+</section>
+<section class="sales-end" aria-label="자유로운 하루에서 어디에 설 것인가로">
+  <div>
+    <p>언제든 장사를 마칠 <em>자유</em>가 있지만, 생계를 위해 그 자유를 미뤄야 하는 현실.</p>
+    <p>자신의 하루를 스스로 운영할 수 있게 되기까지도 적지 않은 과정이 있었다.</p>
+    <h3 id="place-title">2. 어디에 설 것인가</h3>
+  </div>
+</section>
+<section class="place" aria-labelledby="place-title">
+<div class="place-track ads"><div class="place-pin"><div class="place-copy ads-intro"><p>사장님들이 이야기한 자유는 붕어빵 창업을 권유하는 공급업체들이 내세우는 매력이기도 하다.</p></div><small>공급업체 창업 광고 문구 재현</small>
+<b class="ad-strip">무자본 창업!</b><b class="ad-strip">노점 &amp; 샵인샵 모두 가능</b><b class="ad-strip">기계 무상 임대</b><b class="ad-strip">천막 세트 지원</b><b class="ad-strip">기술 전수</b><b class="ad-strip">설치에서 기술 전수까지 완벽 지원</b><b class="ad-strip">원하는 방식으로 시작하세요!</b>
+</div><div class="supplier-notes">
+<article><p>천막과 리어카, 조리 설비부터 반죽과 앙금까지. 붕어빵 창업을 전문으로 하는 업체들은 장사에 필요한 설비와 식재료를 한꺼번에 공급한다.</p></article>
+<article id="supplier-report"><p>기계 설치와 기술 전수는 물론, 장사할 자리까지 알아봐 주는 업체도 있다.</p><p>장사를 시작하는 데 필요한 대부분의 과정을 업체를 통해 해결할 수 있는 셈이다.</p></article></div></div>
+<div class="place-track witness"><div class="place-pin"><canvas class="c-portrait" width="800" height="640"></canvas><p class="c-id">C씨<br>남양주에서 붕어빵 노점 운영</p><div class="c-chat" aria-label="C씨 채팅 인터뷰"><div class="messages"></div></div>
+<p class="discovery">추운 겨울, 사람들의 마음을 따뜻하게 해주는 반가운 붕어빵.</p><p class="discovery">그러나 노점을 바라보는 시선은 그리 따뜻하지 않았다.</p><h4>불법과 생계 사이</h4></div></div>
+<div class="place-dark"><div class="place-copy"><p>필요한 영업신고나 도로점용허가 없이 운영되는 노점은 단속의 대상이 된다.</p><p>임대료와 세금을 부담하며 가게를 운영하는 인근 자영업자들과의 갈등도 발생한다.</p><p>누군가에게는 생계를 위한 일터지만, 누군가에게는 불법 영업이 이루어지는 공간이다.</p><p>신고가 이어지면 공무원이 찾아오고, 장사하던 자리를 옮겨야 하는 경우도 있다.</p><p>C씨는 장사할 자리를 찾아 여러 상가를 돌아다녔지만 번번이 거절당했다.</p><p class="refusal-intro">장사할 자리를 구하는 과정에서 마주하는 거절들.</p></div></div>
+<div class="place-track search"><div class="place-pin"><div class="refusals"></div></div></div>
+<div class="place-track place-profile"><div class="place-pin"><canvas class="c-portrait" width="800" height="640" aria-hidden="true"></canvas><p class="c-id">D씨<br>인천에서 붕어빵 가게 운영</p></div></div>
+<div class="place-copy"><p>허가받지 않은 노점 영업을 접고 점포로 옮긴 D씨도 있다.</p><p>장사할 자리는 마련했지만, 매달 약 150만 원의 월세를 부담해야 한다.</p><p>장사를 하지 않는 날에도 월세는 나간다.</p></div>
+<div class="place-copy"><p>길거리에서 붕어빵을 굽는 A씨와 기존 수선집의 한편에서 붕어빵을 굽는 B씨.</p><div class="workplaces"></div><p>같은 붕어빵 장사지만, 두 사람에게 주어진 공간적 조건은 달랐다.</p><p>B씨는 이미 운영하고 있던 수선집을 활용해 붕어빵 장사를 시작할 수 있었다.</p></div>
+<div class="place-copy"><p>공급업체는 원하는 방식으로 장사를 시작할 수 있다는 자유를 내세웠다.</p><p>하지만 그 자유를 누릴 수 있는 조건은 사람마다 달랐다.</p></div>
+</section>
+<section class="story-bookend story-closing" aria-label="기사 마무리">
+  <div class="bookend-stage">
+    <p class="bookend-panel closing-bridge">자유롭게 일하기 위해서는<br>먼저 그 자유를 <em>허락하는 공간</em>이 필요했다.</p>
+    <p class="bookend-panel">누군가에게는 의외의 직업이었고,<br>누군가에게는 낮은 위치의 직업이었다.</p>
+    <p class="bookend-panel">그러나 직업을 바라보는 타인의 기준과<br>그 직업을 선택한 사람의 기준은 달랐다.</p>
+    <p class="bookend-panel">수입과 안정성, 사회적 위치뿐만 아니라<br><em>자신의 노동을 스스로 결정할 수 있다는 것.</em></p>
+    <p class="bookend-panel">우리가 만난 붕어빵 사장님의 직업 선택에는<br>그런 가치도 있었다.</p>
+  </div>
+</section>
+<link rel="stylesheet" href="time.css"><script src="time.js" defer></script>
+<link rel="stylesheet" href="place.css"><script src="place-report.js" defer></script><script src="place.js" defer></script>
+<script src="sales-data.js"></script>
+<script src="sales-outline.js"></script>
+<script src="sales.js" defer></script>
 </main>
-<noscript><style>.question-part{display:none!important}.intro{height:auto}.stage{height:auto;position:relative;padding:20vh 24px}.title-screen,.quote,.question,.endnote{position:static;transform:none;opacity:1;margin:4rem auto}.quotes{position:static}.quote{white-space:normal}.scroll-note,.reading-progress{display:none}</style></noscript>
 </body>
 </html>
