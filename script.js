@@ -342,7 +342,10 @@ function renderSecondIntro() {
   for (const {node,x,y} of fish) {
     node.style.left = `${x}%`;
     node.style.top = `${y}%`;
-    node.style.opacity = node === portraitB ? 1 : node === canvas ? (1-fill) : 1-.62*pan;
+    // A's pastry leaves with the others once B starts to darken, and B's
+    // growing silhouette sits above every other pastry.
+    node.style.opacity = node === portraitB ? 1 : node === canvas ? (1-.62*pan)*(1-ramp(travel,2.48,3.1)) : 1-.62*pan;
+    node.style.zIndex = node === portraitB ? 3 : '';
     node.style.setProperty('--shake','0px');
   }
 
