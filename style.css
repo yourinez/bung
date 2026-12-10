@@ -821,3 +821,15 @@ html:not(.is-interactive) .chapter-two .part {position:static;transform:none}
 /* Body copy after a pinned quote keeps the same measure as the article. */
 .b-observation-notes,.family-follow {max-width:min(73vw,34rem);justify-self:start}
 @media(max-width:650px){.b-observation-notes,.family-follow{max-width:none}}
+
+/* 3부 opening: an interview moment, not chat bubbles */
+.freedom-transition .chapter-stage {background-image:radial-gradient(120% 90% at 50% 45%,rgba(255,246,220,calc(.28 * var(--glow,0))),rgba(255,246,220,0) 60%)}
+.bridge-dialogue {justify-items:center;text-align:center;gap:clamp(22px,5svh,48px)}
+.bridge-dialogue p {padding:0;max-width:100%}
+.dialogue-question {background:none;color:rgba(36,35,31,.72);border-radius:0;font-weight:500;font-size:.72em;letter-spacing:-.01em}
+.dialogue-question::before {display:none}
+.dialogue-answer {justify-self:center;font-size:clamp(56px,9vw,128px);font-weight:850;line-height:1.1;letter-spacing:-.06em}
+.answer-surface::after {display:none}
+.bridge-dialogue {gap:clamp(8px,2svh,20px)}
+.dialogue-question {font-size:clamp(20px,2.4vw,32px)!important;font-weight:600;color:rgba(36,35,31,.82)}
+.is-interactive .chapter-stage .bridge-dialogue {top:43%}

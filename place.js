@@ -26,6 +26,16 @@ function renderRefusals(pin,t){
    p.style.setProperty('--y',(-age*gap)+'px');
    p.style.setProperty('--s',Math.max(.62,1-age*.07)*(1+.16*hit));
  });
+ // When a new refusal lands (scrolling forward), give it a short thud and a
+ // brief signal glitch. Time-based, so it plays once rather than with scroll.
+ const landed=shown.filter(v=>v>=1).length;
+ if(landed>(refusals._landed||0)&&landed>0){
+   const line=lines[landed-1];
+   for(const [el,cls] of [[refusals,'is-thud'],[line,'is-glitch']]){
+     el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+   }
+ }
+ refusals._landed=landed;
 }
 const chat=document.querySelector('.messages');
 for(const [speaker,text] of placeReport.chat){const p=document.createElement('p');p.className=speaker;p.textContent=text;chat.append(p)}

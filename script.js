@@ -459,7 +459,8 @@ function renderDialogue(travel,bounds,chapterStage) {
   const cover = ramp(travel,5.80,6.52);
   const release = ramp(travel,6.53,7.12);
   const assemble = ramp(travel,7.23,7.95);
-  chapterStage.style.backgroundColor = color([27,28,26],[232,188,85],warm);
+  chapterStage.style.backgroundColor = color([27,28,26],[226,184,88],warm);
+  chapterStage.style.setProperty('--glow',warm);
   reveal(question,ramp(travel,4.16,4.52)*(1-ramp(travel,5.06,5.38)));
   const response = ramp(travel,4.55,4.95);
   reveal(answer,response);
@@ -481,12 +482,14 @@ function renderDialogue(travel,bounds,chapterStage) {
   const x = rect.left-bounds.left;
   const y = rect.top-bounds.top;
   surface.style.inset = 'auto';
-  surface.style.left = `${mix(0,-x-1,cover)}px`;
-  surface.style.top = `${mix(0,-y-1,cover)}px`;
-  surface.style.width = `${mix(rect.width,bounds.width+2,cover)}px`;
-  surface.style.height = `${mix(rect.height,bounds.height+2,cover)}px`;
-  surface.style.borderRadius = `${.8*(1-cover)}em`;
-  surface.style.setProperty('--answer-tail',1-ramp(cover,0,.67));
+  // No speech bubble: the page itself fades from warm yellow to white.
+  surface.style.left = `${-x-1}px`;
+  surface.style.top = `${-y-1}px`;
+  surface.style.width = `${bounds.width+2}px`;
+  surface.style.height = `${bounds.height+2}px`;
+  surface.style.borderRadius = '0';
+  surface.style.setProperty('--answer-tail',0);
+  surface.style.opacity = cover;
 
   const from = anchor.getBoundingClientRect();
   const destination = titleAnchor.getBoundingClientRect();
