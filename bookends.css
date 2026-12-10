@@ -33,3 +33,12 @@
   .has-bookends .opening-copy p:first-child {animation:opening-ink 550ms ease-out both}
   @keyframes opening-ink {from {opacity:0} to {opacity:1}}
 }
+.story-closing {background:#1b1c1a}
+.has-bookends .story-closing {height:208svh}
+
+.sales-follow {background:white;color:#24231f}
+.sales-follow .bookend-stage {padding-inline:0}
+.sales-follow .day-account {text-align:left;padding-bottom:0}
+.sales-follow blockquote {padding-inline:24px;font-size:clamp(9px,2.85vw,29px);font-weight:400;line-height:1.6;white-space:nowrap}
+.has-bookends .sales-follow {height:290svh}
+.has-bookends .sales-follow .day-account {justify-self:start}

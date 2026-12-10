@@ -1,0 +1,33 @@
+@font-face {
+  font-family:"Article Serif";
+  src:url("fonts/article.woff2") format("woff2");
+  font-weight:400 900;
+  font-display:swap;
+}
+:root {--serif:"Article Serif",serif;--sans:var(--serif);font-synthesis:none}
+main,main :is(h1,h2,h3,h4,p,span,strong,b,em,a,small,figcaption,blockquote,article,li) {
+  font-family:"Article Serif",serif !important;
+  font-synthesis:none;
+}
+main :is(p,blockquote) :is(strong,b,em) {font-weight:inherit}
+main :is(.place-copy p,.supplier-notes p,.day-account p,.sales-notes p,.messages p) {font-weight:400}
+.day-account .day-heading {margin-top:clamp(3rem,9svh,6rem)}
+.sales-screen .cost-note {
+  position:absolute;
+  z-index:2;
+  left:50%;
+  bottom:16%;
+  transform:translate3d(-50%,var(--slide,100%),0);
+  opacity:0;
+  pointer-events:none;
+  width:max-content;
+  max-width:calc(100% - 48px);
+  background:#1b1c1a;
+  border-color:#1b1c1a;
+  color:#f8f5eb;
+  font-size:clamp(20px,3vw,36px);
+  text-align:center;
+  padding:.55em 1.05em;
+}
+
+.sales-screen .cost-note:last-of-type {background:#e8bc55;color:#24231f}

@@ -792,3 +792,11 @@ html:not(.is-interactive) .chapter-two .part {position:static;transform:none}
 .sales-end>div {gap:0}
 .sales-end>div>* {grid-area:1/1}
 .sales-end h3 {margin:0}
+.is-interactive .chapter-transition {height:415svh}
+.is-interactive .freedom-transition {height:560svh}
+.freedom-transition .stage {background:#1b1c1a}
+.part-two-title {min-height:66svh;display:grid;align-content:center;text-align:center;background:white;color:#24231f;padding:24px;font-family:var(--serif)}
+.part-two-title h2 {margin:0;font-size:clamp(30px,6vw,76px);word-break:keep-all}
+.part-two-title p {margin:0 0 .5em}
+.is-interactive .part-two-title+.day-reading {margin-top:0}
+.sales-plot canvas {aspect-ratio:697/356}

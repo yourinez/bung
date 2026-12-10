@@ -120,7 +120,7 @@ pastry.onload = () => {
   }
   requestRender();
 };
-pastry.src='images/bungeoppang.webp';
+pastry.src='images/bungeoppang-sales.png';
 
 function drawPortrait(t, surface=canvas) {
   if(!fragments.length || lastDraw.get(surface)===t) return;
@@ -171,6 +171,11 @@ function render() {
   }
   previousViewHeight = viewHeight;
   previousTravel = travelled;
+  const freedom = document.querySelector('.freedom-transition');
+  if (freedom) {
+    const bounds = freedom.firstElementChild.getBoundingClientRect();
+    if (bounds.height) renderDialogue(3.72-freedom.getBoundingClientRect().top/bounds.height,bounds,freedom.firstElementChild);
+  }
   if (familyScene) renderFamilyQuotes();
   if (bOpening && bObservationQuote) renderBQuotes();
   if (secondIntro && renderSecondIntro()) return;
@@ -409,7 +414,7 @@ function renderChapterTransition() {
   const transitionOut = ramp(travel,2.72,3.10);
   reveal(sentence,fit>0 ? 1-transitionOut : 0);
   if (exchange===1) reveal(result,1-transitionOut);
-  renderDialogue(travel,bounds);
+
   sentence.style.setProperty('--bias-lead-opacity',ramp(fit,.60,.96));
   sentence.style.setProperty('--bias-tail-opacity',ramp(fit,.83,1));
   result.style.left = `${mix(bounds.width/2,target.left+target.width/2-bounds.left,fit)}px`;
@@ -457,8 +462,7 @@ function renderChapterTransition() {
   }
 }
 
-function renderDialogue(travel,bounds) {
-  const lines = chapterStage.querySelector('.bridge-lines');
+function renderDialogue(travel,bounds,chapterStage) {
   const question = chapterStage.querySelector('.dialogue-question');
   const answer = chapterStage.querySelector('.dialogue-answer');
   const surface = answer.querySelector('.answer-surface');
@@ -471,15 +475,13 @@ function renderDialogue(travel,bounds) {
   const release = ramp(travel,6.53,7.12);
   const assemble = ramp(travel,7.23,7.95);
   chapterStage.style.backgroundColor = color([27,28,26],[232,188,85],warm);
-  reveal(lines,ramp(travel,2.85,3.22)*(1-warm));
-  reveal(lines.lastElementChild,ramp(travel,3.24,3.62));
   reveal(question,ramp(travel,4.16,4.52)*(1-ramp(travel,5.06,5.38)));
   const response = ramp(travel,4.55,4.95);
   reveal(answer,response);
   reveal(answer.querySelector('.answer-context'),1-ramp(travel,5.42,5.72));
   reveal(answer.querySelector('.answer-bang'),1-release);
   reveal(title,assemble);
-  const lift = ramp(travel,8.04,8.76);
+  const lift = 0;
   const titleScale = mix(1,.48,lift);
   title.style.top = `${mix(50,14,lift)}%`;
   title.style.transform = `translate(-50%,-50%) scale(${titleScale})`;

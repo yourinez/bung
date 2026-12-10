@@ -1,31 +1,23 @@
 (() => {
   const d=salesInterview, units=Math.round(d.hours*d.hourlyUnits), n=Math.ceil(units/d.bundle);
-  const per=d.price/d.bundle, share=d.retainedShare;
+  const per=d.price/d.bundle, share=d.costs.at(-1)[1]/100;
   const fmt=x=>Math.round(x).toLocaleString('ko-KR'), money=x=>fmt(x)+'원';
   const [low,high]=d.reportedRevenue, man=x=>fmt(x/10000);
   const root=document.querySelector('.sales-story'), screen=root.firstElementChild;
   const plot=root.querySelector('.sales-plot'), stats=root.querySelector('.sales-stats'), key=root.querySelector('.sales-key');
-  stats.innerHTML=[d.seller+' · 경과 시간','누적 판매량 추정','누적 매출 추정'].map(s=>'<div><span>'+s+'</span><b></b></div>').join('');
+  stats.innerHTML=['경과 시간','누적 판매량 추정','누적 매출 추정'].map(s=>'<div><span>'+s+'</span><b></b></div>').join('');
   const figures=[...stats.querySelectorAll('b')];
   const notes=[
-    [d.seller+'가 전한 하루 매출은 '+man(low)+'만~'+man(high)+'만 원. 붕어빵으로 환산하면 약 '+fmt(low/per)+'~'+fmt(high/per)+'개에 달한다.'],
-    ['그러나 매출이 모두 사장님의 몫이 되는 것은 아니다. '+d.seller+'는 장사를 하며 느끼는 어려움 중 하나로 재료비 상승을 꼽았다.'],
-    [d.bundle+'개에 '+money(d.price)+'인 붕어빵. 한 마리의 가격은 약 '+money(per)+'이다.',
-      d.seller+'는 매출의 '+(share===.5?'절반 정도':fmt(100*share)+'% 정도')+'가 남는다고 말했다. 붕어빵 한 마리를 팔아 남는 돈은 약 '+money(per*share)+'인 셈이다.'],
-    ['재료비가 오르면서 붕어빵의 판매 가격도 올랐다. 그러나 가격을 올린다고 해서 사장님의 수입이 그만큼 늘어나는 것은 아니다.'],
-    ['가격을 확인하고 그대로 발길을 돌리는 손님들.',
-      d.seller+'는 가격이 오른 뒤 붕어빵을 사지 않고 떠나는 손님이 많다고 말했다.'],
-    ['원하는 시간에 장사를 마치고 집에 돌아갈 수 있다는 것.',
-      '그러나 일한 시간만큼의 수입이 보장되는 것은 아니다.'],
-    ['2026년 최저시급은 10,320원. 하루 8시간을 일하면 82,560원이다.',
-      '붕어빵 한 마리를 팔아 약 333원이 남는다면, 이 금액을 얻기 위해 하루 약 248마리를 팔아야 한다.',
-      '취재에서 확인한 판매가격과 매출에서 남는 몫을 기준으로 한 추산이다.'],
-    ['손님이 적은 날에는 8시간을 일하고도 최저임금에 해당하는 금액조차 남기지 못할 수 있다.',
-      '일찍 장사를 마칠 수는 있지만, 그만큼 수입을 포기해야 할 수도 있다.']
+    ['취재를 통해 파악한 붕어빵 가게의 하루 매출은 '+man(low)+'만~'+man(high)+'만 원 수준이다.'],
+    ['붕어빵 3개 가격은 2,000원, 한 마리 가격은 약 667원이다.'],
+    ['붕어빵 한 개를 팔아 약 267원이 남는다. 하루 매출 15만~20만 원을 기준으로 하면 순수익은 약 6만~8만 원이다.'],
+    ['8시간 일한다고 가정하면 시간당 약 7,500~10,000원을 남긴다.',
+     '이는 2026년 최저임금 10,320원과 비슷하거나 그보다 낮다.',
+     '최저임금 8시간분인 82,560원을 남기려면 약 310개를 팔아야 한다.']
   ].map((paras,index)=>{
     const box=document.createElement('article');
     paras.forEach(text=>{const p=document.createElement('p');p.textContent=text;box.append(p)});
-    if(index===6){
+    if(index===3){
       const source=document.createElement('a');
       source.className='wage-source';
       source.href='https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20250800121';
@@ -34,8 +26,18 @@
     }
     root.lastElementChild.append(box);return box;
   });
-  const fish=Array.from({length:n},(_,i)=>{
-    const img=document.createElement('canvas');img.width=180;img.height=90;img.id='sale-fish-'+i;plot.append(img);return img;
+  const costNotes=d.costs.map(([label,percent])=>{
+    const box=document.createElement('article');
+    box.className='cost-note';
+    box.textContent=label+' '+percent+'%';
+    screen.append(box);
+    return box;
+  });
+  const costStep=.46;
+  const finalHold=.26;
+  const comparisonCount=Math.ceil(Math.ceil(82560/(per*share))/d.bundle);
+  const fish=Array.from({length:Math.max(n,comparisonCount)},(_,i)=>{
+    const img=document.createElement('canvas');img.width=180;img.height=92;img.id='sale-fish-'+i;plot.append(img);return img;
   });
   // Select a staggered lattice inside the photographed alpha mask. Both axes
   // use the same source coordinate system, preserving the head/tail proportions.
@@ -63,20 +65,10 @@
     }
   }
   const outline=makeOutline();
-  const cut=Math.round(n*(1-share)),cols=8,rows=Math.ceil(n/cols);
+  const cols=8,rows=Math.ceil(n/cols);
   const clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,t)=>a+(b-a)*t;
   const easing=x=>{const t=clamp(x);return t*t*(3-2*t)};
-  const cost=[133,119,103], gold=[233,182,71];
-  const phase=root.querySelector('.sales-phase');
-  const ending=document.querySelector('.sales-end');
-  const closingPanels=ending.firstElementChild.children;
-  // These paths illustrate missed opportunities, without assigning a sales value to them.
-  const departures=new Map();
-  const order=fish.map((_,i)=>({i,seed:Math.sin((i+1)*78.233)*43758.5453}))
-    .sort((a,b)=>(a.seed-Math.floor(a.seed))-(b.seed-Math.floor(b.seed)))
-    .slice(0,Math.ceil(n*.26));
-  order.forEach(({i},k)=>departures.set(i,k/order.length));
-  const source=new Image();source.onload=render;source.src='images/bungeoppang.webp';
+  const source=new Image();source.onload=render;source.src='images/bungeoppang-sales.png';
   let ends=[],scale=1,pending=false;
   function layout(){
     const h=screen.offsetHeight;
@@ -84,11 +76,11 @@
     ends=notes.map((box,i)=>{
       box.style.top=(enter+1)*h+'px';
       const exit=enter+1+box.offsetHeight/h;
-      enter=exit+[.08,.91,.12,1.38,1.2,.28,.18,.18][i];
+      enter=exit+[.58,costNotes.length*costStep+finalHold,.58,0][i];
       return exit;
     });
-    root.style.height=(enter+1.15)*h+'px';
-    scale=Math.min(plot.clientWidth/128,(plot.clientHeight-52)/Math.max(66,rows*7.9+4),7.5);
+    root.style.height=(enter+.76)*h+'px';
+    scale=Math.min(plot.clientWidth/128,(plot.clientHeight-52)/Math.max(66,Math.ceil(comparisonCount/cols)*7.9+4),7.5);
     render();
   }
   const cache=new Map();
@@ -97,62 +89,65 @@
     const fill='rgba('+rgb.map(Math.round).join(',')+','+Math.round(opacity*100)/100+')';
     if(cache.get(canvas)===fill)return;
     const ctx=canvas.getContext('2d');
-    ctx.clearRect(0,0,180,90);ctx.drawImage(source,0,0,180,90);
-    ctx.globalCompositeOperation='source-atop';ctx.fillStyle=fill;ctx.fillRect(0,0,180,90);
+    ctx.clearRect(0,0,180,92);ctx.drawImage(source,0,0,180,92);
+    ctx.globalCompositeOperation='source-atop';ctx.fillStyle=fill;ctx.fillRect(0,0,180,92);
     ctx.globalCompositeOperation='source-over';cache.set(canvas,fill);
   }
   function render(){
     if(!ends.length)return;
     const rect=root.getBoundingClientRect();
-    const endingTop=ending.getBoundingClientRect().top;
-    const closing= -endingTop / screen.offsetHeight;
-    closingPanels[0].style.opacity=easing(closing/.13)*(1-easing((closing-.27)/.11));
-    closingPanels[1].style.opacity=easing((closing-.38)/.11)*(1-easing((closing-.64)/.11));
-    closingPanels[2].style.opacity=easing((closing-.75)/.13)*(1-easing((closing-1.08)/.11));
     if(rect.top>innerHeight||rect.bottom<0)return;
-    const distance=Math.round(-rect.top);
-    const t=distance/screen.offsetHeight;
-    const progress=clamp((distance+1)/(2*screen.offsetHeight));
-    const shape=easing((t-ends[1])/.52),price=easing((t-ends[1]-.52)/.35);
-    const daily=easing((t-ends[3])/.58),scenario=easing((t-ends[3]-.59)/.66);
-    const concept=t>=ends[3], leaving=t>=ends[4], overtime=t>=ends[5];
-    stats.hidden=concept||shape>.01;
-    phase.hidden=!stats.hidden;
-    phase.firstElementChild.textContent=overtime?'노동시간':leaving?'가격 인상과 구매 포기':
-      concept?'재료비 상승과 판매 가격':('한 마리의 판매 가격 · 약 '+money(per));
-    phase.classList.toggle('labor',overtime);
-    phase.style.setProperty('--time',easing((t-ends[5])/.8));
+    const distance=-rect.top;
+    const t=distance/screen.clientHeight;
+    const progress=clamp((distance+1)/(2*screen.clientHeight));
+    const shape=easing((t-ends[0])/.48);
+    const comparison=easing((t-ends[2])/.48);
+    // The comparison-only row appears together after the grid has settled.
+    const extraRow=easing((t-ends[2]-.48)/.08);
+    const closing=ends.at(-1);
+    notes.at(-1).style.opacity=1-easing((t-closing+.72)/.33);
+    plot.style.opacity=1-easing((t-closing+.66)/.40);
+    const costs=costNotes.map((box,i)=>{
+      const elapsed=t-ends[1]-i*costStep;
+      const enter=easing(elapsed/.15);
+      const hold=i===costNotes.length-1 ? finalHold : 0;
+      const exit=easing((elapsed-.31-hold)/.15);
+      box.style.setProperty('--slide',((1-enter)*100-exit*78)+'%');
+      box.style.opacity=enter*(1-exit);
+      return enter;
+    });
+    stats.hidden=shape>.01;
     const mins=Math.round(progress*d.hours*60),sold=Math.floor(progress*units);
     figures[0].textContent=String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');
     figures[1].textContent=fmt(sold)+'개';figures[2].textContent=money(sold*per);
-    const cx=plot.clientWidth/2,cy=(plot.clientHeight-42)/2;
+    const cx=plot.clientWidth/2,cy=(plot.clientHeight-42)/2-shape*(1-comparison)*plot.clientHeight*.09;
     fish.forEach((canvas,i)=>{
-      canvas.hidden=i>=Math.floor(sold/d.bundle)&&progress<1;
+      canvas.hidden=i>=n ? extraRow===0 : i>=Math.floor(sold/d.bundle)&&progress<1;
       const col=i%cols,row=Math.floor(i/cols);
       const x=(col-(cols-1)/2)*14.8,y=(row-(rows-1)/2)*7.9;
-      // Move opposite corners across the field while keeping each half contiguous.
+      // Match columns from left to right to keep the paths within the silhouette.
       const index=col*Math.floor(n/cols)+Math.min(col,n%cols)+row;
-      const rank=n-1-index;
-      const target=outline.points[rank];
-      const right=index>=cut;
-      const parted=x+(right?1:-1)*1.5;
-      const px=mix(mix(x,target.x,shape),parted,daily);
-      const py=mix(mix(y,target.y,shape),y,daily);
-      const size=mix(mix(12.6,outline.step*.86,shape),12.6,daily)*scale;
+      const rank=index;
+      const target=outline.points[rank]||{x,y};
+      const px=mix(mix(x,target.x,shape),x,comparison);
+      const comparisonY=(row-(Math.ceil(comparisonCount/cols)-1)/2)*7.9;
+      const py=mix(mix(y,target.y,shape),comparisonY,comparison);
+      const size=mix(mix(12.6,outline.step*.86,shape),12.6,comparison)*scale;
       canvas.style.width=size+'px';
-      const delay=departures.get(i);
-      const exit=delay===undefined?0:easing((t-ends[4]-delay*.68)/.45);
-      const dx=(col<cols/2?-1:1)*exit*(screen.clientWidth*.68+size);
-      const dy=(row/(rows-1)-.5)*exit*screen.offsetHeight*.46;
-      canvas.style.transform='translate('+(cx+px*scale-size/2+dx)+'px,'+(cy+py*scale-size/4+dy)+'px)';
-      const baseline=right?gold:cost;
-      const sweep=clamp(cut+scenario*(n-cut)*.46-index);
-      const tint=baseline.map((v,k)=>mix(v,cost[k],scenario>0?sweep:0));
-      paint(canvas,tint,.73*price);
+      canvas.style.transform='translate('+(cx+px*scale-size/2)+'px,'+(cy+py*scale-size*356/697/2)+'px)';
+      canvas.style.opacity=i>=n ? extraRow*.78 : 1-comparison*.22;
+      let boundary=0;
+      const group=d.costs.findIndex(([, ,count])=>rank<(boundary+=count));
+      const costGroup=group>=0&&group<d.costs.length-1;
+      const dark=costGroup?costs[group]:0;
+      const gold=group===d.costs.length-1 ? costs[group] : 0;
+      const tone=[255,207,60].map((channel,i)=>
+        mix(mix(channel,[255,220,55][i],gold),[94,88,79][i],dark)
+      );
+      const strength=mix(mix(.30,.46,gold),.60,dark);
+      paint(canvas,tone,mix(strength,.16,comparison));
     });
-    key.textContent=leaving?'':concept?'회갈색 · 비용　 황금색 · 남는 몫':
-      price>.01?'비용 약 '+fmt(100*(1-share))+'%　 남는 몫 약 '+fmt(100*share)+'%':
-      shape>.01?'':'붕어빵 이미지 1개 = 판매량 '+d.bundle+'개';
+    key.textContent=shape>.01?'':'붕어빵 이미지 1개 = 판매량 '+d.bundle+'개';
   }
   layout();
   new ResizeObserver(layout).observe(plot);

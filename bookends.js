@@ -3,6 +3,8 @@
   const closing = document.querySelector('.story-closing');
   const openingPanels = opening.querySelectorAll('.bookend-panel');
   const secondLine = opening.querySelector('.opening-copy p+p');
+  const follow = document.querySelector('.sales-follow');
+  const followPanels = [...follow.querySelectorAll('.bookend-panel')];
   const stage = closing.firstElementChild;
   const panels = [...stage.children];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -17,7 +19,7 @@
   function render() {
     document.documentElement.classList.toggle('has-bookends',!reducedMotion.matches);
     if (reducedMotion.matches) {
-      [stage,...openingPanels,secondLine,...panels].forEach(element=>element.removeAttribute('style'));
+      [stage,...openingPanels,secondLine,...panels,...followPanels].forEach(element=>element.removeAttribute('style'));
       return;
     }
     const start = travel(opening);
@@ -25,15 +27,22 @@
     secondLine.style.opacity = ramp(start,.15,.28);
     openingPanels[1].style.opacity = ramp(start,.64,.76)*(1-ramp(start,.97,1.10));
 
-    const end = travel(closing);
-    const darkness = ramp(end,.32,.55);
-    stage.style.backgroundColor = 'rgb('+[25,26,24].map(channel=>Math.round(255+(channel-255)*darkness)).join(',')+')';
-    panels[0].style.opacity = ramp(end,0,.12)*(1-ramp(end,.23,.38));
-    panels.slice(1).forEach((panel,index)=>{
-      const start = .50+index*.51;
-      const fadeOut = index===3 ? 1 : 1-ramp(end,start+.39,start+.51);
-      panel.style.opacity = ramp(end,start,start+.12)*fadeOut;
+    const price = travel(follow);
+    const priceBeats = [
+      [-.34,-.19,.26,.39],
+      [.39,.51,1.02,1.15],
+      [1.15,1.28,1.78,1.90]
+    ];
+    followPanels.forEach((panel,index)=>{
+      const [start,full,hold,end] = priceBeats[index];
+      const opacity = ramp(price,start,full)*(1-ramp(price,hold,end));
+      panel.style.opacity = opacity;
+      panel.style.visibility = opacity===0?'hidden':'visible';
     });
+
+    const end = travel(closing);
+    panels[0].style.opacity = ramp(end,0,.12)*(1-ramp(end,.45,.59));
+    panels[1].style.opacity = ramp(end,.59,.72)*(1-ramp(end,.95,1.08));
   }
   window.addEventListener('scroll',render,{passive:true});
   window.addEventListener('resize',render);
