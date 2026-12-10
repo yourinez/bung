@@ -81,12 +81,19 @@ const bObservationFigure = document.querySelector('.b-observation-figure');
 const bClosing = document.querySelector('.b-closing');
 
 const pastry = new Image();
-// The padded canvas leaves room for fragments to separate and for the taller box.
+// The pastry is drawn whole: the camera moves toward its body and the golden
+// crust darkens into the next scene, instead of breaking into tiles.
 const source = {x:80, y:160, width:640, height:320};
-const box = {x:20, y:85, width:760, height:470};
-// Each occupied source tile owns exactly one destination cell.
-const tile = 12;
-const fragments = [];
+// Solid body area closest to the pastry's visual centre, in canvas pixels.
+// Zooming around it keeps the whole pastry centred under its caption.
+const box = {x:253, y:248, width:254, height:159};
+// Moving the body centre onto the canvas centre lets CSS scaling zoom into it.
+// The pan stops where the tail would leave the 800px canvas (80px margin).
+const bodyShift = {x:Math.min(80,400-(box.x+box.width/2)), y:320-(box.y+box.height/2)};
+// Edge softness (canvas px) once fully dark, so the outline doesn't cut text.
+const softEdge = 18;
+// Horizontal distance left between the body centre and the zoom centre.
+const bodyOffset = Math.abs(400-(box.x+box.width/2)-bodyShift.x);
 let atlas;
 const lastDraw = new WeakMap();
 
@@ -94,60 +101,38 @@ pastry.onload = () => {
   atlas = document.createElement('canvas');
   atlas.width = source.width;
   atlas.height = source.height;
-  const brush = atlas.getContext('2d');
-  brush.drawImage(pastry,0,0,atlas.width,atlas.height);
-  // Precomputed from this image so file:// previews never need canvas readback.
-  const bytes=atob(pastryTiles);
-  for(let i=0;i<bytes.length;i+=5) {
-    const x=bytes.charCodeAt(i)*tile, y=bytes.charCodeAt(i+1)*tile;
-    const w=Math.min(tile,source.width-x), h=Math.min(tile,source.height-y);
-    const rgb=[bytes.charCodeAt(i+2),bytes.charCodeAt(i+3),bytes.charCodeAt(i+4)];
-    const hash=Math.sin(x*19.33+y*51.91)*43758.54;
-    fragments.push({x,y,w,h,seed:hash-Math.floor(hash),rgb});
-  }
-  // Assign contiguous integer cells, including the last row and column.
-  fragments.sort((a,b)=>(a.y+a.seed*48)-(b.y+b.seed*48));
-  const rows=Math.round(Math.sqrt(fragments.length*box.height/box.width));
-  for(let row=0;row<rows;row++) {
-    const band=fragments.slice(Math.round(row*fragments.length/rows),Math.round((row+1)*fragments.length/rows));
-    band.sort((a,b)=>a.x-b.x);
-    band.forEach((f,col)=>{
-      f.tx=box.x+Math.round(col*box.width/band.length);
-      f.ty=box.y+Math.round(row*box.height/rows);
-      f.tw=box.x+Math.round((col+1)*box.width/band.length)-f.tx;
-      f.th=box.y+Math.round((row+1)*box.height/rows)-f.ty;
-    });
-  }
+  atlas.getContext('2d').drawImage(pastry,0,0,atlas.width,atlas.height);
   requestRender();
 };
 pastry.src='images/bungeoppang-sales.png';
 
 function drawPortrait(t, surface=canvas) {
-  if(!fragments.length || lastDraw.get(surface)===t) return;
+  if(!atlas || lastDraw.get(surface)===t) return;
   lastDraw.set(surface,t);
   const ctx=surface.getContext('2d');
-  ctx.clearRect(0,0,canvas.width,canvas.height);
-  for(const f of fragments) {
-    const u=clamp((t-f.seed*.09)/.91);
-    const tear=ramp(u,0,.29)*(1-ramp(u,.33,.72));
-    const pack=ramp(u,.32,.90);
-    const close=ramp(u,.72,1);
-    const lane=Math.floor(f.y/(tile*2));
-    const slip=reducedMotion.matches ? 0 : tear*Math.sin(lane*1.7+Math.floor(u*17))*9;
-    // Shear short bands, then compact the broken silhouette before reassembly.
-    const looseX=source.x+f.x+tear*((lane%3-1)*24+(f.seed-.5)*30)+slip;
-    const looseY=source.y+f.y+tear*((160-f.y)*.34+f.seed*42);
-    const width=mix(f.w,f.tw,pack)*(1-.32*tear);
-    const height=mix(f.h,f.th,pack)*(1-.32*tear);
-    const gap=2.4*pack*(1-close);
-    const x=mix(looseX,f.tx,pack)+gap/2, y=mix(looseY,f.ty,pack)+gap/2;
-    if(u<.21) {
-      ctx.drawImage(atlas,f.x,f.y,f.w,f.h,x,y,width,height);
-    } else {
-      ctx.fillStyle=color(f.rgb,[27,28,26],ramp(u,.21,.86));
-      ctx.fillRect(x,y,width-gap,height-gap);
-    }
-  }
+  ctx.clearRect(0,0,surface.width,surface.height);
+  const pan=ramp(t,0,.7);
+  ctx.globalCompositeOperation='source-over';
+  const blur=ramp(t,.55,1)*softEdge;
+  ctx.filter=blur>.3?`blur(${blur.toFixed(1)}px)`:'none';
+  ctx.drawImage(atlas,source.x+bodyShift.x*pan,source.y+bodyShift.y*pan);
+  ctx.filter='none';
+  // Darken only the pastry's own pixels, so its outline stays intact.
+  ctx.globalCompositeOperation='source-atop';
+  ctx.fillStyle=`rgba(27,28,26,${ramp(t,.18,1)})`;
+  ctx.fillRect(0,0,surface.width,surface.height);
+  ctx.globalCompositeOperation='source-over';
+}
+
+// Zoom `k` (0–1) of the way from the pastry's own size to covering the
+// viewport. Scale grows geometrically, so the approach reads as one steady
+// push-in with no pause partway.
+function pastryZoom(surface, k, width, height) {
+  const cover = Math.max(
+    width/(surface.offsetWidth*(box.width-2*bodyOffset-2*softEdge)/surface.width),
+    height/(surface.offsetHeight*(box.height-2*softEdge)/surface.height)
+  )*1.04;
+  return Math.pow(cover,clamp(k));
 }
 
 let scheduled = false;
@@ -249,24 +234,21 @@ function render() {
     node.style.top = `${y+(selected ? 0 : Math.sign(y-50)*8*spread)}%`;
     node.style.opacity = ramp(p,.74+(i%3)*.003,.805+(i%3)*.003) * (selected ? 1 : 1-.78*focus);
   });
-  const morph = ramp(p,.925,.978);
-  const tremor = reducedMotion.matches ? 0 : Math.sin(Math.PI*morph)*Math.max(0,1-morph*1.7);
-  canvas.style.setProperty('--shake', `${tremor*(Math.sin(morph*72)+Math.sin(morph*109))*1.2}px`);
+  const morph = ramp(p,.915,.978);
+  canvas.style.setProperty('--shake','0px');
   drawPortrait(morph);
   if (portraitB) drawPortrait(0,portraitB);
   const expand = ramp(continuation,.05,.51);
   const exit = 1-ramp(continuation,.055,.30);
-  reveal(profile,ramp(p,.978,.996)*exit);
+  // The caption stays on the dark pastry well after it fills the screen.
+  reveal(profile,ramp(p,.968,.996)*(1-ramp(continuation,.50,.62)));
   if (continuation > 0) {
     reveal(question,exit);
     stage.style.backgroundColor = color([249,247,240],[27,28,26],expand);
   }
-  const boxWidth = canvas.offsetWidth * box.width / canvas.width;
-  const boxHeight = canvas.offsetHeight * box.height / canvas.height;
-  const cover = Math.max(1,stage.clientWidth / boxWidth,1.05*viewHeight / boxHeight);
-  canvas.style.setProperty('--box-zoom', expand ? mix(1,cover*1.02,expand) : 1);
-  const quoteEntry = ramp(continuation,.52,.73);
-  const copyEntry = ramp(continuation,.74,.95);
+  canvas.style.setProperty('--box-zoom', pastryZoom(canvas,ramp(travelled,12.81,15.7),stage.clientWidth,1.05*viewHeight));
+  const quoteEntry = ramp(continuation,.66,.82);
+  const copyEntry = ramp(continuation,.82,.97);
   const career = clamp((travelled - careerStart) / careerLength);
   const lift = ramp(career,0,.19);
   const bridgeExit = ramp(career,.53,.68);
@@ -297,7 +279,9 @@ function render() {
   const shock=ramp(collapse,.54,.94);
   // Distances below are in viewport heights measured from the first broken stroke.
   const story=travelled-collapseStart;
-  const recession=ramp(story,crisisFadeStart,crisisFadeEnd);
+  // The account text rises over the stage about one viewport before it
+  // releases, so IMF must be gone by then rather than fading under the text.
+  const recession=ramp(story,crisisFadeStart-.35,crisisFadeEnd-1);
   reveal(crisis,shock*(1-recession));
   crisis.style.setProperty('--crisis-scale', .84+.16*shock);
 
@@ -362,17 +346,14 @@ function renderSecondIntro() {
     node.style.setProperty('--shake','0px');
   }
 
-  const cover = surface => Math.max(
-    secondStage.clientWidth/(surface.offsetWidth*box.width/surface.width),
-    1.05*height/(surface.offsetHeight*box.height/surface.height)
-  )*1.02;
-  canvas.style.setProperty('--box-zoom',mix(cover(canvas),1,pullback));
-  portraitB.style.setProperty('--box-zoom',mix(1,cover(portraitB),fill));
-  // Once A's caption is gone, return its box to the pastry as the camera pans.
-  drawPortrait(1-ramp(travel,1.24,1.95));
+  // Once A's caption is gone, the camera backs away and the crust returns.
+  const restoreA = 1-ramp(travel,1.30,1.95);
+  canvas.style.setProperty('--box-zoom',pastryZoom(canvas,1-ramp(travel,0,1.95),secondStage.clientWidth,1.05*height));
+  portraitB.style.setProperty('--box-zoom',pastryZoom(portraitB,ramp(travel,2.48,5.15),secondStage.clientWidth,1.05*height));
+  drawPortrait(restoreA);
   drawPortrait(morph,portraitB);
-  reveal(profile,ramp(travel,.42,1.02)*(1-ramp(travel,1.08,1.26)));
-  reveal(profileB,ramp(travel,3.45,3.68)*(1-ramp(travel,4.10,4.56)));
+  reveal(profile,ramp(travel,.42,1.02)*(1-ramp(travel,1.02,1.30)));
+  reveal(profileB,ramp(travel,3.4,3.68)*(1-ramp(travel,4.75,5.05)));
   const daylight = pullback*(1-fill);
   secondStage.style.backgroundColor = color([27,28,26],[249,247,240],daylight);
   if (chapterStage) renderChapterTransition();
@@ -381,8 +362,12 @@ function renderSecondIntro() {
 
 function renderChapterTransition() {
   const height = chapterStage.offsetHeight;
-  const travel = -chapterTransition.getBoundingClientRect().top/Math.max(1,height);
+  let travel = -chapterTransition.getBoundingClientRect().top/Math.max(1,height);
   if (travel < -1) return;
+  // Hold the full quote, then the finished sentence, for a stretch of scroll.
+  for (const [at,length] of [[.31,.7],[2.52+.7,.9]]) {
+    if (travel > at) travel -= Math.min(length,travel-at);
+  }
 
   const quote = chapterStage.querySelector('.rank-quote');
   const origin = quote.querySelector('.rank-origin');

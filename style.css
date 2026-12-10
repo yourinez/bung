@@ -749,9 +749,9 @@ html:not(.is-interactive) .chapter-two .part {position:static;transform:none}
 }
 
 @media (prefers-reduced-motion:no-preference) {
-  .is-interactive .quote-flow {position:relative;isolation:isolate;display:grid;--hold:58svh}
-  .is-interactive .opening-flow {--hold:52svh}
-  .is-interactive .observation-flow {--hold:32svh}
+  .is-interactive .quote-flow {position:relative;isolation:isolate;display:grid;--hold:150svh}
+  .is-interactive .opening-flow {--hold:140svh}
+  .is-interactive .observation-flow {--hold:130svh}
   .is-interactive .quote-flow>* {grid-area:1/1;align-self:start}
   .is-interactive .quote-flow>:first-child {height:calc(var(--hold) + 154svh);margin-block:0}
   .is-interactive .quote-pin {
@@ -792,7 +792,7 @@ html:not(.is-interactive) .chapter-two .part {position:static;transform:none}
 .sales-end>div {gap:0}
 .sales-end>div>* {grid-area:1/1}
 .sales-end h3 {margin:0}
-.is-interactive .chapter-transition {height:415svh}
+.is-interactive .chapter-transition {height:575svh}
 .is-interactive .freedom-transition {height:560svh}
 .freedom-transition .stage {background:#1b1c1a}
 .part-two-title {min-height:66svh;display:grid;align-content:center;text-align:center;background:white;color:#24231f;padding:24px;font-family:var(--serif)}
@@ -800,3 +800,24 @@ html:not(.is-interactive) .chapter-two .part {position:static;transform:none}
 .part-two-title p {margin:0 0 .5em}
 .is-interactive .part-two-title+.day-reading {margin-top:0}
 .sales-plot canvas {aspect-ratio:697/356}
+
+/* Scroll sets each line's target opacity; this eases the change so a fast
+   wheel flick still reads as a fade instead of a cut. Morphing words that
+   must stay frame-locked to the scroll (rank/freedom/headline) are excluded. */
+@media (prefers-reduced-motion:no-preference) {
+  .bookend-panel,.bridge-copy p,.opening-copy p,
+  .profile,.interview blockquote,.interview-copy,.crisis,
+  .family-quotes,.family-quotes blockquote,.family-quotes figcaption,
+  .b-opening,.b-observation-figure,
+  .day-timeline,.day-timeline li,.time-reading,
+  .sales-screen .cost-note,
+  .c-id,.c-chat,.messages p,.ad-strip,
+  .refusal-transition,.refusal-examples,.refusals p,
+  .place-reveal p {
+    transition:opacity .5s ease-out,visibility .5s;
+  }
+}
+
+/* Body copy after a pinned quote keeps the same measure as the article. */
+.b-observation-notes,.family-follow {max-width:min(73vw,34rem);justify-self:start}
+@media(max-width:650px){.b-observation-notes,.family-follow{max-width:none}}

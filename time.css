@@ -1,15 +1,29 @@
-.time-track{height:218svh;background:#fff;color:#24231f;font-family:"Day Article","AppleMyungjo",serif;font-synthesis:none;word-break:keep-all}
+.time-track{height:400svh;background:#fff;color:#24231f;font-family:"Day Article","AppleMyungjo",serif;font-synthesis:none;word-break:keep-all}
 .time-stage{height:100svh;position:sticky;top:0;display:grid;align-content:center;justify-items:center;padding-inline:24px;box-sizing:border-box;text-align:center}
-.time-reading{display:grid}
-.time-reading p{grid-area:1/1;margin:0;font-size:clamp(17px,2vw,25px);line-height:1.5}
-.time-reading strong{display:block;margin:0 0 .14em;font-size:clamp(50px,10vw,114px);line-height:1.2;font-weight:400;font-variant-numeric:tabular-nums}
+.time-stage>*{grid-area:1/1}
 .is-interactive .day-clock-copy{margin-top:0;padding-top:clamp(36px,7vh,80px)}
 
-.day-timeline {list-style:none;margin:0 0 0 max(24px,13vw);padding:0 0 0 1em;max-width:34rem;background:white;color:#24231f;font:400 clamp(17px,1.35vw,20px)/1.6 "Day Article","AppleMyungjo",serif;word-break:keep-all}
-.day-timeline li {display:grid;grid-template-columns:4.4em 1fr;gap:.65em;padding:.65em 0}
-.day-timeline li span:first-child {font-variant-numeric:tabular-nums}
-.day-reading:has(+.day-clock) .day-account {padding-bottom:2rem}
-.time-stage>* {grid-area:1/1}
-.day-timeline {position:relative;justify-self:start;width:calc(100% - max(24px,13vw));box-sizing:border-box;margin-left:max(0px,calc(13vw - 24px));text-align:left}
-.day-timeline::before {content:"";position:absolute;inset:0 auto auto 0;height:var(--line-length,0px);width:1px;background:#bba886}
-.time-reading {align-self:center}
+.day-clock .day-heading{align-self:start;margin:clamp(28px,9svh,90px) 0 0;font-size:clamp(20px,2vw,28px);font-weight:400;letter-spacing:-.02em}
+
+.day-ring{position:relative;margin:0;width:min(74vw,58svh,460px);aspect-ratio:1}
+.day-ring svg{width:100%;height:100%;display:block;overflow:visible}
+.ring-track{fill:none;stroke:#ece6d8;stroke-width:14}
+.ring-arc{fill:none;stroke:#e2b443;stroke-width:14;stroke-linecap:round}
+.ring-head{fill:#e2b443;stroke:#fff;stroke-width:3}
+.ring-ticks text{font:400 13px "Day Article","AppleMyungjo",serif;fill:#9b9385;text-anchor:middle;dominant-baseline:middle}
+.ring-ticks text.mark{fill:#8a6414}
+.ring-ticks line{stroke:#d9d1bf;stroke-width:1.5}
+.ring-center{position:absolute;inset:0;display:grid;place-content:center;gap:.25em}
+.ring-time{font-size:clamp(34px,6vw,62px);font-weight:400;line-height:1.1;font-variant-numeric:tabular-nums}
+.ring-task{font-size:clamp(15px,1.4vw,19px);color:#5e584d}
+
+.time-reading{align-self:center}
+.time-reading p{margin:0;font-size:clamp(17px,2vw,25px);line-height:1.5}
+.time-reading strong{display:block;margin:0 0 .14em;font-size:clamp(50px,10vw,114px);line-height:1.2;font-weight:400;font-variant-numeric:tabular-nums}
+
+.visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* Heading sits above the dial instead of over it */
+.time-stage{grid-template-rows:auto auto;row-gap:clamp(18px,4svh,40px)}
+.day-clock .day-heading{grid-area:1/1;align-self:end;margin:0}
+.day-ring,.time-reading{grid-area:2/1}
+.day-ring{width:min(74vw,52svh,440px)}
