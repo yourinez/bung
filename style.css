@@ -833,3 +833,160 @@ html:not(.is-interactive) .chapter-two .part {position:static;transform:none}
 .bridge-dialogue {gap:clamp(8px,2svh,20px)}
 .dialogue-question {font-size:clamp(20px,2.4vw,32px)!important;font-weight:600;color:rgba(36,35,31,.82)}
 .is-interactive .chapter-stage .bridge-dialogue {top:43%}
+
+/* Intro voices: no marker box, the words are left to linger. */
+.quote .emphasis::after {display:none}
+.quote .spoken {display:inline-block;will-change:opacity,filter}
+.quote .emphasis {will-change:opacity,filter}
+
+/* 1부 title: the reader can pick the pastry the camera moves into. */
+.fish-field .fish {transition:filter .35s ease}
+.fish-field.is-pickable img.fish {pointer-events:auto;cursor:pointer}
+.fish-field.is-pickable img.fish:hover {filter:brightness(1.05) drop-shadow(0 10px 22px rgba(110,64,18,.28))}
+.fish-hint {display:none}
+.is-interactive .fish-hint {
+  display:block;
+  position:absolute;
+  z-index:2;
+  left:50%;
+  bottom:clamp(28px,8svh,72px);
+  margin:0;
+  transform:translateX(-50%);
+  white-space:nowrap;
+  font:500 clamp(13px,1.1vw,16px)/1.4 var(--sans);
+  letter-spacing:.02em;
+  color:rgba(36,35,31,.62);
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+/* Photos keep their own proportions. */
+.fish-field img.fish {aspect-ratio:auto;height:auto}
+
+/* ===== 1부 title screen: an editorial composition =====
+   Sizes and places follow the screen's width, height and shape, never one
+   fixed canvas. Pastry slots are read by script.js as --x / --y / --tilt / --k. */
+@property --hover-s {syntax:'<number>';inherits:false;initial-value:1}
+@property --lift {syntax:'<length>';inherits:false;initial-value:0px}
+@property --hover-r {syntax:'<angle>';inherits:false;initial-value:0deg}
+@property --flip {syntax:'<angle>';inherits:false;initial-value:0deg}
+
+.intro > .stage {
+  --headline-size:clamp(34px,min(5.8vw,10.3svh),90px);
+  --title-k:.63;            /* half a line: prefix above, line below centre */
+  --part-gap:clamp(8px,2.2svh,26px);
+  --hint-gap:clamp(18px,4.2svh,48px);
+  /* Grain so faint it is barely there. */
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .18 0 0 0 0 .14 0 0 0 .01 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.question {
+  font-weight:560;
+  line-height:1.26;
+  letter-spacing:-.03em;
+  word-break:keep-all;
+}
+.question-word {color:#a5864a}
+.question-tail {display:none}
+
+.is-interactive .question-prefix {top:calc(50% - var(--title-k) * 1em)}
+.is-interactive .question-line {top:calc(50% + var(--title-k) * 1em * var(--assembled,0))}
+.is-interactive .stage .question .part {
+  top:calc(50% - var(--headline-size) * (var(--title-k) + .56) - var(--part-gap));
+  transform:translate(-50%,-100%);
+  font:500 clamp(11px,calc(.5vw + 7px),14px)/1.2 var(--sans);
+  letter-spacing:.26em;
+  color:rgba(36,35,31,.7);
+}
+.is-interactive .fish-hint {
+  top:calc(50% + var(--headline-size) * (var(--title-k) + .62) + var(--hint-gap));
+  bottom:auto;
+  font:500 clamp(12px,calc(.35vw + 9px),15px)/1.4 var(--sans);
+  letter-spacing:.04em;
+  color:rgba(36,35,31,.56);
+}
+
+/* Pastries share one unit and are scaled per slot for strong size contrast.
+   On very wide screens the field narrows so they stay near the title. */
+.is-interactive .fish-field {
+  --u:clamp(220px,min(38vw,54svh),900px);
+  left:0;
+  right:0;
+}
+.fish-field .fish,
+.fish-field img.fish {
+  width:calc(var(--u) * var(--k,1));
+  height:auto;
+  aspect-ratio:auto;
+  transform:translate(-50%,-50%) translateY(var(--lift)) rotate(calc(var(--tilt-now,var(--tilt,0deg)) + var(--hover-r)))
+    scale(var(--hover-s)) perspective(1200px) rotateX(var(--flip)) scaleX(var(--mirror,1));
+  transition:--hover-s .45s cubic-bezier(.2,.7,.2,1),--lift .45s cubic-bezier(.2,.7,.2,1),--hover-r .45s cubic-bezier(.2,.7,.2,1),--flip .9s cubic-bezier(.45,.05,.25,1),filter .45s ease;
+}
+.fish-field canvas.fish {
+  width:calc(var(--u) * var(--k,1) * 1.25);
+  aspect-ratio:5/4;
+  transform:translate(-50%,-50%) translateY(var(--lift)) rotate(calc(var(--tilt-now,var(--tilt,0deg)) + var(--hover-r)))
+    scale(var(--hover-s)) perspective(1200px) rotateX(var(--flip)) scaleX(var(--mirror,1)) translateX(var(--shake,0px)) scale(var(--box-zoom,1));
+}
+/* One size, one direction, large and cropped at the edges: five pastries
+   frame the title (proportions taken from the reference layout). */
+.fish-field .fish[data-slot="1"] {--x:9%;--y:24%}
+.fish-field .fish[data-slot="2"] {--x:58%;--y:4%}
+.fish-field .fish[data-slot="3"] {--x:-2%;--y:73%}
+.fish-field .fish[data-slot="4"] {--x:94%;--y:36%}
+.fish-field .fish[data-slot="5"] {--x:36%;--y:122%}
+.fish-field .fish[data-slot="6"] {--x:66%;--y:89%}
+@media (max-width:650px) {
+  .is-interactive .fish-field {--u:clamp(150px,min(54vw,26svh),300px)}
+  .fish-field .fish[data-slot="1"] {--x:24%;--y:8%}
+  .fish-field .fish[data-slot="2"] {--x:80%;--y:18%}
+  .fish-field .fish[data-slot="3"] {--x:12%;--y:29%}
+  .fish-field .fish[data-slot="4"] {--x:10%;--y:84%}
+  .fish-field .fish[data-slot="5"] {--x:62%;--y:94%}
+  .fish-field .fish[data-slot="6"] {--x:70%;--y:75%}
+}
+
+/* Narrow, tall screens: three lines, a cropped pastry above, a whole one below. */
+@media (max-aspect-ratio:4/5) {
+  .intro > .stage {
+    --headline-size:clamp(30px,10.6vw,62px);
+    --title-k:1.26;
+    --part-gap:clamp(6px,1.6svh,18px);
+    --hint-gap:clamp(14px,2.8svh,32px);
+  }
+  .is-interactive .question-line {top:50%}
+  .suffix-rest {display:none}
+  .is-interactive .question-tail {
+    display:block;
+    position:absolute;
+    left:50%;
+    top:calc(50% + 1.26em);
+    width:max-content;
+    transform:translate(-50%,-50%);
+  }
+  .is-interactive .stage .question .part {top:calc(50% - var(--headline-size) * 1.82 - var(--part-gap))}
+  .is-interactive .fish-hint {top:calc(50% + var(--headline-size) * 1.88 + var(--hint-gap))}
+}
+
+/* Choosing: the pastry under the mouse lifts and tips a little; a press on touch. */
+.fish-field.is-pickable canvas.fish-e {pointer-events:auto;cursor:pointer}
+.fish-field.is-pickable img.fish:hover {filter:none}
+@media (hover:hover) {
+  .fish-field.is-pickable img.fish:hover,
+  .fish-field.is-pickable canvas.fish-e:hover {--hover-s:1.03;--lift:-8px;--hover-r:-2.5deg}
+}
+.fish-field.is-pickable .fish.is-pressed {--hover-s:.97;--lift:2px}
+.pick-mark {
+  display:none;
+  position:absolute;
+  width:7px;
+  height:7px;
+  border:1px solid rgba(122,96,52,.6);
+  border-radius:50%;
+  pointer-events:none;
+}
+@media (hover:none) {
+  .fish-field.is-pickable .pick-mark {display:block}
+}
+@media (prefers-reduced-motion:reduce) {
+  .fish-field .fish {transition:none}
+}

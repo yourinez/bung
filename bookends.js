@@ -1,8 +1,5 @@
 (() => {
-  const opening = document.querySelector('.story-opening');
   const closing = document.querySelector('.story-closing');
-  const openingPanels = opening.querySelectorAll('.bookend-panel');
-  const secondLine = opening.querySelector('.opening-copy p+p');
   const follow = document.querySelector('.sales-follow');
   const bridge = document.querySelector('.part-bridge');
   const bridgeLines = [...bridge.querySelectorAll('.bridge-copy p')];
@@ -24,13 +21,9 @@
   function render() {
     document.documentElement.classList.toggle('has-bookends',!reducedMotion.matches);
     if (reducedMotion.matches) {
-      [stage,...openingPanels,secondLine,...panels,...followPanels,...bridgeLines,partTwo,partTwoTitle].forEach(element=>element.removeAttribute('style'));
+      [stage,...panels,...followPanels,...bridgeLines,partTwo,partTwoTitle].forEach(element=>element.removeAttribute('style'));
       return;
     }
-    const start = travel(opening);
-    openingPanels[0].style.opacity = 1-ramp(start,.62,.82);
-    secondLine.style.opacity = ramp(start,.05,.30);
-    openingPanels[1].style.opacity = ramp(start,.84,1.04)*(1-ramp(start,1.55,1.78));
 
     // Each line fully enters before the next; both leave before the 2부 title.
     const across = travel(bridge);

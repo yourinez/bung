@@ -1,9 +1,36 @@
 const intro = document.querySelector('.intro');
 const hasOpeningCopy = Boolean(document.querySelector('.story-opening'));
 const stage = document.querySelector('.stage');
+// Each quote is let out word by word, as it was said: a short beat before the
+// phrase that carries the weight, and the sentence left hanging afterwards.
+function spokenUnits(node) {
+  const units = [];
+  for (const part of node.children) {
+    if (part.classList.contains('emphasis')) {
+      units.push({el:part, pause:1, key:true});
+      continue;
+    }
+    const tokens = part.textContent.split(/(\s+)/);
+    part.textContent = '';
+    for (const token of tokens) {
+      if (!token) continue;
+      if (/^\s+$/.test(token)) {part.append(token);continue;}
+      const w = document.createElement('span');
+      w.className = 'spoken';
+      w.textContent = token;
+      part.append(w);
+      units.push({el:w, pause:/[…?,.]/.test(units.at(-1)?.el.textContent.slice(-1) || '') ? .8 : 0});
+    }
+  }
+  let at = 0;
+  for (const u of units) {at += u.pause + 1;u.at = at;}
+  units.forEach(u => {u.at /= at;});
+  return units;
+}
 const quotes = [...document.querySelectorAll('.quote')].map(node => ({
   node,
   context: [...node.querySelectorAll('.context, .attribution')],
+  units: spokenUnits(node),
 }));
 const lead = quotes[0].node;
 const leadWord = lead.querySelector('.emphasis');
@@ -11,6 +38,7 @@ const question = document.querySelector('.question');
 const prefix = question.querySelector('.question-prefix');
 const word = question.querySelector('.question-word');
 const suffix = question.querySelector('.question-suffix');
+const tail = question.querySelector('.question-tail');
 const profile = document.querySelector('.profile');
 const jobs = [...document.querySelectorAll('.jobs span')];
 const careerStart = 17.5;
@@ -43,7 +71,9 @@ const fish = [...document.querySelectorAll('.fish')].map(node => {
     node,
     x: parseFloat(style.getPropertyValue('--x')),
     y: parseFloat(style.getPropertyValue('--y')),
+    tilt: parseFloat(style.getPropertyValue('--tilt')) || 0,
     selected: node.classList.contains('fish-e'),
+    pickable: node.tagName === 'IMG' || node.classList.contains('fish-e'),
   };
 });
 
@@ -80,35 +110,139 @@ const bObservationQuote = document.querySelector('.b-observation-quote');
 const bObservationFigure = document.querySelector('.b-observation-figure');
 const bClosing = document.querySelector('.b-closing');
 
-const pastry = new Image();
-// The pastry is drawn whole: the camera moves toward its body and the golden
-// crust darkens into the next scene, instead of breaking into tiles.
-const source = {x:80, y:160, width:640, height:320};
-// Solid body area closest to the pastry's visual centre, in canvas pixels.
-// Zooming around it keeps the whole pastry centred under its caption.
-const box = {x:253, y:248, width:254, height:159};
-// Moving the body centre onto the canvas centre lets CSS scaling zoom into it.
-// The pan stops where the tail would leave the 800px canvas (80px margin).
-const bodyShift = {x:Math.min(80,400-(box.x+box.width/2)), y:320-(box.y+box.height/2)};
+// Each pastry canvas draws one photograph. Geometry is worked out per photo,
+// so any of the pastries can become the one the camera moves into.
+const PASTRY_PHOTOS = ['images/pastry-1.png','images/pastry-2.png','images/pastry-3.png'];
 // Edge softness (canvas px) once fully dark, so the outline doesn't cut text.
 const softEdge = 18;
-// Horizontal distance left between the body centre and the zoom centre.
-const bodyOffset = Math.abs(400-(box.x+box.width/2)-bodyShift.x);
-let atlas;
+const photos = new Map();
+const surfaces = new WeakMap();
 const lastDraw = new WeakMap();
 
-pastry.onload = () => {
-  atlas = document.createElement('canvas');
-  atlas.width = source.width;
-  atlas.height = source.height;
-  atlas.getContext('2d').drawImage(pastry,0,0,atlas.width,atlas.height);
+function loadPhoto(src) {
+  if (photos.has(src)) return photos.get(src);
+  const entry = {src, ready:false};
+  const img = new Image();
+  img.onload = () => {
+    // The pastry fills 640px of the 800px canvas, as wide as the <img> pastries.
+    const width = 640;
+    const height = Math.round(width * img.naturalHeight / img.naturalWidth);
+    const atlas = document.createElement('canvas');
+    atlas.width = width;
+    atlas.height = height;
+    atlas.getContext('2d').drawImage(img,0,0,width,height);
+    const source = {x:80, y:320-height/2};
+    // Solid body area near the pastry's visual centre, in canvas pixels.
+    const box = {x:source.x+width*.14, y:source.y+height*.24, width:width*.46, height:height*.52};
+    // Moving the body centre onto the canvas centre lets CSS scaling zoom into it.
+    // Keep 40px of canvas around the pastry so the softened edge is never cut.
+    const room = 40;
+    const bodyShift = {
+      x:Math.max(-room,Math.min(room,400-(box.x+box.width/2))),
+      y:Math.max(room-source.y,Math.min(640-room-(source.y+height),320-(box.y+box.height/2)))
+    };
+    const bodyOffset = Math.abs(400-(box.x+box.width/2)-bodyShift.x);
+    Object.assign(entry, {ready:true, atlas, source, box, bodyShift, bodyOffset});
+    requestRender();
+  };
+  img.src = src;
+  photos.set(src, entry);
+  return entry;
+}
+PASTRY_PHOTOS.forEach(loadPhoto);
+setSurfacePhoto(canvas, 'images/pastry-1.png');
+if (portraitB) setSurfacePhoto(portraitB, 'images/pastry-2.png');
+
+// On the 1부 title the reader may pick any pastry; the camera then moves
+// into that one. Picking swaps it with A's pastry canvas (photo and place),
+// so the scroll-driven scene that follows is unchanged.
+const pastryA = fish.find(item => item.selected);
+const fishHint = document.querySelector('.fish-hint');
+let flips = 0;
+let pickOpen = false, picked = 0, pickedAt = 0, lastSpread = 0;
+fish.forEach(item => {item.kx = 0; item.ky = 0;});
+// The pastries start together at the centre of the screen and spread out
+// to every side into the composition set in CSS for this screen shape.
+const outward = item => ({x:(50-item.x)*(1-lastSpread), y:(50-item.y)*(1-lastSpread)});
+function readSlot(item) {
+  const style = getComputedStyle(item.node);
+  item.x = parseFloat(style.getPropertyValue('--x'));
+  item.y = parseFloat(style.getPropertyValue('--y'));
+  item.tilt = parseFloat(style.getPropertyValue('--tilt')) || 0;
+  item.k = parseFloat(style.getPropertyValue('--k')) || 1;
+}
+function choosePastry(item) {
+  if (!pickOpen || !item.pickable) return;
+  if (item !== pastryA) {
+    const shownA = {x:pastryA.x+pastryA.kx+outward(pastryA).x, y:pastryA.y+pastryA.ky+outward(pastryA).y};
+    const shownB = {x:item.x+item.kx+outward(item).x, y:item.y+item.ky+outward(item).y};
+    // Trade places in the composition, then ease from where each was.
+    const slot = pastryA.node.dataset.slot;
+    pastryA.node.dataset.slot = item.node.dataset.slot;
+    item.node.dataset.slot = slot;
+    readSlot(pastryA);
+    readSlot(item);
+    pastryA.kx = shownB.x-pastryA.x-outward(pastryA).x; pastryA.ky = shownB.y-pastryA.y-outward(pastryA).y;
+    item.kx = shownA.x-item.x-outward(item).x; item.ky = shownA.y-item.y-outward(item).y;
+    const photo = item.node.getAttribute('src');
+    item.node.src = canvas.dataset.photo;
+    setSurfacePhoto(canvas, photo);
+  }
+  picked = 1;
+  pickedAt = performance.now();
+  // The chosen pastry turns over once, top to bottom, like on the griddle,
+  // and lands the right way up.
+  flips += 360;
+  canvas.style.setProperty('--flip', `${flips}deg`);
   requestRender();
-};
-pastry.src='images/bungeoppang-sales.png';
+  glideIntoPastry();
+}
+// After a pick, play the same scroll the reader would make: the pastry
+// darkens and grows until it fills the screen and A's caption appears.
+let glide = 0;
+function glideIntoPastry() {
+  cancelAnimationFrame(glide);
+  const from = scrollY;
+  const to = intro.getBoundingClientRect().top + scrollY + 15.35 * stage.offsetHeight;
+  const duration = Math.min(4200, Math.max(2200, Math.abs(to - from) * .55));
+  const start = performance.now();
+  const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2;
+  const stop = () => {cancelAnimationFrame(glide); glide = 0; removeEventListener('wheel', stop); removeEventListener('touchstart', stop); removeEventListener('keydown', stop);};
+  addEventListener('wheel', stop, {passive:true});
+  addEventListener('touchstart', stop, {passive:true});
+  addEventListener('keydown', stop);
+  const step = now => {
+    const t = Math.min(1, (now - start) / duration);
+    scrollTo({top:from + (to - from) * ease(t), behavior:'instant'});
+    if (t < 1) glide = requestAnimationFrame(step); else stop();
+  };
+  glide = requestAnimationFrame(step);
+}
+fish.forEach(item => {
+  item.node.addEventListener('click', () => choosePastry(item));
+  item.node.addEventListener('pointerdown', () => item.node.classList.add('is-pressed'));
+  for (const type of ['pointerup','pointerleave','pointercancel']) {
+    item.node.addEventListener(type, () => item.node.classList.remove('is-pressed'));
+  }
+  // On touch screens a small mark under each pastry says it can be chosen.
+  if (item.pickable) {
+    item.mark = document.createElement('span');
+    item.mark.className = 'pick-mark';
+    item.node.parentElement.append(item.mark);
+  }
+});
+
+function setSurfacePhoto(surface, src) {
+  surfaces.set(surface, loadPhoto(src));
+  surface.dataset.photo = src;
+  lastDraw.delete(surface);
+}
 
 function drawPortrait(t, surface=canvas) {
-  if(!atlas || lastDraw.get(surface)===t) return;
-  lastDraw.set(surface,t);
+  const photo = surfaces.get(surface);
+  if(!photo?.ready || lastDraw.get(surface)===`${photo.src}:${t}`) return;
+  lastDraw.set(surface,`${photo.src}:${t}`);
+  const {atlas, source, bodyShift} = photo;
   const ctx=surface.getContext('2d');
   ctx.clearRect(0,0,surface.width,surface.height);
   const pan=ramp(t,0,.7);
@@ -128,6 +262,9 @@ function drawPortrait(t, surface=canvas) {
 // viewport. Scale grows geometrically, so the approach reads as one steady
 // push-in with no pause partway.
 function pastryZoom(surface, k, width, height) {
+  const photo = surfaces.get(surface);
+  if (!photo?.ready) return 1;
+  const {box, bodyOffset} = photo;
   const cover = Math.max(
     width/(surface.offsetWidth*(box.width-2*bodyOffset-2*softEdge)/surface.width),
     height/(surface.offsetHeight*(box.height-2*softEdge)/surface.height)
@@ -137,8 +274,11 @@ function pastryZoom(surface, k, width, height) {
 
 let scheduled = false;
 let suffixWidth = 0;
+let soloScale = 1.6;
+const TITLE_WEIGHT = 560;
 let previousViewHeight = 0;
 let previousTravel = 0;
+let smoothP = null;
 
 function render() {
   scheduled = false;
@@ -165,15 +305,29 @@ function render() {
   if (bOpening && bObservationQuote) renderBQuotes();
   if (secondIntro && renderSecondIntro()) return;
 
-  const p = clamp(travelled / 14);
+  // Wheel scrolling arrives in coarse steps. Ease the intro's progress toward
+  // the scroll position so the morphs glide between steps instead of jumping.
+  const rawP = clamp(travelled / 14);
+  if (smoothP === null || reducedMotion.matches || glide || Math.abs(rawP - smoothP) > .06) smoothP = rawP;
+  else smoothP += (rawP - smoothP) * .14;
+  if (Math.abs(rawP - smoothP) > .00015) requestRender();
+  else smoothP = rawP;
+  const p = smoothP;
   const continuation = clamp((travelled - 14) / 3.5);
   const grow = ramp(p, .548, .601);
-  const light = ramp(p, .548, .633);
-  const ink = ramp(p, .588, .603);
+  // The room stays dark through the swap and lights up only as the word
+  // settles back into the full question.
+  const light = ramp(p, .695, .77);
+  const ink = ramp(p, .705, .76);
+  const SOLO = soloScale;
   const swap = ramp(p, .644, .671);
-  const assemble = ramp(p, .68, .737);
-  const chapter = ramp(p, .806, .899);
-  const spread = ramp(p, .805, .881);
+  const assemble = ramp(p, .672, .772);
+  // The word shrinks first; the rest of the question eases in around it.
+  const shrink = ramp(assemble, 0, .72);
+  const surround = ramp(assemble, .38, 1);
+  // The title screen holds still while the reader looks and picks.
+  const chapter = ramp(p, .872, .93);
+  const spread = 1 - Math.pow(1 - clamp((p - .772) / .07), 3);
   const focus = ramp(p, .884, .925);
 
   stage.style.backgroundColor = color([25, 26, 24], [249, 247, 240], light);
@@ -181,20 +335,28 @@ function render() {
   stage.style.setProperty('--ink-color', stage.style.color);
   stage.style.setProperty('--progress', p);
 
-  quotes.forEach(({node, context}, i) => {
+  quotes.forEach(({node, context, units}, i) => {
     const start = i * .122;
-    const appear = i === 0 && !hasOpeningCopy ? 1 : ramp(p, start, start + .022);
-    const underline = ramp(p, start + .043, start + .105);
     const exit = i === 0 ? 1 : 1 - ramp(p, .491, .537);
-    reveal(node, appear * exit * (i === 0 ? 1 - swap : 1));
-    node.style.setProperty('--underline', underline);
-    context.forEach(el => reveal(el, 1 - underline));
+    // The whole sentence is said first; then everything but the phrase that
+    // stayed with the speaker drifts out of focus and is gone.
+    const recede = ramp(p, start + .05, start + .105);
+    reveal(node, exit * (i === 0 ? 1 - swap : 1));
+    units.forEach(({el, at, key}) => {
+      const said = i === 0 && !hasOpeningCopy ? 1 : ramp(p, start + at * .04 - .01, start + at * .04);
+      const gone = key ? 0 : recede;
+      el.style.opacity = said * (1 - gone);
+      const blur = reducedMotion.matches ? 0 : (1 - said) * 5 + gone * 6;
+      el.style.filter = blur > .05 ? `blur(${blur}px)` : 'none';
+    });
+    node.style.setProperty('--underline', 0);
+    context.forEach(el => reveal(el, 1 - recede));
   });
 
   // The replacement word meets the old one at the same center and weight.
   lead.style.setProperty('--lead-top', `${mix(36, 50, ramp(p, .491, .545))}%`);
-  lead.style.fontSize = `calc(${1 - grow} * var(--quote-size) + ${grow} * var(--headline-size))`;
-  lead.style.fontWeight = mix(600, 850, grow);
+  lead.style.fontSize = `calc(${1 - grow} * var(--quote-size) + ${grow * SOLO} * var(--headline-size))`;
+  lead.style.fontWeight = mix(600, TITLE_WEIGHT, grow);
   lead.style.setProperty('--lead-underline', 1 - ramp(p, .548, .604));
 
   const burst = ramp(p, .635, .651) * (1 - ramp(p, .66, .678));
@@ -202,10 +364,12 @@ function render() {
   const jitter = texture(p, burst);
   [leadWord, word].forEach(node => {
     node.setAttribute('data-glitch',node.textContent);
-    node.style.setProperty('--slice-shift', `${Math.sin(Math.floor(p*1100)*3.7)*burst*(reducedMotion.matches?0:16)}px`);
+    node.style.setProperty('--slice-shift', `${Math.sin(Math.floor(p*1100)*3.7)*burst*(reducedMotion.matches?0:34)}px`);
+    const split = reducedMotion.matches ? 0 : burst * 5;
+    node.style.textShadow = split > .05 ? `${split}px 0 rgba(255,70,60,.75), ${-split}px 0 rgba(70,215,255,.65)` : '';
     node.style.setProperty('--ink-edge', edge * .62);
     node.style.setProperty('--noise', reducedMotion.matches ? 0 : burst);
-    node.style.setProperty('--jitter', `${jitter * 6}px`);
+    node.style.setProperty('--jitter', `${jitter * 12}px`);
   });
 
   // Replace alternating strips of the old glyphs with strips of the new glyphs.
@@ -214,13 +378,14 @@ function render() {
   leadWord.style.maskImage = fragment ? `repeating-linear-gradient(0deg, transparent 0 ${boundary}px, black ${boundary}px 11px)` : 'none';
   word.style.maskImage = fragment ? `repeating-linear-gradient(0deg, black 0 ${boundary}px, transparent ${boundary}px 11px)` : 'none';
   reveal(question, swap);
-  reveal(document.querySelector(".part"), assemble * (1-ramp(p,.806,.85)));
-  reveal(prefix, assemble);
-  reveal(suffix, assemble);
-  question.style.setProperty('--suffix-offset', `${suffixWidth * (1 - assemble) / 2}px`);
-  question.style.setProperty('--question-line-y', `${.565 * assemble}em`);
+  reveal(document.querySelector(".part"), surround * (1-ramp(p,.872,.9)));
+  reveal(prefix, surround);
+  reveal(suffix, surround);
+  reveal(tail, surround);
+  question.style.setProperty('--suffix-offset', `${suffixWidth * (1 - shrink) / 2}px`);
+  question.style.setProperty('--assembled', shrink);
   const chapterScale = mix(.55, .31, ramp(stage.clientWidth, 440, 1100));
-  question.style.setProperty('--question-scale', mix(1, chapterScale, chapter));
+  question.style.setProperty('--question-scale', mix(SOLO, 1, shrink) * mix(1, chapterScale, chapter));
   question.style.setProperty('--question-y', `${chapter * (Math.max(40, stage.clientHeight * .083) - stage.clientHeight / 2)}px`);
 
   const field = document.querySelector('.fish-field');
@@ -228,11 +393,28 @@ function render() {
   // Expand into the nearest outer margin first. Once expansion is finished,
   // the only positional change is one translation of the entire scene.
   field.style.transform = `translate(${(50-target.x)*focus}%, ${(52-target.y)*focus}%)`;
-  fish.forEach(({node,selected,x,y}, i) => {
-    const outward = selected ? 0 : Math.sign(x-50)*33*spread;
-    node.style.left = `${x+outward}%`;
-    node.style.top = `${y+(selected ? 0 : Math.sign(y-50)*8*spread)}%`;
-    node.style.opacity = ramp(p,.74+(i%3)*.003,.805+(i%3)*.003) * (selected ? 1 : 1-.78*focus);
+  lastSpread = spread;
+  pickOpen = p > .80 && p < .884 && continuation === 0;
+  field.classList.toggle('is-pickable', pickOpen);
+  if (fishHint) reveal(fishHint, ramp(p,.81,.835) * (1-ramp(p,.866,.884)) * (1-picked));
+  fish.forEach((item, i) => {
+    const {node,selected,x,y} = item;
+    const shift = outward(item);
+    item.kx *= .88; item.ky *= .88;
+    if (Math.abs(item.kx) + Math.abs(item.ky) > .02) requestRender();
+    else {item.kx = 0; item.ky = 0;}
+    node.style.left = `${x+shift.x+item.kx}%`;
+    node.style.top = `${y+shift.y+item.ky}%`;
+    // The chosen pastry straightens as the camera reaches it.
+    node.style.setProperty('--tilt-now', `${item.tilt * (selected ? 1-focus : 1)}deg`);
+    if (item.mark) {
+      item.mark.style.left = node.style.left;
+      item.mark.style.top = node.style.top;
+      item.mark.style.transform = `translate(-50%, ${node.offsetHeight * (node.tagName === 'IMG' ? .5 : .36) + 10}px)`;
+    }
+    node.style.opacity = ramp(p,.772,.79) * (selected ? 1 : 1-.78*focus);
+    // Small at the centre, full size once they reach their places.
+    node.style.scale = String(mix(.3, 1, lastSpread));
   });
   const morph = ramp(p,.915,.978);
   canvas.style.setProperty('--shake','0px');
@@ -611,11 +793,9 @@ function measure() {
     }
   }
   suffixWidth = suffix.getBoundingClientRect().width / (Number(question.style.getPropertyValue('--question-scale')) || 1);
-  fish.forEach(item => {
-    const style = getComputedStyle(item.node);
-    item.x = parseFloat(style.getPropertyValue('--x'));
-    item.y = parseFloat(style.getPropertyValue('--y'));
-  });
+  fish.forEach(readSlot);
+  // The lone word is enlarged as far as the screen comfortably allows.
+  soloScale = Math.max(1, Math.min(1.6, stage.clientWidth * .84 / Math.max(1, word.offsetWidth)));
   requestRender();
 }
 

@@ -1,0 +1,52 @@
+/* Opening: a winter night, photographed out of focus, that cools into the story. */
+.story-opening {background:#191a18}
+.has-bookends .story-opening {height:430svh}
+.story-opening .bookend-stage {position:relative;overflow:hidden;isolation:isolate}
+.has-bookends .story-opening .bookend-stage {position:sticky}
+
+.winter-night {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:-2;
+  display:block;
+}
+/* Film grain and a lens vignette, so the scene reads as a treated photograph. */
+.winter-grain {
+  position:absolute;
+  inset:-40px;
+  z-index:-1;
+  pointer-events:none;
+  opacity:calc(.11 * var(--vig,1));
+  mix-blend-mode:overlay;
+  background-size:180px 180px;
+}
+.story-opening .bookend-stage::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background:radial-gradient(120% 95% at 50% 45%,transparent 45%,rgba(6,7,9,.55) 100%);
+  opacity:var(--vig,1);
+}
+
+.story-opening .bookend-panel {position:relative;text-shadow:0 1px 18px rgba(8,9,12,.55)}
+/* The turn is typed in, one syllable at a time. */
+.opening-turn {font-size:clamp(19px,2vw,28px)}
+.opening-turn .ch {opacity:0}
+.opening-turn .ch.is-in {opacity:1}
+.opening-turn .ch.is-caret::after {
+  content:"";
+  display:inline-block;
+  width:1px;
+  height:1.05em;
+  margin-left:2px;
+  vertical-align:-.15em;
+  background:rgba(246,244,237,.75);
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .opening-turn .ch {opacity:1}
+}

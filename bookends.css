@@ -30,7 +30,7 @@
 }
 .has-bookends .bookend-panel {grid-area:1/1;opacity:0}
 @media (prefers-reduced-motion:no-preference) {
-  .has-bookends .opening-copy p:first-child {animation:opening-ink 550ms ease-out both}
+  .has-bookends .opening-hero {animation:opening-ink 1.1s ease-out .2s backwards}
   @keyframes opening-ink {from {opacity:0} to {opacity:1}}
 }
 .story-closing {background:#1b1c1a}
