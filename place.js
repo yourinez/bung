@@ -40,7 +40,7 @@ function renderRefusals(pin,t){
 const chat=document.querySelector('.messages');
 for(const [speaker,text] of placeReport.chat){const p=document.createElement('p');p.className=speaker;p.textContent=text;chat.append(p)}
 for(const [name,url] of Object.entries(placeReport.photos)){if(url && document.querySelector('.workplaces')){const img=new Image();img.src=url;img.alt=name+'의 일터';document.querySelector('.workplaces').append(img)}}
-pastry.addEventListener('load',render);
+document.getElementById('pastry')?.addEventListener('load',render);
 const reveals=document.querySelectorAll('.place-reveal');
 function render(){
  for(const scene of reveals){

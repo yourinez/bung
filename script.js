@@ -40,7 +40,7 @@ const word = question.querySelector('.question-word');
 const suffix = question.querySelector('.question-suffix');
 const tail = question.querySelector('.question-tail');
 const profile = document.querySelector('.profile');
-const jobs = [...document.querySelectorAll('.jobs span')];
+const jobs = [...document.querySelectorAll('.job-card')];
 const careerStart = 17.5;
 const careerLength = 6.5;
 const firstJobEntry = .17;
@@ -52,9 +52,112 @@ const collapseStart = careerStart + careerLength * (
 const collapseLength = 3.2;
 const crisisFadeStart = collapseLength + .42;
 const crisisFadeEnd = crisisFadeStart + 1.25;
-const jobCanvas = document.querySelector('.job-pixels');
 const crisis = document.querySelector('.crisis');
-let jobScene = null;
+const screenCrack = document.querySelector('.screen-crack');
+// Shattered glass: radial cracks from one impact point, joined near the
+// centre by rings of short cross cracks, each line lit on one edge and
+// shadowed on the other. The pattern is generated once per screen size from
+// a fixed seed, then revealed outward from the impact as the scroll moves.
+let glass = null;
+function layoutCrack() {
+  glass = null;
+  const width = stage.clientWidth, height = stage.clientHeight;
+  if (!screenCrack || !width || !height) return;
+  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  screenCrack.width = Math.round(width*ratio);
+  screenCrack.height = Math.round(height*ratio);
+  let seed = 20251997;
+  const random = () => (seed = (seed*16807) % 2147483647) / 2147483647;
+  const cx = width*.57, cy = height*.6;
+  const reach = Math.hypot(Math.max(cx,width-cx), Math.max(cy,height-cy));
+  const unit = Math.min(width,height);
+  const segments = [];
+  const add = (x1,y1,x2,y2,weight) => segments.push({x1,y1,x2,y2,weight,d:Math.hypot(x2-cx,y2-cy)});
+  // Radial cracks, each a slightly wandering path that may branch.
+  const rays = [];
+  const count = 15;
+  for (let i = 0; i < count; i++) {
+    let angle = (i/count)*Math.PI*2 + (random()-.5)*.35;
+    const length = reach*(.45 + random()*.75);
+    let x = cx, y = cy, travelled = 0;
+    const ray = [];
+    while (travelled < length) {
+      const step = unit*(.018 + random()*.045);
+      angle += (random()-.5)*.28;
+      const nx = x + Math.cos(angle)*step, ny = y + Math.sin(angle)*step;
+      add(x,y,nx,ny,Math.max(.35,1.6 - travelled/reach*1.5));
+      ray.push({x:nx,y:ny,d:travelled+step});
+      if (random() < .12 && travelled > unit*.06) {
+        let ba = angle + (random() < .5 ? -1 : 1)*(.4 + random()*.6);
+        let bx = nx, by = ny;
+        const branch = unit*(.04 + random()*.14);
+        for (let t = 0; t < branch;) {
+          const s2 = unit*(.015 + random()*.03);
+          ba += (random()-.5)*.4;
+          const ex = bx + Math.cos(ba)*s2, ey = by + Math.sin(ba)*s2;
+          add(bx,by,ex,ey,.45);
+          bx = ex; by = ey; t += s2;
+        }
+      }
+      x = nx; y = ny; travelled += step;
+    }
+    rays.push(ray);
+  }
+  // Concentric cross cracks between neighbouring rays, dense near the impact.
+  for (const radius of [.035,.075,.125,.19,.28,.4]) {
+    for (let i = 0; i < rays.length; i++) {
+      if (random() > 1.05 - radius*1.6) continue;
+      const pick = (ray) => ray.reduce((best,p) => Math.abs(p.d - radius*unit*1.6) < Math.abs(best.d - radius*unit*1.6) ? p : best, ray[0]);
+      const a = pick(rays[i]), b = pick(rays[(i+1)%rays.length]);
+      if (!a || !b) continue;
+      const mx = (a.x+b.x)/2 + (random()-.5)*unit*.02, my = (a.y+b.y)/2 + (random()-.5)*unit*.02;
+      add(a.x,a.y,mx,my,.7); add(mx,my,b.x,b.y,.7);
+    }
+  }
+  // A crushed spot of tiny fractures right at the impact.
+  for (let i = 0; i < 40; i++) {
+    const angle = random()*Math.PI*2, r1 = random()*unit*.02, r2 = r1 + unit*(.005 + random()*.02);
+    add(cx+Math.cos(angle)*r1, cy+Math.sin(angle)*r1, cx+Math.cos(angle+.3*(random()-.5))*r2, cy+Math.sin(angle+.3*(random()-.5))*r2, .5);
+  }
+  segments.sort((a,b) => a.d - b.d);
+  glass = {ratio, cx, cy, reach, unit, segments, context:screenCrack.getContext('2d'), drawn:-1};
+}
+function drawGlass(progress) {
+  if (!glass) layoutCrack();
+  if (!glass?.context) return;
+  const {ratio, cx, cy, reach, unit, segments, context} = glass;
+  const key = Math.round(progress*400);
+  if (key === glass.drawn) return;
+  glass.drawn = key;
+  context.setTransform(ratio,0,0,ratio,0,0);
+  context.clearRect(0,0,screenCrack.width,screenCrack.height);
+  if (progress <= 0) return;
+  const front = reach*(1 - Math.pow(1 - progress, 3))*1.05;
+  // A pale bruise where the glass was struck.
+  const bruise = context.createRadialGradient(cx,cy,0,cx,cy,unit*.07);
+  bruise.addColorStop(0,`rgba(235,235,228,${.28*Math.min(1,progress*4)})`);
+  bruise.addColorStop(1,'rgba(235,235,228,0)');
+  context.fillStyle = bruise;
+  context.fillRect(cx-unit*.08,cy-unit*.08,unit*.16,unit*.16);
+  context.lineCap = 'round';
+  for (const pass of [0,1]) {
+    for (const seg of segments) {
+      if (seg.d > front) break;
+      const fade = .55 + .45*(1 - seg.d/reach);
+      context.beginPath();
+      if (pass === 0) {
+        context.strokeStyle = `rgba(0,0,0,${.55*fade})`;
+        context.lineWidth = seg.weight + 1.2;
+        context.moveTo(seg.x1+.8,seg.y1+.9); context.lineTo(seg.x2+.8,seg.y2+.9);
+      } else {
+        context.strokeStyle = `rgba(250,250,246,${.78*fade})`;
+        context.lineWidth = seg.weight*.75;
+        context.moveTo(seg.x1,seg.y1); context.lineTo(seg.x2,seg.y2);
+      }
+      context.stroke();
+    }
+  }
+}
 const interviewQuote = document.querySelector('.interview blockquote');
 const interviewCopy = document.querySelector('.interview-copy');
 const familyQuotes = document.querySelector('.family-quotes');
@@ -412,7 +515,8 @@ function render() {
       item.mark.style.top = node.style.top;
       item.mark.style.transform = `translate(-50%, ${node.offsetHeight * (node.tagName === 'IMG' ? .5 : .36) + 10}px)`;
     }
-    node.style.opacity = ramp(p,.772,.79) * (selected ? 1 : 1-.78*focus);
+    // The others leave completely before the chosen pastry darkens and fills the screen.
+    node.style.opacity = ramp(p,.772,.79) * (selected ? 1 : 1-ramp(focus,0,.6));
     // Small at the centre, full size once they reach their places.
     node.style.scale = String(mix(.3, 1, lastSpread));
   });
@@ -441,31 +545,52 @@ function render() {
   interviewQuote.style.transform = `translateY(${((1-quoteEntry)*.18-lift*.44)*viewHeight}px)`;
   interviewCopy.style.transform = `translateY(${((1-copyEntry)*.13-lift*.43-bridgeExit*.06)*viewHeight}px)`;
 
-  // Start on the exact scroll frame at which the final label finishes entering.
+  // Start on the exact scroll frame at which the final tag is pinned on.
   const collapse = clamp((travelled-collapseStart)/collapseLength);
-  // Prepare the small glyph canvases before the handoff, while labels are visible.
-  if (!jobScene && travelled >= collapseStart - .55 && collapse < 1) {
-    jobScene = prepareJobTiles();
-  }
-  const particlesVisible = collapse > 0 && collapse < 1 && Boolean(jobScene?.output);
+  // Each job is pinned on as a name tag. At the crisis the screen shatters
+  // and the tags fall, one after another, out of the frame.
+  const crack = ramp(collapse,.03,.16);
   jobs.forEach((job,index) => {
     const start = firstJobEntry + index*jobStagger;
     const entry = ramp(career,start,start+jobEntryLength);
-    const remaining = particlesVisible ? 0 : 1-ramp(collapse,.06,.93);
-    const fallbackDrop = particlesVisible ? 0 : ramp(collapse,.04,1)*viewHeight*.4;
-    reveal(job,entry*remaining);
-    job.style.transform = `translateY(${(1-entry)*16+fallbackDrop}px)`;
+    const side = index % 2 ? 1 : -1;
+    const fall = ramp(collapse,.18+index*.05,.6+index*.05);
+    reveal(job,ramp(entry,0,.35));
+    job.style.setProperty('--arrive', 1-entry);
+    job.style.setProperty('--fall-x', `${fall*side*(8+index*4)}vw`);
+    job.style.setProperty('--fall-y', `${fall*fall*120}svh`);
+    job.style.setProperty('--fall-r', `${fall*side*(22+index*8)}deg`);
   });
-  reveal(jobCanvas, particlesVisible ? 1 : 0);
-  if (particlesVisible) drawJobCollapse(jobScene, collapse);
+
+  reveal(screenCrack,crack > 0 ? 1-ramp(collapse,.6,.85) : 0);
+  if (crack > 0) drawGlass(crack);
+  // One short jolt as the glass gives way.
+  const jolt = reducedMotion.matches ? 0 : Math.sin(clamp((collapse-.03)/.06)*Math.PI);
+  document.querySelector('.jobs').style.transform = `translate(${jolt*-6}px, ${jolt*4}px)`;
   const shock=ramp(collapse,.54,.94);
   // Distances below are in viewport heights measured from the first broken stroke.
   const story=travelled-collapseStart;
   // The account text rises over the stage about one viewport before it
   // releases, so IMF must be gone by then rather than fading under the text.
   const recession=ramp(story,crisisFadeStart-.35,crisisFadeEnd-1);
-  reveal(crisis,shock*(1-recession));
+  // IMF comes in like a failing signal: torn slices, a split colour edge
+  // and flicker, settling to a clean mark once it has fully arrived.
+  const static_ = shock > 0 && shock < 1 && !reducedMotion.matches ? Math.max(.3, Math.pow(1-shock,.45)) : 0;
+  const noise = () => Math.random()*2-1;
+  const flicker = static_ && Math.random() < .35*static_ ? .2 : 1;
+  reveal(crisis,shock*(1-recession)*flicker);
   crisis.style.setProperty('--crisis-scale', .84+.16*shock);
+  const mark = crisis.querySelector('h2');
+  mark.style.setProperty('--glitch-on', static_ ? 1 : 0);
+  mark.style.transform = static_ ? `translateX(${noise()*18*static_}px) skewX(${noise()*8*static_}deg)` : '';
+  mark.style.textShadow = static_ ? `${16*static_}px 0 rgba(80,210,230,.7), ${-16*static_}px 0 rgba(255,40,70,.65)` : '';
+  for (const n of [1,2]) {
+    const top = Math.random()*85;
+    mark.style.setProperty(`--g${n}-top`, `${top}%`);
+    mark.style.setProperty(`--g${n}-bottom`, `${Math.max(0,100-top-6-Math.random()*22)}%`);
+    mark.style.setProperty(`--g${n}-x`, `${noise()*70*static_}px`);
+  }
+  if (static_) requestRender();
 
 }
 
@@ -489,7 +614,6 @@ function renderFamilyQuotes() {
   const progress = dimQuote(familyScene,familyQuotes);
   familyQuotes.style.setProperty('--first-quote-opacity',ramp(progress,0,.23));
   familyQuotes.style.setProperty('--reply-opacity',ramp(progress,.29,.50));
-  familyQuotes.style.setProperty('--credit-opacity',ramp(progress,.54,.65));
 }
 
 function renderBQuotes() {
@@ -524,10 +648,16 @@ function renderSecondIntro() {
   for (const {node,x,y} of fish) {
     node.style.left = `${x}%`;
     node.style.top = `${y}%`;
-    // A's pastry leaves with the others once B starts to darken, and B's
-    // growing silhouette sits above every other pastry.
-    node.style.opacity = node === portraitB ? 1 : node === canvas ? (1-.62*pan)*(1-ramp(travel,2.48,3.1)) : 1-.62*pan;
-    node.style.zIndex = node === portraitB ? 3 : '';
+    // The title's spread-from-centre scale may still be on a pastry (after
+    // scrolling back, or a jump past the title), which shifts B off centre.
+    node.style.scale = '1';
+    // Every other pastry leaves once B starts to darken, so nothing shows
+    // in front of or beside B's growing silhouette.
+    // While A's dark pastry still fills the screen every other pastry,
+    // B's included, stays hidden; they return only as its crust comes back.
+    const back = ramp(travel,1.30,1.95);
+    node.style.opacity = node === portraitB ? back : node === canvas ? (1-.62*pan)*(1-ramp(travel,2.48,3.0)) : back*(1-.62*pan)*(1-ramp(travel,2.48,3.0));
+    node.style.zIndex = node === portraitB ? 3 : node === canvas ? 2 : '';
     node.style.setProperty('--shake','0px');
   }
 
@@ -697,79 +827,6 @@ function renderDialogue(travel,bounds,chapterStage) {
   reveal(freedom,response);
 }
 
-// Keep only small, independently rasterized glyph surfaces. drawImage preserves
-// their transparent pixels without the expensive synchronous getImageData call.
-function prepareJobTiles() {
-  const width = stage.clientWidth, height = stage.clientHeight;
-  if (!width || !height || !jobs.length) return {};
-  const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(2_500_000/(width*height)));
-  jobCanvas.width = Math.max(1, Math.floor(width*ratio));
-  jobCanvas.height = Math.max(1, Math.floor(height*ratio));
-  const output = jobCanvas.getContext('2d');
-  if (!output) return {};
-
-  const bounds = stage.getBoundingClientRect();
-  const size = Math.max(2, Math.round(4*ratio));
-  const tiles = [];
-  for (const job of jobs) {
-    const style = getComputedStyle(job);
-    const rect = job.getBoundingClientRect();
-    const marker = document.createElement('i');
-    marker.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
-    job.append(marker);
-    const baseline = marker.getBoundingClientRect().bottom - rect.top;
-    marker.remove();
-
-    const glyph = document.createElement('canvas');
-    const padding = 4;
-    glyph.width = Math.ceil((rect.width+2*padding)*ratio);
-    glyph.height = Math.ceil((rect.height+2*padding)*ratio);
-    const ink = glyph.getContext('2d');
-    if (!ink) return {};
-    ink.scale(ratio,ratio);
-    ink.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-    ink.letterSpacing = style.letterSpacing;
-    ink.fillStyle = style.color;
-    ink.fillText(job.textContent,padding,baseline+padding);
-
-    const xOrigin = (rect.left-bounds.left-padding)*ratio;
-    // offsetTop excludes the label's temporary entrance/fallback translation.
-    const yOrigin = (job.offsetTop-padding)*ratio;
-    for (let sy=0; sy<glyph.height; sy+=size) {
-      for (let sx=0; sx<glyph.width; sx+=size) {
-        const x = xOrigin+sx, y = yOrigin+sy;
-        const hash = Math.sin(x*17.3+y*51.7)*43758.54;
-        const seed = hash-Math.floor(hash);
-        const seam = Math.sin(Math.floor(y/(size*2))*4.73+Math.floor(x/(size*4))*2.19);
-        tiles.push({
-          glyph,sx,sy,x,y,seed,seam,
-          w:Math.min(size,glyph.width-sx), h:Math.min(size,glyph.height-sy),
-          delay:.14*(seam+1)+.055*seed,
-          drift:(x/jobCanvas.width-.46)*.58+(seed-.5)*.42
-        });
-      }
-    }
-  }
-  return {output, tiles, size};
-}
-
-function drawJobCollapse({output, tiles, size}, t) {
-  output.clearRect(0,0,jobCanvas.width,jobCanvas.height);
-  const split = ramp(t,0,.24)*(1-ramp(t,.48,.87));
-  const motion = !reducedMotion.matches;
-  for (const tile of tiles) {
-    const {glyph,sx,sy,x,y,w,h,seed,seam,delay,drift} = tile;
-    const life = clamp((t-delay)/(1-delay));
-    const fall = life*(.42+.58*life);
-    const slip = motion ? seam*size*3.4*split : 0;
-    const drop = (seam+1)*size*3.8*split;
-    const left = x+slip+fall*jobCanvas.width*drift;
-    const top = y+drop+fall*(jobCanvas.height-y+size*3)*(1+seed*.55);
-    if (top >= jobCanvas.height || left >= jobCanvas.width || left+w <= 0) continue;
-    output.drawImage(glyph,sx,sy,w,h,left,top,w,h);
-  }
-}
-
 function requestRender() {
   if (scheduled) return;
   scheduled = true;
@@ -777,7 +834,8 @@ function requestRender() {
 }
 
 function measure() {
-  jobScene = null;
+  layoutCrack();
+  document.documentElement.style.setProperty('--page-w', `${document.documentElement.clientWidth}px`);
   const rankQuote = chapterStage?.querySelector('.rank-quote');
   for (const [blockquote,figure] of [
     [bClosing,bObservationFigure],
