@@ -36,7 +36,7 @@
     // then the title fades in and stays until the scene scrolls away.
     const titleTravel = travel(partTwo);
     const daylight = ramp(titleTravel,-.15,.4);
-    partTwo.style.backgroundColor = mixColor([27,28,26],[255,255,255],daylight);
+    partTwo.style.backgroundColor = mixColor([25,18,15],[255,255,255],daylight);
     partTwo.style.color = mixColor([246,244,237],[36,35,31],daylight);
     partTwoTitle.style.opacity = ramp(titleTravel,.35,.7);
     partTwoTitle.style.transform = `translateY(${(1-ramp(titleTravel,.35,.75))*18}px)`;

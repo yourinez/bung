@@ -1,40 +1,72 @@
-/* Opening: a winter night, photographed out of focus, that cools into the story. */
+/* Opening: a painted winter night. The sky holds still behind the first
+   lines; then the ground and a lit stall rise into frame, hold for a moment,
+   and smear into a soft, glossy blur behind the first quotes. One fixed layer
+   carries it all, so the picture stays put while the text scrolls over it. */
 .story-opening {background:#191a18}
-.has-bookends .story-opening {height:430svh}
-.story-opening .bookend-stage {position:relative;overflow:hidden;isolation:isolate}
+.has-bookends .story-opening {height:620svh}
+.story-opening .bookend-stage {position:relative;isolation:isolate}
 .has-bookends .story-opening .bookend-stage {position:sticky}
 
-.winter-night {
+.night-backdrop {display:none}
+.has-bookends .night-backdrop {
+  display:block;
+  position:fixed;
+  inset:0;
+  z-index:0;
+  overflow:hidden;
+  background:#18202b;
+  pointer-events:none;
+  opacity:calc(1 - var(--night-out,0));
+}
+.night-backdrop canvas,
+.night-backdrop > img {
   position:absolute;
   inset:0;
   width:100%;
   height:100%;
-  z-index:-2;
   display:block;
 }
-/* Film grain and a lens vignette, so the scene reads as a treated photograph. */
+/* The painting itself is drawn by WebGL (opening.js): one tall picture, the
+   sky of the first image running into the second. The shader bends the sheet
+   as the page scrolls, lets the painted flakes fall, and makes the stall's own
+   lit colours breathe. Without WebGL the plain picture is shown instead. */
+.nb-fallback {object-fit:cover;object-position:50% 62%;filter:brightness(.8)}
+.night-backdrop.has-gl .nb-fallback {display:none}
+/* Darker overall, and darker still behind the centred lines of text. */
+.nb-dim {
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(70% 42% at 50% 50%,rgba(4,6,10,var(--text-dim,.35)),transparent 100%),
+    rgba(5,7,12,.18);
+  opacity:calc(1 - var(--paper,0));
+}
+
+/* Film grain and a lens vignette over everything. */
 .winter-grain {
   position:absolute;
   inset:-40px;
-  z-index:-1;
   pointer-events:none;
-  opacity:calc(.11 * var(--vig,1));
+  opacity:calc(.1 * (1 - var(--paper,0)));
   mix-blend-mode:overlay;
   background-size:180px 180px;
 }
-.story-opening .bookend-stage::after {
+.night-backdrop::after {
   content:"";
   position:absolute;
   inset:0;
-  z-index:-1;
-  pointer-events:none;
-  background:radial-gradient(120% 95% at 50% 45%,transparent 45%,rgba(6,7,9,.55) 100%);
-  opacity:var(--vig,1);
+  background:radial-gradient(125% 100% at 50% 45%,transparent 50%,rgba(6,7,10,.5) 100%);
+  opacity:calc(1 - var(--paper,0));
 }
 
-.story-opening .bookend-panel {position:relative;text-shadow:0 1px 18px rgba(8,9,12,.55)}
+/* Keep the article's own backgrounds out of the way while the picture shows. */
+.has-bookends .story-opening {background:transparent}
+.has-bookends .intro .quotes {text-shadow:0 1px 3px rgba(5,7,12,calc(.5 * (1 - var(--night-out,0)))),0 2px 26px rgba(5,7,12,calc(.8 * (1 - var(--night-out,0))))}
+
+.story-opening .bookend-panel {position:relative;text-shadow:0 1px 3px rgba(5,7,12,.55),0 2px 22px rgba(5,7,12,.75)}
 /* The turn is typed in, one syllable at a time. */
 .opening-turn {font-size:clamp(19px,2vw,28px)}
+.has-bookends .opening-turn {transition:none}
 .opening-turn .ch {opacity:0}
 .opening-turn .ch.is-in {opacity:1}
 .opening-turn .ch.is-caret::after {
@@ -49,4 +81,11 @@
 
 @media (prefers-reduced-motion:reduce) {
   .opening-turn .ch {opacity:1}
+}
+/* The emphasised phrases are painted by a background clipped to the letters,
+   and a text-shadow would sit on top of that fill and grey it. Their shadow
+   comes from a filter instead, which is drawn behind the letters. */
+.has-bookends .intro .quote .emphasis > span {
+  text-shadow:none;
+  filter:var(--ink,) drop-shadow(0 1px 2px rgba(5,7,12,calc(.5 * (1 - var(--night-out,0))))) drop-shadow(0 2px 12px rgba(5,7,12,calc(.6 * (1 - var(--night-out,0)))));
 }

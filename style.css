@@ -322,7 +322,7 @@ body { margin: 0; }
   letter-spacing:-.05em;
 }
 .interview-copy {
-  margin-top:clamp(24px,4svh,48px);
+  margin-top:clamp(48px,10svh,112px);
   max-width:34rem;
   font:400 clamp(16px,1.35vw,20px)/1.85 var(--sans);
   color:#deddd6;
@@ -362,7 +362,7 @@ body { margin: 0; }
   letter-spacing:-.055em; color:#d94a42;
 }
 
-.story-curtain {position:absolute;inset:0;background:#1b1c1a;z-index:3;transform-origin:top;pointer-events:none}
+.story-curtain {position:absolute;inset:0;background:#19120f;z-index:3;transform-origin:top;pointer-events:none}
 .after-crisis p {max-width:34rem;font:400 clamp(16px,1.35vw,20px)/1.85 var(--sans)}
 .career-start p {margin:0}
 .age strong,.tenure strong {display:block;margin:.12em 0;font:800 clamp(52px,8vw,124px)/1.12 var(--serif);letter-spacing:-.055em;color:var(--accent)}
@@ -371,7 +371,7 @@ body { margin: 0; }
 
 .is-interactive .after-crisis {z-index:6}
 
-main {background:#1b1c1a}
+main {background:#19120f}
 /* The scripted track preserves its own scene when viewport units change. */
 .is-interactive main {overflow-anchor:none}
 .account {
@@ -390,21 +390,23 @@ main {background:#1b1c1a}
 .is-interactive .account {margin-top:-94svh}
 @media(max-width:650px){.account{margin-inline:max(24px,7vw) auto;width:calc(100% - 2 * max(24px,7vw))}}
 
-.family-scene {width:min(74vw,64rem);margin:clamp(34px,6svh,64px) 0}
+.family-scene {width:min(80vw,72rem);margin:clamp(34px,6svh,64px) 0 clamp(60px,12svh,130px)}
 .account .family-quotes {
   display:grid;
   width:100%;
   margin:0;
 }
 .family-quotes blockquote {
+  /* Soft, swollen marker ink (filter in index.html). */
+  filter:url(#ink-bleed);
   margin:0;
   font:700 clamp(23px,2.55vw,36px)/1.38 var(--serif);
   letter-spacing:-.045em;
   color:var(--accent);
 }
 .family-quotes blockquote:first-child {
-  margin-left:clamp(12px,8vw,110px);
-  max-width:76%;
+  margin-left:clamp(-120px,-6vw,0px);
+  white-space:nowrap;
 }
 .family-quotes .family-reply {
   justify-self:end;
@@ -414,7 +416,7 @@ main {background:#1b1c1a}
 }
 .family-quotes figcaption {justify-self:end}
 .family-quotes figcaption,.b-opening figcaption,.b-observation-figure figcaption,.rank-quote figcaption {
-  margin-top:.85em;
+  margin-top:1.3em;
   color:#aaa9a3;
   font-size:.8em;
   font-weight:400;
@@ -423,17 +425,19 @@ main {background:#1b1c1a}
 @media(max-width:650px) {
   .family-scene {width:100%}
   .family-quotes blockquote:first-child {
-    max-width:86%;
-    margin-left:3vw;
+    max-width:none;
+    margin-left:0;
+    white-space:normal;
   }
   .family-quotes .family-reply {max-width:80%}
+  .family-quotes blockquote {filter:url(#ink-bleed-sm)}
 }
 
 .is-interactive .family-quotes blockquote:first-child {opacity:var(--first-quote-opacity,0)}
 .is-interactive .family-quotes .family-reply {opacity:var(--reply-opacity,0)}
 
 .is-interactive .second-intro {height:615svh}
-.second-stage {background:#1b1c1a}
+.second-stage {background:#19120f}
 .is-interactive .second-stage .profile {visibility:hidden}
 .is-interactive .account.b-account {margin-top:0}
 .b-quote-scene {
@@ -442,8 +446,8 @@ main {background:#1b1c1a}
 }
 .b-opening {
   width:fit-content;
-  max-width:min(54rem,calc(100% - 2 * max(24px,7vw)));
-  margin:clamp(40px,8svh,80px) auto;
+  max-width:min(66rem,calc(100% - 2 * max(24px,7vw)));
+  margin:clamp(40px,8svh,80px) auto clamp(70px,14svh,150px);
 }
 .b-opening blockquote,.b-closing {
   margin:0;
@@ -460,8 +464,8 @@ main {background:#1b1c1a}
   position:relative;
   left:37vw;
   transform:translateX(-50%);
-  width:min(54rem,calc(100vw - 2 * max(24px,7vw)));
-  margin:clamp(30px,5svh,48px) 0;
+  width:min(66rem,calc(100vw - 2 * max(24px,7vw)));
+  margin:clamp(30px,5svh,48px) 0 clamp(70px,14svh,150px);
 }
 .b-observation-figure {
   width:fit-content;
@@ -489,7 +493,7 @@ main {background:#1b1c1a}
 .is-interactive .chapter-transition {height:1000svh}
 .chapter-stage {
   --serif:"Finale Serif","Intro Serif","AppleMyungjo",serif;
-  background:#1b1c1a;
+  background:#19120f;
   color:#f7f5ee;
   text-align:center;
 }
@@ -720,6 +724,12 @@ html:not(.is-interactive) .chapter-two .part {position:static;transform:none}
   font-synthesis:none;
   letter-spacing:-.045em;
 }
+/* The interviewees' own words are set larger than anything around them,
+   with room before the reporting resumes. */
+.interview blockquote,.family-quotes blockquote,.b-opening blockquote,.b-closing {
+  font-size:clamp(29px,4.4vw,64px);
+  line-height:1.32;
+}
 :is(.interview,.family-quotes,.b-opening,.rank-quote) blockquote span,.b-closing span {font:inherit;letter-spacing:inherit}
 .sales-notes .wage-source {font-size:.85em;color:#65503a}
 .sales-notes {pointer-events:none}
@@ -749,18 +759,22 @@ html:not(.is-interactive) .chapter-two .part {position:static;transform:none}
     z-index:1;
     margin-top:calc(100svh + var(--hold));
     padding-top:1em;
-    background:#1b1c1a;
+    background:#19120f;
   }
   .is-interactive .quote-flow>:last-child::before {
     content:"";
     position:absolute;
     inset:0;
     z-index:-1;
-    box-shadow:0 0 0 100vmax #1b1c1a;
+    box-shadow:0 0 0 100vmax #19120f;
     clip-path:inset(0 -100vmax);
     pointer-events:none;
   }
   .is-interactive .family-quotes {opacity:var(--quote-dim,1)}
+  /* Here the white text rises straight over the faded quote, with no
+     backing of its own. */
+  .is-interactive .family-flow>:last-child {background:none}
+  .is-interactive .family-flow>:last-child::before {box-shadow:none}
   .is-interactive .b-opening {margin-block:0;opacity:calc(var(--b-quote-opacity,0)*var(--quote-dim,1))}
   .is-interactive .b-observation-figure {opacity:calc(var(--b-closing-opacity,0)*var(--quote-dim,1))}
 }
@@ -777,7 +791,7 @@ html:not(.is-interactive) .chapter-two .part {position:static;transform:none}
 .sales-end h3 {margin:0}
 .is-interactive .chapter-transition {height:575svh}
 .is-interactive .freedom-transition {height:560svh}
-.freedom-transition .stage {background:#1b1c1a}
+.freedom-transition .stage {background:#19120f}
 .part-two-title {min-height:66svh;display:grid;align-content:center;text-align:center;background:white;color:#24231f;padding:24px;font-family:var(--serif)}
 .part-two-title h2 {margin:0;font-size:clamp(30px,6vw,76px);word-break:keep-all}
 .part-two-title p {margin:0 0 .5em}
@@ -915,7 +929,7 @@ html:not(.is-interactive) .chapter-two .part {position:static;transform:none}
 .fish-field .fish[data-slot="1"] {--x:9%;--y:24%}
 .fish-field .fish[data-slot="2"] {--x:58%;--y:4%}
 .fish-field .fish[data-slot="3"] {--x:-2%;--y:73%}
-.fish-field .fish[data-slot="4"] {--x:94%;--y:36%}
+.fish-field .fish[data-slot="4"] {--x:99%;--y:36%}
 .fish-field .fish[data-slot="5"] {--x:36%;--y:122%}
 .fish-field .fish[data-slot="6"] {--x:66%;--y:89%}
 @media (max-width:650px) {
@@ -974,12 +988,13 @@ html:not(.is-interactive) .chapter-two .part {position:static;transform:none}
   .fish-field .fish {transition:none}
 }
 
-/* ===== A's jobs as name tags =====
-   Four tags of one size are pinned below the copy one by one. At the
-   crisis the screen cracks and the tags fall to the bottom of the frame. */
+/* ===== A's jobs as labels =====
+   Four red-framed paper labels, handwritten, are stuck below the copy one
+   by one. When IMF arrives each one tears in two, and the torn pieces stay
+   on the screen while the account rises over them. */
 .jobs {
-  --tag-w:clamp(200px,min(30vw,46svh),440px);
-  --tag-h:calc(var(--tag-w) / 3);
+  --tag-w:clamp(220px,min(31vw,48svh),460px);
+  --tag-h:calc(var(--tag-w) * .35);
 }
 .job-card {
   display:block;
@@ -990,72 +1005,118 @@ html:not(.is-interactive) .chapter-two .part {position:static;transform:none}
   position:absolute;
   left:calc(var(--x) * 1%);
   top:calc(var(--y) * 1svh);
-  transform:translate(-50%,-50%)
-    translate(var(--fall-x,0px), calc(var(--fall-y,0px) - var(--arrive,0) * 34px))
-    rotate(calc(var(--tilt) + var(--arrive,0) * 7deg + var(--fall-r,0deg)));
+  transform:translate(-50%,-50%) rotate(var(--tilt)) scale(calc(1 + var(--arrive,0) * .85));
+  /* Out of focus while it is still in front of the screen; its shadow
+     tightens as it presses on. */
+  filter:blur(calc(var(--arrive,0) * 14px)) brightness(var(--dim,1))
+    drop-shadow(0 1px 1px rgba(0,0,0,calc(.32 - var(--arrive,0) * .3)))
+    drop-shadow(0 calc(7px + var(--arrive,0) * 40px) calc(12px + var(--arrive,0) * 36px) rgba(0,0,0,.24));
 }
 .job-card:nth-child(1) {--x:31;--y:42;--tilt:-2.5deg}
 .job-card:nth-child(2) {--x:69;--y:51;--tilt:2deg}
 .job-card:nth-child(3) {--x:33;--y:66;--tilt:-1.5deg}
 .job-card:nth-child(4) {--x:67;--y:79;--tilt:2.5deg}
 @media (max-aspect-ratio:4/5) {
-  .jobs {--tag-w:clamp(170px,56vw,360px)}
+  .jobs {--tag-w:clamp(180px,60vw,380px)}
   .job-card:nth-child(1) {--x:38;--y:40}
   .job-card:nth-child(2) {--x:62;--y:53}
   .job-card:nth-child(3) {--x:38;--y:66}
   .job-card:nth-child(4) {--x:62;--y:79}
 }
+/* Each label is two pieces from the start, cut along a ragged line; they
+   only come apart when the label tears. */
+.job-card .piece {
+  position:absolute;
+  inset:0;
+  transform:translate(calc(var(--tear,0) * var(--tx,0px)), calc(var(--tear,0) * var(--ty,0px)))
+    rotate(calc(var(--tear,0) * var(--tr,0deg)));
+}
 .card-face {
   position:absolute;
   inset:0;
-  border-radius:calc(var(--tag-w) * .028);
-  background:#f2efe6;
-  color:#26251f;
-  box-shadow:0 1px 2px rgba(0,0,0,.35),0 10px 24px rgba(0,0,0,.24);
-  overflow:hidden;
+  isolation:isolate;
+  color:#161513;
+  /* Fine grain, a faint unevenness in the paper and light from the upper
+     left, over the printed label. */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .52 0 0 0 0 .47 0 0 0 -.5 .42'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/220px 220px,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='140'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .03' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .77 0 0 0 0 .72 0 0 0 .9 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E") center/100% 100%,
+    linear-gradient(112deg, rgba(255,255,255,.16), rgba(255,255,255,0) 42%, rgba(60,45,30,.1)),
+    url("images/label-blank.png") center/100% 100% no-repeat;
+  background-blend-mode:multiply, multiply, soft-light, normal;
+  /* Only where the label is, less the corner that has lifted. */
+  -webkit-mask:url("images/label-blank.png") center/100% 100% no-repeat,
+    linear-gradient(var(--cut,225deg), transparent calc(var(--tag-h) * var(--peel,.2) * .7071), #000 calc(var(--tag-h) * var(--peel,.2) * .7071 + .6px));
+  -webkit-mask-composite:source-in;
+  mask:url("images/label-blank.png") center/100% 100% no-repeat,
+    linear-gradient(var(--cut,225deg), transparent calc(var(--tag-h) * var(--peel,.2) * .7071), #000 calc(var(--tag-h) * var(--peel,.2) * .7071 + .6px));
+  mask-composite:intersect;
 }
-/* A muted band along the top, different for each workplace. */
-.card-face::before {
+/* The turned-up corner shows the label's backing, lit along the crease. */
+.job-card .flap {
+  position:absolute;
+  width:calc(var(--tag-h) * var(--peel,.2));
+  height:calc(var(--tag-h) * var(--peel,.2));
+  background:linear-gradient(225deg, transparent 50%, #f3f0e8 50%, #e2ddd1 72%, #cfc8ba);
+  filter:drop-shadow(-2px 3px 3px rgba(0,0,0,.3));
+}
+.job-card .flap.tr {top:0;right:0}
+/* IMF soaks the labels red, as if the light in the room had changed. */
+.card-face::after {
   content:"";
   position:absolute;
-  inset:0 0 auto;
-  height:22%;
-  background:var(--band);
+  inset:0;
+  background:rgb(196,28,22);
+  mix-blend-mode:multiply;
+  opacity:calc(var(--red,0) * .6);
 }
-.job-card:nth-child(1) {--band:#8a4b3c}
-.job-card:nth-child(2) {--band:#4e5d6c}
-.job-card:nth-child(3) {--band:#56684f}
-.job-card:nth-child(4) {--band:#6b5a44}
-/* The pin that holds the tag on. */
-.job-card::before {
+.job-card .flap::after {
   content:"";
   position:absolute;
-  z-index:1;
-  left:50%;
-  top:-4%;
-  width:18%;
-  height:9%;
-  border-radius:99px;
-  background:linear-gradient(#d9d8d3,#9c9b96);
-  box-shadow:0 1px 2px rgba(0,0,0,.4);
-  transform:translateX(-50%);
+  inset:0;
+  background:rgb(196,28,22);
+  mix-blend-mode:multiply;
+  opacity:calc(var(--red,0) * .6);
 }
+.crisis-glow {display:none}
+.is-interactive .crisis-glow {
+  display:block;
+  position:absolute;
+  inset:0;
+  z-index:5;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 62% 58% at 50% 50%, rgba(8,4,3,.55), rgba(8,4,3,.25) 55%, rgba(8,4,3,0) 80%),
+    radial-gradient(ellipse 75% 70% at 50% 50%, rgba(150,12,10,0) 45%, rgba(150,12,10,.38) 78%, rgba(176,18,14,.78) 100%);
+}
+.job-card .flap.tl {top:0;left:0;transform:scaleX(-1)}
+.job-card .flap.br {bottom:0;right:0;transform:scaleY(-1)}
+.job-card .flap.bl {bottom:0;left:0;transform:scale(-1,-1)}
 .card-title {
   position:absolute;
   left:0;
   right:0;
-  top:61%;
-  transform:translateY(-50%);
+  top:50%;
+  transform:translateY(-52%);
   text-align:center;
-  font-size:calc(var(--tag-w) * .088);
-  font-weight:600;
-  line-height:1.1;
-  letter-spacing:-.02em;
+  font-size:calc(var(--tag-w) * .15);
+  line-height:1;
+  letter-spacing:.06em;
   white-space:nowrap;
+  /* Marker ink sits in the paper rather than on top of it. */
+  mix-blend-mode:multiply;
+  opacity:.93;
+  text-shadow:0 0 .6px rgba(0,0,0,.45);
 }
-/* The article sets every span in its serif; name tags use a gothic face. */
+/* All four labels are lettered in one handwriting face. */
+@font-face {
+  font-family:"Kyobo Handwriting 2025 lyb";
+  src:url("fonts/label-hand.woff2") format("woff2");
+  font-display:block;
+}
 main .jobs .card-title {
-  font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif !important;
+  font-family:"Kyobo Handwriting 2025 lyb",var(--sans) !important;
+  font-weight:400;
 }
 /* Shattered glass over the whole screen, drawn in script.js. */
 .screen-crack {display:none}
@@ -1127,4 +1188,69 @@ main .jobs .card-title {
   position:relative;
   padding-block:60svh 70svh;
   text-shadow:0 1px 12px rgba(0,0,0,.55);
+}
+
+/* ===== 1부 title: paper and grain =====
+   The page under the title is a real sheet: long faint fibres, a soft
+   mottle, the tooth of the paper, and a film grain that keeps moving. */
+.intro > .stage::before,
+.intro > .stage::after {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+}
+.intro > .stage {isolation:isolate}
+.intro > .stage::before {
+  inset:0;
+  z-index:-1;
+  opacity:var(--paper-tex,0);
+  background:url("images/paper-sheet.jpg") center/cover no-repeat;
+}
+/* The pastries sit in the same paper: its tooth runs over them too, and
+   they are a touch less saturated so they read as painted on the sheet. */
+.fish-field .fish {filter:saturate(.62) contrast(.95)}
+.intro > .stage::after {
+  inset:-60px;
+  opacity:calc(var(--paper-tex,0) * .32);
+  mix-blend-mode:multiply;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .48 0 0 0 0 .44 0 0 0 1.1 -.42'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E");
+  background-size:200px 200px;
+  animation:film-grain .9s steps(7) infinite;
+}
+@keyframes film-grain {
+  0% {transform:translate(0,0)} 15% {transform:translate(-37px,21px)} 30% {transform:translate(24px,-43px)}
+  45% {transform:translate(-12px,48px)} 60% {transform:translate(45px,9px)} 75% {transform:translate(-50px,-27px)}
+  90% {transform:translate(16px,34px)} 100% {transform:translate(0,0)}
+}
+@media (prefers-reduced-motion:reduce) {.intro > .stage::after {animation:none}}
+
+/* '붕어빵 사장' is drawn in coloured pencil on a canvas laid exactly over
+   the word (see script.js); the live text stays for screen readers and
+   layout and fades out under the drawing. */
+.question-word {color:rgb(165 134 74 / calc(1 - var(--pencil,0)))}
+.pencil-word {
+  position:absolute;
+  pointer-events:none;
+  opacity:var(--pencil,0);
+}
+
+/* One direction, only slight size differences between the pastries. */
+.fish-field .fish[data-slot="1"] {--k:.94}
+.fish-field .fish[data-slot="2"] {--k:1.04}
+.fish-field .fish[data-slot="3"] {--k:.98}
+.fish-field .fish[data-slot="4"] {--k:1.18}
+@media (max-width:650px) {.fish-field .fish[data-slot="4"] {--k:.92}}
+.fish-field .fish[data-slot="5"] {--k:1.02}
+.fish-field .fish[data-slot="6"] {--k:1}
+
+/* 1부 profile: the field of stains the caption sits on. */
+.trace-field {display:none}
+.is-interactive .trace-field {
+  display:block;
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  visibility:hidden;
 }
