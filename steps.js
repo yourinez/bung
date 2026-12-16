@@ -15,15 +15,27 @@
       const r=scene.getBoundingClientRect();
       if(r.bottom<-vh||r.top>vh*2)continue;
       const travel=-r.top/vh, copy=scene.querySelector('.place-copy');
+      // What comes before the copy: its later lines wait this much longer.
+      const shift=+scene.dataset.shift||0;
       let last=null;
       scene.querySelectorAll('.step').forEach((el,i)=>{
-        const on=travel>=i*STEP-LEAD-(i===0?.25:0);
+        const on=travel>=(i===0&&scene.dataset.first?+scene.dataset.first:i*STEP-LEAD-(i===0?.25:0)+(i?shift:0));
         el.classList.toggle('is-on',on);
         if(on)last=el;
       });
       // Natural position is centred; lift only as much as needed.
       const H=copy.offsetHeight;
       const natural=H<vh*.76?(vh-H)/2:vh*.12;
+      if(scene.classList.contains('sub-flow')){
+        // A heading, then its copy all at once. Copy taller than the screen
+        // moves up with the scroll, so its first line is never skipped.
+        const over=Math.max(0,natural+H-vh*.92), end=scene.offsetHeight/vh-1;
+        const along=Math.max(0,Math.min(1,(travel-shift-.7)/(end-shift-.85)));
+        // Until then the heading waits near the top, clear of the pictures.
+        const early=shift&&travel<shift+.12;
+        copy.style.setProperty('--lift',(early?Math.min(natural,vh*.1):natural-over*along)+'px');
+        continue;
+      }
       const bottom=last?natural+last.offsetTop+last.offsetHeight:0;
       const limit=vh*.86;
       copy.style.setProperty('--lift',(natural+Math.min(0,limit-bottom))+'px');

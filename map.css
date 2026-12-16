@@ -1,0 +1,47 @@
+/* Between the parts: the dark lifts into a yellow land, then a phone's map */
+.map-scene {display:none;background:linear-gradient(#090706 50%,var(--page) 50%)}
+.map-scene.is-ready {display:block;position:relative;z-index:1;height:965svh;margin-top:-1px}
+.map-stage {position:sticky;top:0;height:100svh;overflow:clip}
+.map-stage canvas {position:absolute;inset:0;width:100%;height:100%;display:block}
+/* Falling markers are not held by the scene: they go on into the white below */
+.map-stage .map-air {position:fixed;visibility:hidden;pointer-events:none}
+.map-gap {display:none}
+.map-scene.is-ready+.map-gap {display:block;height:30svh;margin-top:-1px;background:var(--page)}
+.map-says {position:absolute;inset:0;margin:0;padding:0;list-style:none;pointer-events:none}
+.map-says li {
+  position:absolute;
+  box-sizing:border-box;
+  width:max-content;
+  margin:0;
+  padding:.85em 1.15em .85em 3.35em;
+  background:var(--shade,none),#fff;
+  box-shadow:0 1px 2px rgba(40,30,20,.1),0 10px 28px rgba(40,30,20,.13);
+  color:#26241f;
+  font-size:clamp(16px,1.5vw,23px);
+  line-height:1.5;
+  letter-spacing:-.01em;
+  text-align:left;
+  word-break:keep-all;
+  overflow-wrap:anywhere;
+  text-wrap:balance;
+  opacity:0;
+}
+/* Comments look like comments: the reader's own system type. */
+main .map-scene .map-says li,.map-scene .map-says li {font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif!important;font-weight:450!important}
+.map-says li::before {
+  content:"";
+  position:absolute;
+  left:calc(1em + var(--tuck,0px));
+  top:.95em;
+  width:1.65em;
+  height:1.65em;
+  border-radius:50%;
+  background:radial-gradient(circle at 50% 38%,#fff 0 19%,transparent 21%),radial-gradient(ellipse 36% 30% at 50% 88%,#fff 96%,transparent),#c9c5bd;
+}
+@media(prefers-reduced-motion:reduce) {
+  .map-scene.is-ready {height:auto;background:#f8f5ef}
+  .map-stage {position:relative;height:auto}
+  .map-stage canvas {position:relative;height:100svh}
+  .map-says {position:static;display:grid;gap:14px;justify-content:center;padding:24px 24px 80px}
+  .map-says li {position:relative;opacity:1;max-width:34em}
+}

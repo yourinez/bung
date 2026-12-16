@@ -364,7 +364,9 @@
           vec2 sz = uRes;
           float k = max(sz.x/1800., sz.y/1125.);
           vec2 suv = (s - (sz - vec2(1800.,1125.)*k)*.5)/(vec2(1800.,1125.)*k);
-          vec3 sheet = texture(uSheet, suv).rgb;
+          // Lifted and less yellow, as style.css does to the same picture.
+          vec3 sheet = min(texture(uSheet, suv).rgb*1.07, 1.);
+          sheet = mix(vec3(dot(sheet, vec3(.213,.715,.072))), sheet, .6);
           sheet *= 1. - settle*.08*rim;
           // The night does not simply go: it drains to a blue-grey and ink
           // wash first, and what is left of it stays as dry marks of that

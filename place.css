@@ -1,5 +1,5 @@
-.place{background:white;color:#25241f;font:400 clamp(17px,1.35vw,20px)/1.85 "Place Regular","AppleMyungjo",serif;font-synthesis:none}
-.place h3,.place-copy{margin:0 0 0 13vw;width:min(73vw,34rem)}
+.place{background:var(--page);color:#25241f;font:400 var(--body-size)/var(--body-leading) "Place Regular","AppleMyungjo",serif;font-synthesis:none}
+.place h3,.place-copy{margin:0 0 0 13vw;width:min(73vw,38rem)}
 .place h3{padding-top:2rem;}
 .place-copy{padding-block:clamp(36px,7vh,80px)}.place-copy p{margin:0}.place-copy p+p{margin-top:1.35em}
 .place em{color:#986822;font-style:normal}
@@ -26,9 +26,9 @@
 .ad-strip,.solo,.ad-echo{padding:.22em .55em;font:900 clamp(17px,min(4.3vw,4.8vh),54px)/1.18 var(--sans);background:#242320;color:white;letter-spacing:-.05em}
 .ad-strip{justify-self:start}.ad-strip:nth-of-type(2n){justify-self:end;background:#ffce40;color:#201e17}.ad-strip:nth-of-type(3n+1),.solo,.ad-echo{background:#ac301e;color:white}.ad-strip:nth-of-type(3){margin-left:12%}.ad-strip:nth-of-type(5){justify-self:center}
 .pivot{height:168svh}.solo,.solo-serif{position:absolute;margin:0}.solo-serif{font-size:clamp(20px,3vw,40px)}
-.witness{height:390svh}.witness .c-portrait{width:min(68vw,420px,68svh);height:auto}.c-id,.c-chat,.witness h4{position:absolute;color:#faf8ef}.c-id{text-align:center;line-height:1.45;font-size:clamp(14px,2vw,22px)}
+.witness{height:390svh}.witness .c-portrait{width:min(122vw,760px,94svh);height:auto}.c-id,.c-chat,.witness h4{position:absolute;color:#faf8ef}.c-id{text-align:center;line-height:1.45;font-size:clamp(14px,2vw,22px)}
 .c-chat{width:min(46rem,calc(100% - 48px));display:grid;gap:1.25em}.c-chat p{max-width:82%;padding:.75em 1em;margin:0;border-radius:.8em;line-height:1.55;word-break:keep-all;background:white;color:#242320}.c-chat p:first-child{justify-self:end;background:#79502d;color:white;border-bottom-right-radius:0}.c-chat p:last-child{justify-self:start;border-bottom-left-radius:0}
-.witness h4{font:400 clamp(28px,4vw,54px) "Place Regular",serif}.place-dark{background:#1b1c1a;color:white}.workplaces img{width:100%}
+.witness h4{font:400 clamp(28px,4vw,54px) "Place Regular",serif}.place-dark{background:var(--umber);color:white}.workplaces img{width:100%}
 @media (min-height:620px){.ads .place-pin{gap:clamp(18px,3.6svh,36px)}}
 .ads{height:auto;position:relative}
 .ads .place-pin{display:block}
@@ -56,8 +56,8 @@
 .discovery:first-of-type{position:absolute}
 .witness .discovery{top:43%;margin:0}
 .witness .discovery+.discovery{top:55%}
-.search{height:300svh;background:#1b1b1b}
-.search .place-pin{background:#1b1b1b;color:#f1eee7}
+.search{height:300svh;background:var(--umber)}
+.search .place-pin{background:var(--umber);color:#f1eee7}
 .refusals{position:absolute;inset:12% max(24px,9vw) 10%;display:grid;grid-template-rows:repeat(8,1fr);align-items:center}
 .refusals p{margin:0;line-height:1.3;font-size:clamp(14px,2.1vw,29px);word-break:keep-all}
 .refusals p:nth-child(2n){justify-self:end}
@@ -98,13 +98,12 @@
 .record-pin {position:sticky;top:0;height:100svh;display:grid;align-content:center;text-align:center}
 .witness {height:765svh}
 
-.c-story,.c-story .place-pin {background:#1b1c1a}
-.c-story .witness .place-pin {background:white}
+.c-story,.c-story .place-pin {background:var(--umber)}
+.c-story .witness .place-pin {background:var(--page)}
 .c-story .ads {height:242svh}
 .c-story .ads .ad-strip:nth-of-type(3) {top:36%}
 .c-story .ads .ad-strip:nth-of-type(4) {top:auto;bottom:23%}
 .c-story .ads .ad-strip:last-child {top:50%;bottom:auto;right:auto}
-.c-story .place-copy .supplier-contrast {margin-top:2.25em}
 .c-story .ad-strip a {color:inherit;text-decoration:none}
 .c-story .ad-strip a:is(:hover,:focus-visible) {text-decoration:underline}
 .c-story .search {height:370svh}
@@ -130,7 +129,7 @@
 .place-dark .place-copy em {color:var(--accent)}
 
 /* D씨 · E씨 rent comparison */
-.rent-compare {height:170svh;background:#1b1c1a;color:#f6f4ed}
+.rent-compare {height:170svh;background:var(--umber);color:#f6f4ed}
 .rent-compare>div {grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,8vw,140px);max-width:62rem;margin:0 auto}
 .rent-compare .rent-col {display:grid;justify-items:center;gap:.2em}
 .rent-compare .rent-col+.rent-col p {opacity:var(--reveal2,0)}
@@ -140,7 +139,7 @@
 .rent-compare .rent-sum {font-size:clamp(36px,7vw,96px);line-height:1.15;color:var(--accent);white-space:nowrap;letter-spacing:-.03em}
 
 /* E씨 labour hours: two lines in sequence */
-.labor-quote {height:170svh;background:#1b1c1a;color:var(--accent)}
+.labor-quote {height:170svh;background:var(--umber);color:var(--accent)}
 .labor-quote>div {align-content:center;gap:.5em}
 .labor-quote p {font-size:clamp(22px,3.2vw,42px);line-height:1.5}
 .labor-quote .labor-second {opacity:var(--reveal2,0)}
@@ -153,7 +152,10 @@
 /* Longer holds for pinned quotes */
 .place-reveal.place-conclusion {height:220svh}
 .rent-compare,.labor-quote {height:230svh}
-.c-story .witness {height:950svh}
+.c-story .witness {height:855svh}
+/* The messages have gone by the time this comes up, dark on dark, so the
+   next lines follow without an empty screen between. */
+.is-interactive .c-story .witness + .step-scene {margin-top:-40svh;position:relative;z-index:1}
 
 /* Refusal wall */
 .c-story .search .refusals {position:absolute;inset:0;display:block}
@@ -217,8 +219,7 @@
 .place-dark .place-copy blockquote.step-quote + p {margin-top:2.2em}
 
 /* Closing confession: large, plain, line by line, on deeper black */
-.place-reveal.place-conclusion {height:300svh;background:#1b1c1a;transition:background-color 1.2s ease}
-.place-reveal.place-conclusion.is-dim {background:#0b0b0a}
+.place-reveal.place-conclusion {height:300svh;background:var(--umber);transition:background-color 1.2s ease}
 .place-reveal.place-conclusion p {opacity:1!important;color:#fbf8f0!important;font:500 clamp(30px,5.4vw,76px)/1.32 var(--serif,serif)!important;letter-spacing:-.03em;max-width:15em}
 .place-reveal.place-conclusion .cl {display:block;color:inherit!important;opacity:0;transform:translateY(.25em);filter:blur(6px);transition:opacity 1s ease,transform 1.1s cubic-bezier(.2,.7,.2,1),filter 1s ease}
 .place-reveal.place-conclusion .cl.is-on {opacity:1;transform:none;filter:none}
@@ -241,26 +242,23 @@
 .witness .messages p.reporter+p.seller,.witness .messages p.seller+p.reporter {margin-top:clamp(14px,2.6svh,26px)}
 .is-interactive .step-scene.step-solo {height:calc(100svh + 1.9 * 100svh)}
 
-/* ---- 2부 sub-section title scenes ---- */
-.sub-scene {position:relative}
-.sub-light {background:#fff;color:#1b1c1a}
-.sub-dark {background:#1b1c1a;color:#fbf8f0}
-.is-interactive .sub-scene {height:calc(100svh + 2.2 * 100svh)}
-.sub-scene .step-pin {position:sticky;top:0;height:100svh;display:grid;align-items:center}
-.sub-scene .place-copy {margin:0 auto!important;width:min(calc(100% - 48px),40rem)!important;text-align:center;padding:0}
-.sub-scene .sub-num {margin:0 0 1.4em;font:500 13px/1 var(--sans,sans-serif);letter-spacing:.32em;color:#a29b8c}
-.sub-scene .sub-num::before,.sub-scene .sub-num::after {content:"";display:inline-block;width:2.4em;height:1px;background:currentColor;vertical-align:middle;margin:0 1.1em;opacity:.6}
-.sub-scene .sub-title {margin:0;font:700 clamp(34px,5.6vw,72px)/1.2 var(--serif,serif);letter-spacing:-.035em;word-break:keep-all;text-wrap:balance}
-.sub-scene .sub-lead {margin:1.8em 0 0!important;font-size:clamp(16px,1.6vw,21px);line-height:1.75;color:#77736a;word-break:keep-all;text-wrap:balance}
-.sub-dark .sub-lead {color:#b7b1a4}
-.is-interactive .sub-scene .place-copy {transform:none!important}
-.is-interactive .sub-scene .step-pin {align-items:center}
-.sub-scene .sub-title {width:auto!important;margin:0!important}
-.sub-scene .place-copy,.sub-scene .sub-title,.sub-scene .sub-num,.sub-scene .sub-lead {text-align:center!important;justify-self:center}
-.sub-scene .place-copy {display:grid;justify-items:center}
-.sub-scene .sub-num {margin:0 0 .55em!important;font-size:12px}
-.sub-scene .place-copy > .sub-num + .sub-title {margin-top:0!important}
-
+/* ---- 2부 sub-headings: part of the article, on its left edge ---- */
+.sub-head {text-align:left;color:var(--umber)}
+.sub-head .sub-title {margin:0!important;padding:0!important;width:auto!important;font-size:clamp(28px,3.4vw,46px);font-weight:700;line-height:1.4;letter-spacing:-.025em;word-break:keep-all;text-wrap:balance}
+.sub-head .sub-lead {margin:.4em 0 0;font-size:clamp(16px,1.35vw,20px)!important;line-height:1.6;font-weight:400;color:#77736a!important}
+.sub-head + .sub-body {margin-top:clamp(44px,8svh,76px)!important}
+/* Part two's body copy, set a little closer */
+.day-account,.place,.price-lead {--body-leading:1.75}
+.price-lead {font:400 var(--body-size)/var(--body-leading) var(--serif);word-break:keep-all}
+.step-scene .place-copy > p + p,.step-scene .sub-body > p + p,.day-account p + p {margin-top:1.5em}
+/* Before C's pastry the heading is held in place, and the grains cover it */
+.place {margin-top:-2px}
+.c-head {position:absolute;z-index:0;top:12svh;left:13vw;right:24px}
+.c-grain {position:absolute;z-index:1;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden}
+.witness :is(.c-id,.c-chat) {z-index:2}
+.c-story .witness .place-pin {background-image:var(--page-grain,none);background-size:var(--page-grain-size,160px)}
+.c-story .witness .place-pin {height:calc(100svh + 2px)}
+@media(max-width:650px){.c-head{left:max(24px,7vw)}}
 
 /* Refusal impact: a small thud of the whole wall and a brief glitch */
 @keyframes refusal-thud {
@@ -283,8 +281,99 @@
 .step-bridge-scene .place-copy > p + p {margin-top:.5em!important}
 
 /* Chapter 3 on white; the closing confession drops back to black */
-.place-dark.is-light {background:#fff;color:#1b1c1a}
+.place-dark.is-light {background:var(--page);color:var(--umber)}
 .place .place-dark.is-light .place-copy p,.place .place-dark.is-light .place-copy p :is(span,b,em) {color:#2b2a26}
-.place-dark.is-light .place-copy blockquote.step-quote,.place-dark.is-light .place-copy blockquote.step-quote p {color:#1b1c1a!important}
+.place-dark.is-light .place-copy blockquote.step-quote,.place-dark.is-light .place-copy blockquote.step-quote p {color:var(--umber)!important}
 .place-dark.is-light .person-tag {color:#8b867b!important}
-.place-dark.is-light .person-tag b {color:#1b1c1a!important}
+.place-dark.is-light .person-tag b {color:var(--umber)!important}
+
+/* Price signs, slapped up under the heading before its copy */
+.price-signs {position:absolute;inset:0;pointer-events:none}
+.price-sign {position:absolute;will-change:transform}
+.price-sign canvas {display:block;width:100%;height:100%;opacity:0;transform:scale(1.22) rotate(calc(var(--tilt) + 5deg));transition:opacity .16s ease-out,transform .16s ease-out;filter:drop-shadow(0 1px 1px rgba(40,32,22,.3)) drop-shadow(0 5px 9px rgba(40,32,22,.2))}
+.price-sign.is-up canvas {opacity:1;transform:rotate(var(--tilt));transition:none;animation:slap .26s var(--wait,0ms) backwards}
+@keyframes slap {
+  0% {opacity:0;transform:scale(1.32) rotate(calc(var(--tilt) + 6deg));animation-timing-function:cubic-bezier(.6,0,.9,.5)}
+  25% {opacity:1}
+  52% {transform:scale(.972) rotate(calc(var(--tilt) - .9deg));animation-timing-function:ease-out}
+  76% {transform:scale(1.008) rotate(calc(var(--tilt) + .35deg))}
+  100% {transform:rotate(var(--tilt))}
+}
+@media(prefers-reduced-motion:reduce) {
+  .price-sign canvas,.price-sign.is-up canvas {animation:none;transition:none;transform:rotate(var(--tilt))}
+}
+
+/* Earlier messages thin out at the top instead of being cut */
+.witness .c-chat {-webkit-mask-image:linear-gradient(transparent,#000 9%);mask-image:linear-gradient(transparent,#000 9%)}
+
+/* After the refusals the story moves onto the light page */
+.c-story .search {height:450svh;margin-top:-100svh;position:relative;z-index:1;background:transparent}
+/* The dark goes on under the scooter for one screen more. */
+.c-story .before-search {position:relative}
+.c-story .before-search::after {content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:calc(100svh + 2px);background:var(--umber)}
+.c-story .search .place-pin {background-color:transparent;height:calc(100svh + 2px)}
+.c-story .search .place-pin::after {content:"";position:absolute;inset:0;pointer-events:none;opacity:var(--dawn,0);background:var(--page-grain,none) 0 0/var(--page-grain-size,160px)}
+.rent-compare.is-light {background:var(--page);color:var(--umber)}
+.rent-compare.is-light .rent-sum {color:var(--umber)}
+.rent-compare.is-light :is(.rent-place,.rent-cap) {color:#77736a}
+.labor-quote.is-light {height:280svh;background:var(--page)}
+
+/* C on the scooter: a painted paper cut-out, redrawn three times a second,
+   and the refusals stuck up in red where it passes. */
+.moto {position:absolute;left:0;top:51%;width:clamp(210px,30vw,480px);margin-top:calc(clamp(210px,30vw,480px)*-.309);aspect-ratio:1080/668;transform-origin:50% 92%;will-change:transform;filter:drop-shadow(0 10px 12px rgba(0,0,0,.42))}
+.moto i {position:absolute;inset:0;background:url(images/moto.webp?v=2) 0 0/100% 300%;animation:moto-redraw 1s step-end infinite}
+@keyframes moto-redraw {0%{background-position:0 0}33.3%{background-position:0 50%}66.6%{background-position:0 100%}}
+.c-story .search .refusals p:nth-child(n) {
+  left:50%;top:50%;width:max-content;max-width:min(76vw,21em);box-sizing:border-box;padding:.5em .85em .56em;
+  background:rgb(var(--rgb,150 36 28));color:#fbf5ec;font-size:clamp(17px,2.05vw,30px);font-weight:600;line-height:1.36;
+  transform:translate(-50%,-50%) rotate(var(--tilt,0deg)) scale(var(--s,1));box-shadow:0 5px 14px rgba(0,0,0,.34);
+}
+@media (prefers-reduced-motion:reduce){.moto i{animation:none}}
+/* The question comes up while the dark is still lifting behind it. */
+.is-interactive .c-story .search + .step-scene {margin-top:-95svh;position:relative;z-index:2;background:transparent}
+.is-interactive .c-story .search + .step-scene.is-day {background:var(--page)}
+/* The question is on two torn strips of yellow paper. Each is laid from the
+   left, its curl running ahead of it, and then pressed down flat. */
+main .place-dark .step-ask {max-width:none;font-size:clamp(28px,4.3vw,64px);line-height:1.2}
+.tape {position:relative;display:block;width:max-content;margin-left:-.62em;transform:rotate(-1.3deg);transform-origin:0 50%}
+.tape + .tape {margin-top:-.06em;margin-left:-.38em;transform:rotate(.5deg);--wait:.42s}
+.tape > span {position:relative;z-index:0;display:block;padding:.29em .72em .33em;white-space:nowrap;clip-path:inset(-.3em -.3em -.4em -.3em)}
+.tape > span {background:url(images/tape-1.webp?v=2) 0 0/100% 100%}
+.tape + .tape > span {background-image:url(images/tape-2.webp?v=2)}
+.tape::after {content:"";position:absolute;z-index:1;top:.1em;bottom:.1em;left:100%;width:.5em;margin-left:-.36em;border-radius:.06em .16em .16em .06em;opacity:0;
+  background:linear-gradient(90deg,#cfa238,#e9c46a 30%,#f3e3b4 62%,#e3cd92 84%,#bfa25e);box-shadow:.07em .07em .14em rgb(40 28 4/.24)}
+@media (prefers-reduced-motion:no-preference) {
+  .is-interactive .step-scene .step-ask.step {opacity:1;transform:none;transition:none}
+  .is-interactive .step-ask.step:not(.is-on) .tape > span {clip-path:inset(-.3em 100% -.4em -.3em);opacity:0}
+  .step-ask.is-on .tape > span {animation:tape-out .62s cubic-bezier(.45,.05,.3,1) var(--wait,0s) backwards,tape-press .22s ease-out calc(var(--wait,0s) + .6s)}
+  .step-ask.is-on .tape::after {animation:tape-roll .62s cubic-bezier(.45,.05,.3,1) var(--wait,0s)}
+}
+@keyframes tape-out {from{clip-path:inset(-.3em 100% -.4em -.3em)}to{clip-path:inset(-.3em 0% -.4em -.3em)}}
+@keyframes tape-roll {0%{left:0;opacity:1;transform:scaleX(1.35)}80%{opacity:1}100%{left:100%;opacity:0;transform:scaleX(.3)}}
+@keyframes tape-press {0%{transform:none}45%{transform:scale(1.012,.95)}100%{transform:none}}
+@media(max-width:650px){main .place-dark .step-ask{font-size:clamp(18px,6.1vw,34px)}.tape{margin-left:-.5em}.tape + .tape{margin-left:-.36em}}
+/* Between two light scenes the dark ground of the part showed as a hairline
+   whenever the page rested between pixels; each reaches a little past itself. */
+.c-story > .is-light:not(.labor-quote) {box-shadow:0 -2px 0 var(--page),0 2px 0 var(--page)}
+.c-story > .search + .is-light:not(.is-day) {box-shadow:none}
+.c-story > .labor-quote {margin-top:-1px}
+.c-story > .labor-quote + .is-light {position:relative;margin-top:-1px}
+.c-story {background:var(--page)}
+.c-story > .before-search {margin-top:-4px}
+.c-story .before-search::after {top:calc(100% - 4px)!important;height:calc(100svh + 5px)!important}
+/* The stall of the opening night, painted again for the light page. It stays
+   in the middle of the screen while the copy passes over it; with the last
+   sentence, which rests below it, the light goes out and the tent comes down. */
+.place .stall-day {position:relative;z-index:3;pointer-events:none;margin-top:-35svh;height:345svh;background:none}
+.c-story > .stall-day.is-light {box-shadow:none}
+.stall-pin {position:sticky;top:0;height:100svh;display:grid;place-items:center}
+.stall-art {display:block;width:min(96vw,1040px,calc(72svh*1500/833));aspect-ratio:1500/833}
+.stall-day .place-copy {position:relative;padding-block:0}
+.stall-day .stall-copy {margin-top:22svh;height:74svh}
+.stall-day .stall-last {position:sticky;top:77svh}
+.stall-day .stall-copy p {text-shadow:0 0 .14em var(--page),0 0 .14em var(--page),0 0 .14em var(--page),0 0 .4em var(--page),0 0 .4em var(--page),0 0 .4em var(--page),0 0 .4em var(--page),0 0 .9em var(--page),0 0 .9em var(--page),0 0 .9em var(--page),0 0 .9em var(--page)}
+.place .stall-day .stall-copy p:not(#_):not(#_) {font-weight:700;color:var(--umber)}
+/* The rule itself, line by line in the red of the refusals */
+.place .stall-day .stall-last p:not(#_):not(#_) {margin:0;font-weight:600;line-height:2.14;text-wrap:balance!important}
+.place .stall-day.is-light .stall-last .stall-red:not(#_) {padding:.36em .72em .4em;background:rgb(150 36 28);color:#fbf5ec;font-weight:600;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+@media(max-width:650px){.stall-art{width:100vw}.stall-day .stall-last{top:71svh}}

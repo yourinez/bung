@@ -1,58 +1,29 @@
 @font-face {
   font-family:"Article Serif";
-  src:url("fonts/article.woff2?v=3") format("woff2");
+  src:url("fonts/article.woff2?v=7") format("woff2");
   font-weight:400 900;
   font-display:swap;
 }
-:root {--serif:"Article Serif",serif;--sans:var(--serif);font-synthesis:none}
+:root {--gothic:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;--body-size:clamp(18px,1.52vw,23px);--body-leading:2;--serif:"Article Serif",serif;--sans:var(--serif);font-synthesis:none}
 main,main :is(h1,h2,h3,h4,p,span,strong,b,em,a,small,figcaption,blockquote,article,li) {
   font-family:"Article Serif",serif !important;
   font-synthesis:none;
 }
 main :is(p,blockquote) :is(strong,b,em) {font-weight:inherit}
 main :is(.place-copy p,.supplier-notes p,.day-account p,.sales-notes p,.messages p) {font-weight:400}
-.day-account .day-heading {margin-top:clamp(3rem,9svh,6rem)}
-.sales-screen .cost-note {
-  position:absolute;
-  z-index:2;
-  left:50%;
-  bottom:16%;
-  transform:translate3d(-50%,var(--slide,100%),0);
-  opacity:0;
-  pointer-events:none;
-  width:max-content;
-  max-width:calc(100% - 48px);
-  background:#1b1c1a;
-  border-color:#1b1c1a;
-  color:#f8f5eb;
-  font-size:clamp(20px,3vw,36px);
-  text-align:center;
-  padding:.55em 1.05em;
-}
-
-.sales-screen .cost-note:last-of-type {background:#e8bc55;color:#24231f}
-
-/* Cost items as notification cards that drop in from the top */
-.sales-screen .cost-note {
-  top:clamp(14px,4.5svh,44px);
-  bottom:auto;
-  transform:translate3d(-50%,var(--drop,-130%),0);
-  display:grid;
-  gap:.2em;
-  min-width:min(15rem,calc(100% - 48px));
-  padding:.8em 1.35em .85em;
-  border:0;
-  border-radius:18px;
-  background:rgba(255,255,255,.97);
-  color:#24231f;
-  box-shadow:0 12px 34px rgba(36,35,31,.16),0 1px 3px rgba(36,35,31,.1);
-  text-align:left;
-  transition:none;
-}
-.sales-screen .cost-note span {font-size:clamp(12px,1vw,14px);color:#8a7f6e;letter-spacing:.01em}
-.sales-screen .cost-note b {font-size:clamp(22px,2.4vw,32px);font-weight:400;line-height:1.3}
-.sales-screen .cost-note.cost-net,.sales-screen .cost-note:last-of-type {background:#fff4d2;color:#24231f}
-.sales-screen .cost-note.cost-net b {color:#a26c08}
+/* Body text of part two, a step heavier */
+main :is(.day-account p,.sales-notes p,.sales-step p,.supplier-notes p,.place-copy p,.story-closing p):not(.sub-num,.sub-lead,.person-inline,.wage-source,blockquote p) {font-weight:500}
+/* Cost labels, each on a line to its own slice of the pastry; they stay */
+.sales-screen .cost-tag {position:absolute;z-index:2;margin:0;width:max-content;opacity:0;visibility:hidden;pointer-events:none;font-size:clamp(15px,1.45vw,22px);line-height:1.25}
+.cost-tag span {display:block;padding:.4em .7em .42em;background:#171412;color:#fff;font-weight:500;white-space:nowrap;transform:translateY(calc((1 - var(--in,0))*-.6em))}
+.cost-tag.is-below span {transform:translateY(calc((1 - var(--in,0))*.6em))}
+.cost-tag b {margin-left:.15em;font-weight:700;font-variant-numeric:tabular-nums}
+main .sales-screen .cost-tag.is-net :is(span,b) {font-weight:800!important}
+.cost-tag.is-net span {background:#f0ae1c;color:#1d1812}
+.cost-tag i {position:absolute;left:var(--at);top:100%;width:1.5px;margin-left:-.75px;height:calc(var(--line)*var(--in,0));background:#171412}
+.cost-tag.is-below i {top:auto;bottom:100%}
+.cost-tag i::after {content:"";position:absolute;left:50%;bottom:-3.5px;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#171412}
+.cost-tag.is-below i::after {bottom:auto;top:-3.5px}
 
 /* Article notes hold in place inside the sticky screen, one at a time */
 .sales-screen .sales-step {
@@ -61,24 +32,109 @@ main :is(.place-copy p,.supplier-notes p,.day-account p,.sales-notes p,.messages
   left:50%;
   bottom:clamp(16px,6svh,56px);
   transform:translate(-50%,var(--rise,0px));
-  width:min(31rem,calc(100% - 48px));
+  width:min(34rem,calc(100% - 48px));
   box-sizing:border-box;
   margin:0;
   padding:clamp(16px,2.3vw,28px);
   background:rgba(255,255,255,.95);
   border:1px solid #9a948a;
-  font-size:clamp(16px,1.35vw,20px);
-  line-height:1.7;
+  font-size:clamp(17px,1.5vw,22px);
+  line-height:1.85;
   word-break:keep-all;
   opacity:0;
   visibility:hidden;
 }
 .sales-screen .sales-step p {margin:0}
-.sales-screen .sales-step p+p {margin-top:.7em}
+.sales-screen .sales-step p+p {margin-top:.3em}
 .sales-screen .sales-step .wage-source {display:inline-block;margin-top:.8em;font-size:.85em;color:#65503a}
 
-/* Cost cards: label only, centred */
-.sales-screen .cost-note {text-align:center;font-size:clamp(22px,2.4vw,32px);line-height:1.3;padding:.7em 1.6em;min-width:0}
-.sales-screen .cost-note.cost-net {color:#8a5a00}
 /* Notes rise to the middle of the graphic and stop there */
 .sales-screen .sales-step {top:50%;bottom:auto;transform:translate(-50%,calc(-50% + var(--rise,0px)))}
+
+/* A day's sales: one bar for the hours, two figures, then the pastries,
+   all between the same two edges as the article */
+.sales-screen {grid-template-rows:auto minmax(0,1fr);gap:clamp(18px,3.6svh,36px);padding:clamp(28px,6svh,60px) 13vw clamp(14px,3svh,32px)}
+.day-bar {height:8px;background:#f3efe7}
+.day-bar i {display:block;height:100%;background:linear-gradient(90deg,#f0dcae,#d9a441 30%,#8f5a1c 62%,#3c2413 88%,#1f140d);clip-path:inset(0 calc((1 - var(--now,0))*100%) 0 0)}
+.day-hours {display:flex;justify-content:space-between;margin:.55em 0 0;font-size:clamp(12px,1vw,14px);line-height:1.4;color:#8d8678}
+.sales-stats {justify-content:space-between;gap:24px;margin-top:clamp(6px,1.2svh,12px)}
+.sales-stats b {padding:.22em .5em;background:#171412;font-size:clamp(22px,2.6vw,38px);line-height:1.2;font-weight:500;letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sales-plot canvas {aspect-ratio:240/148}
+.day-hours span,.sales-stats b {font-family:var(--gothic)!important}
+@media(max-width:650px){.sales-screen {padding-inline:max(24px,7vw)}}
+
+/* Part two: headings, names and spoken lines in serif; running text in sans */
+main :is(.day-account,.price-lead,.place,.sales-step,.story-closing) :is(p,p *):not(blockquote *,.place-reveal *,.refusals *,.person-tag b,.sub-lead),
+main .story-closing p.bookend-panel,main .sales-screen :is(.cost-tag,.cost-tag *,.wage-source) {
+  font-family:var(--gothic)!important;
+  letter-spacing:-.015em;
+}
+main :is(.day-account,.price-lead,.place,.sales-step,.story-closing) p:not(blockquote *,.place-reveal *,.refusals *,.person-tag,.sub-lead):not(#_) {font-weight:400}
+.sales-screen .sales-step {font-size:clamp(19px,1.8vw,27px);line-height:1.65;width:min(44rem,calc(100% - 40px))}
+main .sales-screen .sales-step p:not(#_):not(#_) {font-weight:600}
+/* One sentence kept on one line where the page is wide enough */
+@media(min-width:760px){.one-line {display:inline-block;white-space:nowrap}.b-observation-notes p {width:34em}}
+
+/* ---- 1부 · 2부 · 3부: one title, one label ---- */
+:root {
+  --title-size:clamp(34px,min(7.3vw,12.2svh),118px);
+  --title-weight:800;
+  --label-size:clamp(18px,1.85vw,28px);
+}
+@media(max-aspect-ratio:4/5){:root{--title-size:clamp(38px,min(14.2vw,13svh),116px)}}
+.intro > .stage {--headline-size:var(--title-size)}
+.question,
+.part-two-scene .part-two-title h2,
+.freedom-transition .chapter-two h2 {
+  font-size:var(--title-size);
+  font-weight:var(--title-weight);
+  letter-spacing:-.035em;
+}
+.part-two-scene .part-two-title h2,.freedom-transition .chapter-two h2 {line-height:1.3}
+main .stage .question .part,
+main .part-two-scene .part-two-title p,
+main .freedom-transition .chapter-two .part {
+  margin:0;
+  font-size:var(--label-size)!important;
+  font-weight:600!important;
+  line-height:1.5!important;
+  letter-spacing:.02em!important;
+  color:#24231f!important;
+}
+main .part-two-scene .part-two-title p {margin-bottom:.35em}
+/* The same distance from label to first line in all three */
+.is-interactive .stage .question .part {
+  top:calc(50% - var(--title-size) * (var(--title-k) + .65) - var(--label-size) * 1.1);
+  transform:translate(-50%,-50%);
+}
+.is-interactive .freedom-transition .chapter-two .part {top:auto;bottom:calc(100% + var(--label-size) * .35)}
+@media(max-aspect-ratio:4/5){.freedom-transition .chapter-two h2{white-space:normal;word-break:keep-all}}
+
+/* ---- Who is speaking: "67세 A씨 / 지역 · 자리 · 경력", the same everywhere ---- */
+.is-interactive main .stage .profile,main .witness .c-id {
+  position:absolute;inset:45svh 24px auto;transform:translateY(-50%);text-align:center;
+}
+main .stage .profile h2,main .witness .c-id .c-name {
+  position:static;margin:0;
+  font-size:clamp(22px,2.3vw,34px);font-weight:750;line-height:1.35;letter-spacing:-.01em;color:#fff;
+}
+main .stage .profile p,main .witness .c-id p:not(#_) {
+  margin:.45em 0 0;
+  font-family:"Article Serif",serif!important;
+  font-size:clamp(14px,1.3vw,18px);font-weight:400;line-height:1.45;letter-spacing:0;color:#ecebe4;
+}
+main .place .place-copy p.person-tag:not(#_) {font-family:"Article Serif",serif!important;font-weight:400;letter-spacing:0}
+
+/* Set on part one's measure and leading */
+main .place-dark .place-copy.is-airy {--body-leading:2;line-height:var(--body-leading)}
+main .place .place-dark .place-copy.is-airy > p:not(.person-tag):not(#_) {letter-spacing:0}
+@media(min-width:651px){main .place-dark .place-copy.is-airy {width:min(73vw,38rem)}}
+/* The reader's question, set like a spoken line; sources as quiet links */
+main .place-dark .step-ask {margin:0;width:max-content;font-weight:700;letter-spacing:-.025em;color:var(--umber);word-break:keep-all;text-wrap:balance}
+.place-dark .place-copy .step-ask + p {margin-top:2.6em}
+.place-copy a.src {color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.32em;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}
+.place-copy a.src:is(:hover,:focus-visible) {text-decoration-color:currentColor}
+/* The dark copy after C's chat reads on in the voice of part one; the light
+   copy from the yellow tape onward stays in the gothic of part two. */
+main .place .c-story > .place-dark:not(.is-light) .place-copy.is-airy > p:not(#_):not(.person-tag),
+main .place .c-story > .place-dark:not(.is-light) .place-copy.is-airy > p:not(#_) * {font-family:"Article Serif",serif!important;color:#f7f5ee}

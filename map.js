@@ -1,0 +1,546 @@
+// Between the two parts: the dark lifts into one flat yellow, the view draws
+// back and the yellow turns out to be the South. Printed pastries appear on
+// it, the land goes, and they settle on the map in a phone, where they drop
+// away until one is left. Nothing here is a real count or place of stalls.
+(() => {
+  const scene = document.querySelector('.map-scene');
+  if (!scene) return;
+  const stage = scene.firstElementChild;
+  const canvas = scene.querySelector('canvas');
+  const pen = canvas.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp = v => Math.max(0,Math.min(1,v));
+  const mix = (a,b,t) => a+(b-a)*t;
+  const ramp = (v,a,b) => {const t = clamp((v-a)/(b-a));return t*t*(3-2*t);};
+  const seeded = seed => () => (seed = seed*16807%2147483647)/2147483647;
+  const sheet = (w,h) => {const c = document.createElement('canvas');c.width = Math.ceil(w);c.height = Math.ceil(h);return c;};
+  const picture = src => {const i = new Image();i.onload = () => {phone = null;queue();};i.src = src;return i;};
+  let phone = null;
+  const INK = [[0,[9,7,6]],[.22,[30,20,12]],[.5,[98,62,24]],[.76,[180,127,36]],[1,[229,173,42]]];
+  const YELLOW = 'rgb(229 173 42)';
+
+  // Traced by eye from the reference painting, in its own units.
+  const COAST = [[566,12],[588,-12],[612,-14],[624,4],[642,24],[658,46],[662,68],[677,87],[692,106],[713,126],[729,152],[743,181],[763,209],[783,239],[797,273],[801,311],[826,337],[806,368],[806,411],[800,456],[793,496],[799,516],[812,512],[822,498],[838,503],[838,525],[824,559],[814,599],[806,637],[792,669],[772,707],[748,742],[722,755],[700,763],[684,788],[651,806],[626,800],[608,788],[586,793],[562,808],[531,806],[511,813],[497,838],[486,861],[470,866],[450,853],[430,858],[408,862],[380,872],[345,882],[315,892],[296,884],[290,863],[272,862],[262,880],[240,900],[220,906],[208,888],[206,866],[186,864],[168,880],[140,900],[118,898],[96,880],[112,870],[130,861],[136,842],[150,824],[164,806],[152,790],[130,776],[128,756],[146,742],[166,736],[170,720],[196,709],[212,700],[200,690],[178,678],[176,660],[196,648],[212,628],[230,600],[218,580],[222,550],[210,520],[200,490],[192,464],[178,468],[160,456],[168,440],[150,428],[130,416],[134,388],[158,368],[186,361],[196,338],[214,326],[238,336],[256,340],[284,326],[272,310],[262,296],[258,276],[236,268],[224,244],[214,224],[188,222],[166,212],[164,188],[186,176],[206,162],[224,172],[246,182],[264,174],[282,150],[286,120],[300,98],[322,80],[336,66],[370,62],[388,48],[408,42],[430,54],[470,54],[515,48],[545,30]];
+  const JEJU = [[150,992],[168,966],[205,952],[245,952],[268,968],[262,992],[235,1012],[190,1018],[160,1008]];
+  const LAND = {x:96,y:-14,w:742,h:1032};
+
+  // A cut edge rather than a drawn one. Four cuttings of the same shape,
+  // changed a few times a second, make the land tremble like a print.
+  function cut(points, rough, shake) {
+    const n = points.length, at = i => points[(i+n)%n], out = [], r = seeded(rough), q = seeded(shake);
+    for (let i = 0; i < n; i++) {
+      const [a,b,c,d] = [at(i-1),at(i),at(i+1),at(i+2)];
+      const steps = Math.max(2,Math.round(Math.hypot(c[0]-b[0],c[1]-b[1])/5));
+      for (let k = 0; k < steps; k++) {
+        const t = k/steps, t2 = t*t, t3 = t2*t;
+        out.push([0,1].map(z => .5*(2*b[z]+(c[z]-a[z])*t+(2*a[z]-5*b[z]+4*c[z]-d[z])*t2+(3*b[z]-a[z]-3*c[z]+d[z])*t3)+(r()-.5)*4.4+(q()-.5)*1.7));
+      }
+    }
+    return out;
+  }
+  const lands = [11,29,47,83].map(shake => {
+    const path = new Path2D();
+    for (const shape of [COAST,JEJU]) {
+      cut(shape,907,shake).forEach((p,i) => i ? path.lineTo(...p) : path.moveTo(...p));
+      path.closePath();
+    }
+    return path;
+  });
+
+  // One pastry, one spacing, one angle: an even half-drop pattern that the
+  // coast cuts through, as if the land were cut from printed paper.
+  const FISH_W = 204, SHAPE = 564/960, PITCH = [232,142], MID = [505,482];
+  const fish = [];
+  for (let row = -4; row <= 4; row++) for (let col = -4; col <= 4; col++) {
+    const x = MID[0]+(col+(row%2 ? .5 : 0))*PITCH[0], y = MID[1]+row*PITCH[1];
+    let seen = false;
+    for (let a = -.44; a <= .45; a += .08) for (let b = -.45; b <= .46; b += .1) {
+      seen = seen || pen.isPointInPath(lands[0],x+a*FISH_W,y+b*FISH_W*SHAPE);
+    }
+    if (seen) fish.push({x,y});
+  }
+
+  // Places on the phone, one for each pastry on the land, so the number never
+  // changes. They bunch up and stand apart much as in the reader's own map
+  // app; measured in that picture's pixels.
+  const random = seeded(4177);
+  const spots = [
+    [246,668],[334,648],[342,684],[308,724],[388,758],[424,622],[434,662],[408,912],[446,924],[492,950],
+    [776,424],[828,476],[810,506],[768,742],[812,764],[716,850],[654,874],[786,1078],
+    [196,246],[566,600],[117,1046],[262,1216],[640,1350],[392,1490],[600,330],[700,1230],[90,420]
+  ].map(([x,y]) => [(x-26)*1.406/1206,(330+y*1.406)/2622]);
+  fish.length = Math.min(fish.length,spots.length);
+  spots.length = fish.length;
+  // Trade places until no two would do better the other way round.
+  const trip = (f,p) => ((f.x-LAND.x)/LAND.w-p[0])**2+((f.y-LAND.y)/LAND.h-p[1])**2;
+  fish.forEach((f,i) => {f.spot = spots[i];});
+  for (let swapped = true; swapped;) {
+    swapped = false;
+    for (const a of fish) for (const b of fish) {
+      if (trip(a,b.spot)+trip(b,a.spot) < trip(a,a.spot)+trip(b,b.spot)-1e-9) {[a.spot,b.spot] = [b.spot,a.spot];swapped = true;}
+    }
+  }
+  fish.forEach(f => {f.lean = random()*2-1;f.luck = random();});
+  const off = f => Math.hypot(f.spot[0]-.5,f.spot[1]-.5);
+  const keeper = fish.reduce((a,b) => off(b) < off(a) ? b : a);
+  const falling = fish.filter(f => f !== keeper).map(f => [random(),f]).sort((a,b) => a[0]-b[0]).map(x => x[1]);
+  falling.forEach((f,i) => {f.out = 5.5+2.85*i/(falling.length-1);f.spin = random()*2-1;});
+  keeper.out = Infinity;
+  fish.forEach(f => {f.shown = 0;f.fallen = 0;});
+  // The phone starts to leave at LEAVE with some still to fall; those fall on
+  // past it into the white before the title, and fade there.
+  const LEAVE = 7.3, TITLE = LEAVE+1.3;
+  const air = scene.querySelector('.map-air'), sky = air.getContext('2d');
+
+  const print = picture('images/pastry-print.png?v=4');
+  const chart = picture('images/phone-map.jpg?v=3');
+  const ready = image => image.complete && image.naturalWidth;
+
+  // Uneven ink: pale flecks where it missed the paper, dark where it pooled.
+  function flecks(amount, seed) {
+    const size = 320, c = sheet(size,size), g = c.getContext('2d'), d = g.createImageData(size,size), r = seeded(seed);
+    for (let i = 0; i < d.data.length; i += 4) {
+      const v = r(), light = r() < .5;
+      d.data[i] = light ? 255 : 70;d.data[i+1] = light ? 248 : 45;d.data[i+2] = light ? 230 : 20;
+      d.data[i+3] = v < .012 ? 120*amount : r()*r()*46*amount;
+    }
+    g.putImageData(d,0,0);
+    return c;
+  }
+  const inkTile = flecks(.72,91), paperTile = flecks(.55,17);
+
+  // The pastry print, taken down in halves so its dots stay clean.
+  function press(width) {
+    let from = print, w = print.naturalWidth, h = print.naturalHeight;
+    while (w > width*2) {
+      const c = sheet(w/2,h/2);c.getContext('2d').drawImage(from,0,0,c.width,c.height);
+      from = c;w = c.width;h = c.height;
+    }
+    return {art:from,width:w};
+  }
+  // The marker on the phone, after the one in the reader's own map app.
+  const ICON = new Path2D('M60 375C65 262 120 196 205 166C235 96 300 60 390 60C480 60 545 105 570 170C600 140 640 125 690 125C765 125 822 182 822 255C822 303 806 340 780 363C806 390 822 425 822 465C822 545 765 606 690 606C640 606 595 586 563 550C510 602 435 632 350 632C190 632 55 520 60 375Z');
+  const MARKS = new Path2D('M280 308C318 345 318 425 268 452M424 272C486 288 486 366 424 380C486 396 486 478 424 496M362 124L342 174M450 124L432 178M650 298L722 286M652 420L722 446');
+  const ICON_SHAPE = 600/790;
+  function drawIcon(width) {
+    const S = width*D/790, c = sheet(790*S,600*S), g = c.getContext('2d');
+    g.setTransform(S,0,0,S,-46*S,-46*S);
+    const fill = g.createLinearGradient(0,60,0,632);
+    [[0,'#ffd766'],[.45,'#ffc141'],[.8,'#fdb32f'],[1,'#f29a17']].forEach(s => fill.addColorStop(...s));
+    g.fillStyle = fill;g.fill(ICON);
+    g.save();g.clip(ICON);
+    for (const [x,y,r,a] of [[600,360,170,.32],[560,180,90,.22]]) {
+      const s = g.createRadialGradient(x,y,0,x,y,r);
+      s.addColorStop(0,`rgba(244,150,24,${a})`);s.addColorStop(1,'rgba(244,150,24,0)');
+      g.fillStyle = s;g.fillRect(x-r,y-r,2*r,2*r);
+    }
+    g.restore();
+    g.strokeStyle = g.fillStyle = '#fb981f';g.lineCap = g.lineJoin = 'round';g.lineWidth = 36;g.stroke(MARKS);
+    g.beginPath();g.arc(172,370,42,0,7);g.fill();
+    return c;
+  }
+
+  let W = 0, H = 0, D = 1, inkFill, paperFill, stamp, icon, shade;
+  const ICON_W = .104;
+  // The close view keeps to the middle of the country, so the only edges in
+  // it are the coasts to the left and right, never the top. A tall screen
+  // cannot hold both coasts that way and keeps the eastern one.
+  function closeView() {
+    const zoom = W*.78/640;
+    if (zoom >= H/545) return {zoom,x:505,y:490};
+    const tall = H/660;
+    return {zoom:tall,x:Math.max(467,850-W/tall/2),y:440};
+  }
+  // One pastry on yellow, before there is any map to see.
+  const openZoom = () => Math.max(Math.min(W*.5,H*.95),W*.5 > 350 ? 0 : W*.9)/FISH_W;
+  const farZoom = () => Math.min(H*.84/LAND.h,W*.82/LAND.w);
+  const SANS = '-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
+  function drawScreen(g, sw, sh) {
+    // Laid out in the pixels of a 1206 x 2622 screen.
+    const k = sw/1206;
+    g.save();g.scale(k,k);
+    const deep = sh/k;
+    g.fillStyle = '#15191c';g.fillRect(0,0,1206,deep);
+    if (ready(chart)) {
+      const z = (deep-330)/chart.naturalHeight;
+      g.drawImage(chart,0,330,chart.naturalWidth*z,chart.naturalHeight*z);
+    }
+    const fade = g.createLinearGradient(0,0,0,470);
+    fade.addColorStop(0,'#15191c');fade.addColorStop(.72,'#15191c');fade.addColorStop(1,'rgba(21,25,28,0)');
+    g.fillStyle = fade;g.fillRect(0,0,1206,470);
+    g.fillStyle = '#f2f3f3';g.textBaseline = 'middle';
+    g.font = `600 50px ${SANS}`;g.textAlign = 'center';g.fillText('9:41',206,100);g.textAlign = 'left';
+    [18,26,34,42].forEach((h,i) => {g.beginPath();g.roundRect(890+i*17,119-h,11,h,3);g.fill();});
+    g.lineCap = 'round';g.strokeStyle = '#f2f3f3';g.lineWidth = 8;
+    [[33],[20]].forEach(([r]) => {g.beginPath();g.arc(1001,117,r,-Math.PI*.76,-Math.PI*.24);g.stroke();});
+    g.beginPath();g.arc(1001,114,6,0,7);g.fill();
+    g.lineWidth = 3;g.globalAlpha = .5;g.beginPath();g.roundRect(1046,82,70,36,11);g.stroke();g.globalAlpha = 1;
+    g.beginPath();g.roundRect(1051,87,50,26,7);g.fill();
+    g.fillStyle = '#2b3136';g.beginPath();g.roundRect(48,206,1110,136,36);g.fill();
+    g.strokeStyle = '#aab0b4';g.lineWidth = 8;g.beginPath();g.arc(118,268,21,0,7);g.moveTo(134,284);g.lineTo(150,300);g.stroke();
+    g.fillStyle = '#f2f3f3';g.font = `500 54px ${SANS}`;g.fillText('붕어빵',186,276);
+    g.fillStyle = '#e9ebec';g.beginPath();g.roundRect(400,deep-26,406,13,7);g.fill();
+    g.restore();
+  }
+  function drawPhone() {
+    const h = Math.min(H*.86,W*.8/.478), w = h*.478, S = 130;
+    const c = sheet((w+2*S)*D,(h+2*S)*D), g = c.getContext('2d');
+    g.setTransform(D,0,0,D,S*D,S*D);
+    const box = (inset,r) => {g.beginPath();g.roundRect(inset,inset,w-2*inset,h-2*inset,r);};
+    const R = w*.165, rim = w*.011, bezel = w*.036;
+    // Standing on the paper: one wide shadow, one tight. Both die out inside
+    // the space below the phone, so the foot of the scene never cuts them.
+    const foot = (H-h)/2;
+    for (const [blur,y,a] of [[Math.min(60,foot*.54),Math.min(34,foot*.24),.3],[Math.min(14,foot*.3),Math.min(6,foot*.1),.32]]) {
+      g.save();g.shadowColor = `rgba(24,16,10,${a})`;g.shadowBlur = blur*D;g.shadowOffsetY = y*D;
+      g.fillStyle = '#1a1a1b';box(0,R);g.fill();g.restore();
+    }
+    const metal = g.createLinearGradient(0,0,w,0);
+    [[0,'#4a4744'],[.012,'#b6b0a8'],[.03,'#6c6863'],[.5,'#8b867f'],[.97,'#6c6863'],[.988,'#b6b0a8'],[1,'#4a4744']].forEach(s => metal.addColorStop(...s));
+    for (const [x,y,l] of [[-1,.17,.035],[-1,.245,.065],[-1,.325,.065],[1,.27,.105]]) {
+      g.fillStyle = '#5d5955';g.beginPath();g.roundRect(x < 0 ? -w*.008 : w-w*.004,h*y,w*.012,h*l,2);g.fill();
+    }
+    g.fillStyle = metal;box(0,R);g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.28)';g.lineWidth = .7;box(.6,R);g.stroke();
+    g.fillStyle = '#050505';box(rim,R-rim);g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.12)';g.lineWidth = .8;box(rim+.8,R-rim);g.stroke();
+    const sw = w-2*bezel, sh = h-2*bezel;
+    g.save();box(bezel,R-bezel);g.clip();g.translate(bezel,bezel);
+    drawScreen(g,sw,sh);
+    g.fillStyle = '#000';g.beginPath();g.roundRect(sw*.345,sh*.0135,sw*.31,sw*.092,sw*.046);g.fill();
+    const lens = g.createRadialGradient(sw*.607,sh*.0135+sw*.046,0,sw*.607,sh*.0135+sw*.046,sw*.018);
+    lens.addColorStop(0,'#23304a');lens.addColorStop(.6,'#0c1119');lens.addColorStop(1,'#000');
+    g.fillStyle = lens;g.beginPath();g.arc(sw*.607,sh*.0135+sw*.046,sw*.018,0,7);g.fill();
+    g.restore();
+    phone = {art:c,w,h,S,bezel,sw,sh,R};
+    // Light on the glass goes over the pastries as well.
+    const gl = phone.glass = sheet(w*D,h*D), l = gl.getContext('2d');
+    l.setTransform(D,0,0,D,0,0);
+    l.beginPath();l.roundRect(rim,rim,w-2*rim,h-2*rim,R-rim);l.clip();
+    const sheen = l.createLinearGradient(w*.1,0,w*.95,h*.62);
+    [[0,.09],[.3,.035],[.42,.02],[.425,0],[1,0]].forEach(([s,a]) => sheen.addColorStop(s,`rgba(255,255,255,${a})`));
+    l.fillStyle = sheen;l.fillRect(0,0,w,h);
+  }
+  function measure() {
+    const w = canvas.clientWidth, h = canvas.clientHeight, d = Math.min(devicePixelRatio || 1,2);
+    if (!w || !h || (w === W && h === H && d === D && phone)) return;
+    if (w !== W || h !== H || d !== D) {
+      W = w;H = h;D = d;
+      canvas.width = Math.round(W*D);canvas.height = Math.round(H*D);
+    }
+    inkFill = pen.createPattern(inkTile,'repeat');
+    paperFill = pen.createPattern(paperTile,'repeat');
+    pale = specks('236,180,58',501);dusk = specks('14,9,6',733);
+    drawPhone();
+    plan();
+    seat();
+    const view = closeView();
+    if (ready(print)) stamp = {open:press(FISH_W*openZoom()*D),big:press(FISH_W*view.zoom*D),small:press(FISH_W*farZoom()*D)};
+    // They come from the middle of the close view outwards.
+    const away = f => f.x === MID[0] && f.y === MID[1] ? -1 : Math.max(Math.abs(f.x-view.x)*view.zoom/W,Math.abs(f.y-view.y)*view.zoom/H)+Math.hypot(f.x-view.x,f.y-view.y)/5000;
+    fish.sort((a,b) => away(a)-away(b));
+    fish.forEach((f,i) => {f.in = i ? 1.95+1.6*Math.pow((i-1)/(fish.length-2),.85) : 1.06;});
+    icon = drawIcon(phone.sw*ICON_W);
+    shade = sheet(icon.width,icon.height);
+    const g = shade.getContext('2d');
+    g.drawImage(icon,0,0);g.globalCompositeOperation = 'source-in';
+    g.fillStyle = '#d8d4cc';g.fillRect(0,0,shade.width,shade.height);
+  }
+  // The phone comes up as the pastries come down. Each falls under its own
+  // weight and lands where its place on the phone meets it, then rides along.
+  const RISE = [3.98,4.86], PULL = 3.1;
+  const phoneTop = t => mix(H+phone.S*.4,(H-phone.h)/2,ramp(t,...RISE));
+  function plan() {
+    const zoom = farZoom();
+    for (const f of fish) {
+      const from = H/2+(f.y-LAND.y-LAND.h/2)*zoom;
+      const spot = t => phoneTop(t)+phone.bezel+f.spot[1]*phone.sh;
+      const drop = (.13+.09*f.luck)*H;
+      f.land = 4.72+.24*f.luck;
+      for (let t = RISE[0]; t < f.land; t += .005) if (spot(t) <= from+drop) {f.land = t;break;}
+      const fall = Math.max(H*.02,spot(f.land)-from);
+      f.go = f.land-Math.sqrt(fall/H/PULL);
+      // None waits on the land once the phone has come up to it.
+      const half = FISH_W*zoom/2, x = W/2+(f.x-LAND.x-LAND.w/2)*zoom;
+      if (Math.abs(x-W/2) < phone.w/2+half) {
+        let t = RISE[0];
+        while (t < RISE[1] && phoneTop(t) > from+half*SHAPE+6) t += .005;
+        f.go = Math.min(f.go,t-.03);
+      }
+    }
+  }
+  const tone = v => {
+    let i = 1;
+    while (i < INK.length-1 && v > INK[i][0]) i++;
+    const [a,p] = INK[i-1], [b,q] = INK[i], t = clamp((v-a)/(b-a));
+    return `rgb(${p.map((c,z) => Math.round(mix(c,q[z],t))).join(' ')})`;
+  };
+  // Yellow comes up from the foot of the screen as a drift of grain: light
+  // specks thicken in the dark, dark ones thin out in the light.
+  let pale, dusk, veil;
+  function specks(rgb, seed) {
+    const cell = Math.max(1,Math.round(D*.8)), n = 360, c = sheet(n*cell,n*cell), g = c.getContext('2d'), r = seeded(seed);
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const v = r();
+      if (v < .5) continue;
+      g.fillStyle = `rgba(${rgb},${((v-.5)*2)**1.6})`;g.fillRect(x*cell,y*cell,cell,cell);
+    }
+    return pen.createPattern(c,'repeat');
+  }
+  function dawn(d) {
+    const at = y => clamp((y/H-1+d*2.3)/1.3);
+    const g = pen.createLinearGradient(0,0,0,H);
+    for (let i = 0; i <= 32; i++) g.addColorStop(i/32,tone(at(i/32*H)));
+    pen.fillStyle = g;pen.fillRect(0,0,W,H);
+    if (!veil || veil.width !== canvas.width || veil.height !== canvas.height) veil = sheet(canvas.width,canvas.height);
+    const v = veil.getContext('2d'), r = seeded(beat*97+13);r();
+    for (const [fill,weight] of [[pale,z => .8*ramp(z,0,.34)*(1-ramp(z,.5,.95))],[dusk,z => .62*ramp(z,.03,.42)*(1-ramp(z,.6,1))]]) {
+      const dx = Math.floor(r()*300), dy = Math.floor(r()*300);
+      v.setTransform(1,0,0,1,-dx,-dy);
+      v.globalCompositeOperation = 'copy';v.fillStyle = fill;v.fillRect(dx,dy,veil.width,veil.height);
+      v.setTransform(1,0,0,1,0,0);
+      const m = v.createLinearGradient(0,0,0,veil.height);
+      for (let i = 0; i <= 32; i++) m.addColorStop(i/32,`rgba(0,0,0,${weight(at(i/32*H)).toFixed(3)})`);
+      v.globalCompositeOperation = 'destination-in';v.fillStyle = m;v.fillRect(0,0,veil.width,veil.height);
+      pen.drawImage(veil,0,0,W,H);
+    }
+  }
+
+  // What people say, as the pastries go. With room they gather either side
+  // of the phone and stay; on a narrow screen they pass up over it.
+  const says = [...scene.querySelectorAll('.map-says li')];
+  // Side, height, and place across the margin (0 by the phone, 1 far out).
+  // A few touch the phone: some lie over its edge, some slip behind it. The
+  // last number is the turn in which each one turns up.
+  const SEATS = [
+    [-1,.515,'over',0],[1,.105,.62,2],[-1,.12,.8,3],[1,.87,.2,1],[-1,.88,.3,5],
+    [1,.465,'under',4],[-1,.31,'under',7],[1,.655,.85,6],[-1,.69,.95,8],[1,.285,'over',9]
+  ];
+  const OVER = 30, UNDER = 46;
+  let aside = false;
+  function seat() {
+    const room = (W-phone.w)/2, range = document.createRange();
+    aside = room >= 240;
+    says.forEach((li,i) => {
+      const [side,height,place] = SEATS[i%SEATS.length], near = side < 0 ? 'Right' : 'Left';
+      const lap = place === 'over' ? OVER : place === 'under' ? UNDER : 0;
+      li.removeAttribute('style');
+      li.style.maxWidth = aside ? `${Math.round(Math.min(430,room-44)+lap)}px` : '84%';
+      // What slips behind is blank card, never words.
+      let pad = getComputedStyle(li);
+      if (aside && place === 'under') li.style[`padding${near}`] = `${parseFloat(pad[`padding${near}`])+UNDER}px`;
+      if (aside && place === 'under' && side > 0) li.style.setProperty('--tuck',`${UNDER}px`);
+      pad = getComputedStyle(li);
+      // A wrapped card closes up to its longest line.
+      range.selectNodeContents(li);
+      const text = Math.max(...[...range.getClientRects()].map(r => r.width));
+      const wide = Math.ceil(text+parseFloat(pad.paddingLeft)+parseFloat(pad.paddingRight))+1;
+      li.style.width = `${wide}px`;
+      if (!aside) {li.style.top = '0';li.style[i%2 ? 'right' : 'left'] = '16px';return;}
+      const gap = lap ? -lap : 32+place*Math.max(0,room-wide-60);
+      li.style[side < 0 ? 'right' : 'left'] = `${Math.round(W/2+phone.w/2+gap)}px`;
+      li.style.top = `${Math.round(H*height-li.offsetHeight/2)}px`;
+      if (place === 'under') {
+        const cut = UNDER+2;
+        li.style.clipPath = side < 0 ? `inset(-50px ${cut}px -50px -50px)` : `inset(-50px -50px -50px ${cut}px)`;
+        li.style.setProperty('--shade',`linear-gradient(to ${side < 0 ? 'left' : 'right'},transparent ${cut}px,rgba(40,30,20,.26) ${cut}px,transparent ${cut+26}px)`);
+      }
+    });
+  }
+  function talk(t) {
+    if (still.matches) {says.forEach(li => li.removeAttribute('style'));return;}
+    says.forEach((li,i) => {
+      const start = 5.5+(aside ? SEATS[i%SEATS.length][3] : i)*(aside ? .145 : .195);
+      let seen, y;
+      if (aside) {seen = ramp(t,start,start+.16);y = (1-seen)*10;}
+      else {
+        const run = (t-start)/1.05;
+        seen = ramp(run,0,.14)*(1-ramp(run,.84,1));
+        y = H*mix(.84,.16,clamp(run));
+      }
+      li.style.opacity = seen;
+      li.style.visibility = seen ? 'visible' : 'hidden';
+      li.style.transform = `translateY(${y.toFixed(1)}px)`;
+    });
+  }
+
+  // The whole country is held a while, and the change from land to phone takes
+  // twice the scroll of everything else.
+  const pace = s => s < 3.75 ? s : s < 4.2 ? 3.75+(s-3.75)/3 : s < 6.3 ? 3.9+(s-4.2)/2 : s-1.35;
+  let last = 0, seenAt = -9, queued = false, beat = 0, timer = 0;
+  function draw(now) {
+    queued = false;
+    measure();
+    if (!W) return;
+    const frozen = still.matches;
+    const t = frozen ? 3.8 : pace(-scene.getBoundingClientRect().top/H);
+    if (!frozen && (t < -1.1 || t > 10)) {last = 0;seenAt = t;air.style.visibility = 'hidden';return;}
+    const leap = Math.abs(t-seenAt) > 1.6;
+    seenAt = t;
+    const dt = last ? Math.min(60,now-last) : 16;
+    last = now;
+    beat = frozen ? 0 : Math.floor(now/140);
+
+    pen.setTransform(D,0,0,D,0,0);
+    pen.globalAlpha = 1;
+    const light = frozen ? 1 : ramp(t,-.45,1.02);
+    const soil = 1-ramp(t,4.26,4.74);
+    const jolt = seeded(beat*131+7);jolt();
+    const shake = [jolt()-.5,jolt()-.5,jolt()-.5];
+
+    // Camera: inside the yellow, then land between two white margins, then
+    // the whole country.
+    const view = closeView();
+    const deepZoom = openZoom();
+    const near = view.zoom;
+    const far = farZoom();
+    const first = ramp(t,1.5,2.25), second = ramp(t,2.55,3.7);
+    let zoom = deepZoom*Math.pow(near/deepZoom,first);
+    const slide = (1/zoom-1/deepZoom)/(1/near-1/deepZoom);
+    const centre = LAND.x+LAND.w/2;
+    let cx = mix(MID[0],view.x,slide), cy = mix(MID[1],view.y,slide);
+    zoom *= Math.pow(far/near,second);
+    const pull = near === far ? second : (1/zoom-1/near)/(1/far-1/near);
+    if (second > 0) {cx = mix(cx,centre,pull);cy = mix(cy,LAND.y+LAND.h/2,pull);}
+    const place = (x,y) => [W/2+(x-cx)*zoom,H/2+(y-cy)*zoom];
+
+    if (light < 1) dawn(light);
+    else {
+      pen.fillStyle = '#f8f5ef';pen.fillRect(0,0,W,H);
+      const end = ramp(t,6.6,7.2);
+      if (end) {pen.globalAlpha = end;pen.fillStyle = '#f8f5ef';pen.fillRect(0,0,W,H);pen.globalAlpha = 1;}
+      if (soil > 0) {pen.globalAlpha = soil*.6;pen.fillStyle = paperFill;pen.fillRect(0,0,W,H);}
+      // The page's own fine grain, one speck to a pixel, behind the phone.
+      if (window.pageGrain) {
+        pen.globalAlpha = 1;pen.setTransform(1,0,0,1,0,0);
+        pen.fillStyle = pen.createPattern(window.pageGrain,'repeat');pen.fillRect(0,0,canvas.width,canvas.height);
+        pen.setTransform(D,0,0,D,0,0);
+      }
+      if (soil > 0) {
+        pen.save();
+        pen.globalAlpha = soil;
+        pen.translate(W/2+shake[0]*3.2,H/2+shake[1]*3.2);pen.rotate(shake[2]*.005);
+        pen.scale(zoom,zoom);pen.translate(-cx,-cy);
+        pen.fillStyle = YELLOW;pen.fill(lands[beat%4]);
+        pen.restore();
+      }
+    }
+    // Flecks over everything that is yellow.
+    if (light > .4 && soil > 0) {
+      pen.save();
+      pen.globalAlpha = soil*ramp(light,.4,1);
+      if (light === 1) {
+        pen.translate(W/2+shake[0]*3.2,H/2+shake[1]*3.2);pen.rotate(shake[2]*.005);
+        pen.scale(zoom,zoom);pen.translate(-cx,-cy);pen.clip(lands[beat%4]);
+        pen.setTransform(D,0,0,D,0,0);
+      }
+      const dx = Math.floor(jolt()*300), dy = Math.floor(jolt()*300);
+      pen.translate(-dx,-dy);pen.fillStyle = inkFill;pen.fillRect(dx,dy,W,H);
+      pen.restore();
+    }
+
+    const rise = t > RISE[0] && !frozen ? 1 : 0;
+    const px = (W-phone.w)/2, py = phoneTop(t);
+    if (rise > 0) {
+      pen.globalAlpha = 1;
+      pen.drawImage(phone.art,px-phone.S,py-phone.S,phone.w+2*phone.S,phone.h+2*phone.S);
+    }
+
+
+    let busy = false;
+    const step = (v,on,ms) => {
+      const next = clamp(v+(on ? dt : -dt)/ms);
+      if (next !== (on ? 1 : 0)) busy = true;
+      return next;
+    };
+    const at = f => [px+phone.bezel+f.spot[0]*phone.sw,py+phone.bezel+f.spot[1]*phone.sh];
+    const size1 = phone.sw*ICON_W;
+    for (const f of fish) {
+      f.shown = frozen ? 1 : step(f.shown,t > f.in,330);
+      f.fallen = frozen ? 0 : leap ? +(t > f.out) : step(f.fallen,t > f.out,t > LEAVE ? 1500 : 1150);
+    }
+    // Printed in two passes, pale and then full; no bounce.
+    const inked = f => f.shown <= 0 ? 0 : f.shown < .34 ? .32 : f.shown < .7 ? .68 : 1;
+    const paste = (x,y,size,alpha) => {
+      if (!stamp || alpha <= 0 || x < -size || x > W+size || y < -size || y > H+size) return;
+      const art = (size*D > stamp.big.width*1.15 ? stamp.open : size*D > stamp.small.width*1.15 ? stamp.big : stamp.small).art;
+      pen.globalAlpha = alpha;
+      pen.drawImage(art,x-size/2,y-size*SHAPE/2,size,size*SHAPE);
+    };
+    // On the land: the whole pattern, cut off at the coast.
+    if (light === 1 && soil > 0) {
+      pen.save();
+      pen.translate(W/2+shake[0]*3.2,H/2+shake[1]*3.2);pen.rotate(shake[2]*.005);
+      pen.scale(zoom,zoom);pen.translate(-cx,-cy);pen.clip(lands[beat%4]);
+      pen.setTransform(D,0,0,D,0,0);
+      for (const f of fish) if (frozen || t < f.go+.02) paste(...place(f.x,f.y),FISH_W*zoom,inked(f)*Math.min(1,soil*2.5));
+      pen.restore();
+    }
+    // Off it: a cut one becomes whole as it comes away, and lands as the
+    // map's own marker.
+    for (const f of fish) if (f.fallen > 0) {
+      const [x,y] = at(f);
+      pen.globalAlpha = .1*clamp(f.fallen*4);
+      pen.drawImage(shade,x-size1/2,y-size1*ICON_SHAPE/2,size1,size1*ICON_SHAPE);
+    }
+    const order = [...fish].sort((a,b) => (a.fallen > 0)-(b.fallen > 0) || (t < a.land)-(t < b.land) || a.spot[1]-b.spot[1]);
+    for (const f of order) {
+      if (f.shown <= 0 || f.fallen > 0 || frozen || t < f.go-.02) continue;
+      const go = clamp((t-f.go)/(f.land-f.go)), free = ramp(t,f.go-.02,f.go+.02);
+      const [a,b] = at(f), [x0,y0] = place(f.x,f.y);
+      let x = mix(x0,a,ramp(go,0,1)), y = go < 1 ? mix(y0,b,go*go) : b;
+      let size = mix(FISH_W*zoom,size1,ramp(go,.1,1)), turn = go < 1 ? f.lean*.5*Math.sin(go*Math.PI) : 0;
+      const swap = ramp(go,.55,1);
+      if (swap < 1) {
+        pen.save();pen.translate(x,y);pen.rotate(turn);pen.translate(-x,-y);
+        paste(x,y,size,inked(f)*free*(1-swap*swap));
+        pen.restore();
+      }
+      if (swap > 0) {
+        pen.save();
+        pen.translate(x,y);pen.rotate(turn);
+        pen.globalAlpha = inked(f)*swap;
+        pen.drawImage(icon,-size/2,-size*ICON_SHAPE/2,size,size*ICON_SHAPE);
+        pen.restore();
+      }
+    }
+    if (rise > 0) {pen.globalAlpha = 1;pen.drawImage(phone.glass,px,py,phone.w,phone.h);}
+    pen.globalAlpha = 1;
+    talk(t);
+    fall(t,at,size1,frozen);
+    if (busy) queue();
+    else {
+      last = 0;
+      // Between scrolls the land keeps trembling, a few frames a second.
+      clearTimeout(timer);
+      if (!frozen && t > -.4 && t < 4.8 && !document.hidden) timer = setTimeout(queue,140-now%140+4);
+    }
+  }
+  // In the window's own space: the phone, going up, leaves them behind.
+  function fall(t,at,size,frozen) {
+    const loose = frozen ? [] : fish.filter(f => f.fallen > 0 && f.fallen < 1);
+    air.style.visibility = loose.length ? 'visible' : 'hidden';
+    if (!loose.length) return;
+    if (air.width !== canvas.width || air.height !== canvas.height) {air.width = canvas.width;air.height = canvas.height;}
+    sky.setTransform(D,0,0,D,0,0);sky.clearRect(0,0,W,H);
+    const lift = Math.max(0,t-LEAVE)*H, gone = ramp(t,LEAVE-.1,LEAVE+.35);
+    // Clear of the title, wherever it has got to.
+    const end = Math.min(H*.96,(TITLE-t+.33)*H-size);
+    for (const f of loose) {
+      const [x,y0] = at(f), v = f.fallen, go = clamp((v-.2)/.8), from = y0-lift;
+      const y = from+phone.h*.004*ramp(v,0,.2)+(H-from+size)*Math.pow(go,2.4);
+      sky.save();
+      sky.globalAlpha = 1-gone*ramp(y,end-H*.42,end);
+      sky.translate(x,y);sky.rotate(f.spin*(.16*ramp(v,0,.24)+go*go*.9));
+      sky.drawImage(icon,-size/2,-size*ICON_SHAPE/2,size,size*ICON_SHAPE);
+      sky.restore();
+    }
+  }
+  function queue() {if (!queued) {queued = true;requestAnimationFrame(draw);}}
+  scene.classList.add('is-ready');
+  addEventListener('scroll',queue,{passive:true});
+  addEventListener('resize',queue);
+  document.addEventListener('visibilitychange',queue);
+  still.addEventListener('change',queue);
+  queue();
+})();

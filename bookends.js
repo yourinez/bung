@@ -5,8 +5,9 @@
   const bridgeLines = [...bridge.querySelectorAll('.bridge-copy p')];
   const partTwo = document.querySelector('.part-two-scene');
   const partTwoTitle = partTwo.querySelector('.part-two-title');
-  const mixColor = (a,b,t) => `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(' ')})`;
   const followPanels = [...follow.querySelectorAll('.bookend-panel')];
+  const money = makeMoney(follow.querySelector('.money'));
+  const answer = [...follow.querySelectorAll('.price-answer p')].map(line=>[...line.children]);
   const stage = closing.firstElementChild;
   const panels = [...stage.children];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -21,38 +22,47 @@
   function render() {
     document.documentElement.classList.toggle('has-bookends',!reducedMotion.matches);
     if (reducedMotion.matches) {
-      [stage,...panels,...followPanels,...bridgeLines,partTwo,partTwoTitle].forEach(element=>element.removeAttribute('style'));
+      money?.set(-9,false);
+      [...answer.flat(),stage,...panels,...followPanels,...bridgeLines,bridge,partTwo,partTwoTitle].forEach(element=>element.removeAttribute('style'));
       return;
     }
 
     // Each line fully enters before the next; both leave before the 2부 title.
     const across = travel(bridge);
-    const bridgeOut = 1-ramp(across,1.45,1.72);
-    bridgeLines[0].style.opacity = ramp(across,-.25,-.02)*bridgeOut;
-    bridgeLines[1].style.opacity = ramp(across,.30,.50)*bridgeOut;
+    const bridgeOut = 1-ramp(across,1.15,1.38);
+    // The scene lies over the end of the one before, so it stays clear until
+    // it is pinned and its first line follows straight on.
+    bridge.style.backgroundColor = across < 0 ? 'transparent' : '';
+    bridgeLines[0].style.opacity = ramp(across,-.03,.12)*bridgeOut;
+    bridgeLines[1].style.opacity = ramp(across,.2,.36)*bridgeOut;
     bridge.querySelector('.bookend-panel').style.opacity = 1;
 
-    // Background turns from the dark first part to the white second part,
-    // then the title fades in and stays until the scene scrolls away.
-    const titleTravel = travel(partTwo);
-    const daylight = ramp(titleTravel,-.15,.4);
-    partTwo.style.backgroundColor = mixColor([25,18,15],[255,255,255],daylight);
-    partTwo.style.color = mixColor([246,244,237],[36,35,31],daylight);
-    partTwoTitle.style.opacity = ramp(titleTravel,.35,.7);
-    partTwoTitle.style.transform = `translateY(${(1-ramp(titleTravel,.35,.75))*18}px)`;
+    // The map scene has already brought the page to white; the title comes
+    // together out of grains (title-grain.js) once the phone has gone.
+    partTwoTitle.style.opacity = 1;
 
     const price = travel(follow);
     const priceBeats = [
-      [-.40,-.12,.40,.62],
-      [.62,.84,1.55,1.77],
-      [1.77,1.99,2.75,2.98]
+      [-.40,-.12,.42,.6],
+      [.6,.62,4.1,4.32],
+      [4.36,4.58,8,9]  // stays, and scrolls off ahead of the next heading
     ];
+    // The vendor's answer, word by word as it is spoken. The price that will
+    // no longer do pales when the new one is named.
+    const named = ramp(price,1.4,1.62);
+    answer.forEach((line,row)=>line.forEach((word,i)=>{
+      const start = (row ? 1.4 : .62)+i*.075, said = ramp(price,start,start+.14);
+      word.style.opacity = said*(row ? 1 : 1-.74*named);
+      word.style.filter = said<1 ? `blur(${((1-said)*9).toFixed(1)}px)` : '';
+    }));
     followPanels.forEach((panel,index)=>{
       const [start,full,hold,end] = priceBeats[index];
       const opacity = ramp(price,start,full)*(1-ramp(price,hold,end));
       panel.style.opacity = opacity;
       panel.style.visibility = opacity===0?'hidden':'visible';
     });
+
+    money?.set(price,price<6.6); // by then the last of the notes is off the top
 
     const end = travel(closing);
     panels[0].style.opacity = ramp(end,-.2,.08)*(1-ramp(end,.62,.84));
