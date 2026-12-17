@@ -276,7 +276,7 @@ const pencil = (() => {
   cv.setAttribute('aria-hidden','true');
   host.append(cv);
   const ctx = cv.getContext('2d');
-  let frames = null, geo = null, building = false, stale = false, on = false, raf = 0, last = 0, started = 0;
+  let soon = 0, frames = null, geo = null, building = false, stale = false, on = false, raf = 0, last = 0, started = 0;
 
   const hash = (x, y, s=0) => {const v = Math.sin(x*127.1 + y*311.7 + s*74.7)*43758.5453; return v - Math.floor(v);};
   const vnoise = (x, y, s=0) => {
@@ -288,8 +288,6 @@ const pencil = (() => {
   const sstep = (a, b, x) => {const t = Math.min(1, Math.max(0, (x-a)/(b-a))); return t*t*(3-2*t);};
 
   function measure() {
-  voiceInks.forEach(f => {f.size = 0;});
-  quotes.forEach(({node}) => {node.away = false;});
     const cs = getComputedStyle(host);
     const size = parseFloat(cs.fontSize);
     const pad = Math.round(size*.3);
@@ -325,8 +323,10 @@ const pencil = (() => {
   }
 
   const MUD = [146,78,14], BEAN = [122,56,14], OCHRE = [188,112,16], INK = [84,44,12];
-  // Worked out a few milliseconds at a time: in one go each of these stops
-  // the page for a sixth of a second, in the middle of the scroll.
+  // Worked out a few milliseconds at a time, and long before it is wanted, in
+  // the moments the page has nothing else to do.
+  const spare = () => new Promise(go => on ? requestAnimationFrame(() => go(4))
+    : window.requestIdleCallback ? requestIdleCallback(d => go(Math.max(2, Math.min(9, d.timeRemaining()))), {timeout:400}) : setTimeout(() => go(4), 30));
   async function makeFrame(g, A, k) {
     const f = document.createElement('canvas');
     f.width = g.W; f.height = g.H;
@@ -334,9 +334,9 @@ const pencil = (() => {
     const img = c.createImageData(g.W, g.H), d = img.data;
     const u = g.size*g.scale;
     const es = u*.045, ang = -.07, ca = Math.cos(ang), sa = Math.sin(ang);
-    let until = performance.now() + 4;
+    let until = performance.now() + await spare();
     for (let y = 0; y < g.H; y++) {
-      if (performance.now() > until) {await new Promise(requestAnimationFrame); until = performance.now() + 4;}
+      if (performance.now() > until) {const ms = await spare(); until = performance.now() + ms;}
       for (let x = 0; x < g.W; x++) {
       const i = y*g.W + x, a = A[i];
       if (a < .03) continue;
@@ -435,6 +435,7 @@ const pencil = (() => {
       frames = null;
       stale = true;
       if (on) build();
+      else {clearTimeout(soon); soon = setTimeout(() => {if (!frames && !building) build();}, 900);}
     }
   };
 })();
@@ -842,11 +843,11 @@ const voiceInks = quotes.map(({node}, i) => {
     last:''
   };
 });
-function voiceInk(i, amount) {
+function voiceInk(i, amount, given) {
   if (amount < .004) return '';
   const f = voiceInks[i];
   // Only the lead phrase changes its size, so the others are measured once.
-  const size = i && f.size || (f.size = parseFloat(getComputedStyle(f.inner).fontSize) || 40);
+  const size = given || f.size || (f.size = parseFloat(getComputedStyle(f.inner).fontSize) || 40);
   const key = `${Math.round(amount*200)}/${Math.round(size)}`;
   if (key !== f.last) {
     f.last = key;
@@ -860,15 +861,15 @@ function voiceInk(i, amount) {
   }
   return `url(#ink-voice-${i})`;
 }
-function inkBleed(leadAmount, wordAmount, glitching, leadVoice = '') {
+function inkBleed(leadAmount, wordAmount, glitching, leadVoice, leadSize, wordSize) {
   const inner = leadWord.firstElementChild;
   // The lead word hands over from the voices' rounded ink to its own seep.
   const inks = [];
   if (leadVoice) inks.push(leadVoice);
-  if (setInk(leadInk, leadAmount, leadAmount < .002 ? 40 : parseFloat(getComputedStyle(leadWord).fontSize) || 40)) inks.push('url(#ink-bleed-lead)');
+  if (setInk(leadInk, leadAmount, leadSize)) inks.push('url(#ink-bleed-lead)');
   if (inks.length) inner.style.setProperty('--ink', inks.join(' '));
   else inner.style.removeProperty('--ink');
-  const on = setInk(wordInk, wordAmount, wordAmount < .002 ? 40 : parseFloat(getComputedStyle(word).fontSize) || 40);
+  const on = setInk(wordInk, wordAmount, wordSize);
   word.style.filter = on ? 'url(#ink-bleed-word) contrast(calc(1 + var(--noise) * .24))' : '';
   // The slice glitch clips each word to its box, which would cut the seep
   // off at the edges; it is lifted whenever the glitch is not running.
@@ -1167,7 +1168,7 @@ function pastryZoom(surface, k, width, height) {
 
 let scheduled = false;
 let suffixWidth = 0;
-let soloScale = 1.6;
+let soloScale = 1.6, quotePx = 40, headlinePx = 76;
 const TITLE_WEIGHT = 800;
 let previousViewHeight = 0;
 let previousTravel = 0;
@@ -1283,7 +1284,10 @@ function render() {
   // It dries only as the pigment soaks in, so there is no clean printed
   // stage in between.
   const seep = reducedMotion.matches ? 0 : ramp(p, .548, .585) * (1 - .58*ramp(p, .585, .62)) * (1 - ramp(p, .738, .772));
-  inkBleed(seep, swap > 0 ? seep : 0, burst > .01, voiceInk(0, ramp(p, .03, .1) * (1 - ramp(p, .548, .59))));
+  // Its size is known from how far it has grown; asking the page for it each
+  // time made the whole page be worked out twice a frame.
+  const leadPx = (1-grow)*quotePx + grow*SOLO*headlinePx;
+  inkBleed(seep, swap > 0 ? seep : 0, burst > .01, voiceInk(0, ramp(p, .03, .1) * (1 - ramp(p, .548, .59)), leadPx), leadPx, headlinePx);
   [leadWord, word].forEach(node => {
     node.setAttribute('data-glitch',node.textContent);
     node.style.setProperty('--slice-shift', `${Math.sin(Math.floor(p*1100)*3.7)*burst*(reducedMotion.matches?0:34)}px`);
@@ -2012,6 +2016,10 @@ function measure() {
   fish.forEach(readSlot);
   // The lone word is enlarged as far as the screen comfortably allows.
   pencil.invalidate();
+  quotePx = parseFloat(getComputedStyle(document.querySelector('.quotes')).fontSize) || 40;
+  headlinePx = parseFloat(getComputedStyle(word).fontSize) || 76;
+  voiceInks.forEach(f => {f.size = 0;});
+  quotes.forEach(({node}) => {node.away = false;});
   soloScale = Math.max(1, Math.min(2.1, stage.clientWidth * .9 / Math.max(1, word.offsetWidth), stage.clientHeight * .3 / Math.max(1, word.offsetHeight)));
   requestRender();
 }

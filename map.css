@@ -6,6 +6,21 @@
 /* The light out: over the phone and the page. What people say is left standing
    in the dark, and the pastries still falling */
 .map-out {position:absolute;inset:0;background:#090706;opacity:0;pointer-events:none}
+/* The evening over the land (map.js): mist from below, from above, and a thin
+   bank of it that goes across */
+.map-mist {position:absolute;inset:0;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none}
+.map-mist.is-on {visibility:visible}
+.map-mist i {position:absolute;will-change:transform}
+.map-mist i:nth-child(1) {inset:38% -20% -16%;background:radial-gradient(ellipse 52% 62% at 40% 88%,rgba(240,229,214,.94),rgba(238,226,210,.5) 52%,rgba(236,224,208,0)),radial-gradient(ellipse 46% 50% at 78% 96%,rgba(236,226,214,.82),rgba(236,226,214,0))}
+.map-mist i:nth-child(2) {inset:-22% -20% 52%;background:radial-gradient(ellipse 56% 58% at 60% 22%,rgba(228,216,204,.86),rgba(228,216,204,.36) 56%,rgba(228,216,204,0))}
+.map-mist i:nth-child(3) {inset:22% -40% 24%;background:radial-gradient(ellipse 34% 30% at 30% 50%,rgba(246,237,224,.5),rgba(246,237,224,0)),radial-gradient(ellipse 30% 22% at 72% 62%,rgba(246,237,224,.42),rgba(246,237,224,0))}
+@media(prefers-reduced-motion:no-preference) {
+  .map-mist.is-on i:nth-child(1) {animation:mist-a 17s ease-in-out infinite alternate}
+  .map-mist.is-on i:nth-child(2) {animation:mist-a 23s ease-in-out infinite alternate-reverse}
+  .map-mist.is-on i:nth-child(3) {animation:mist-b 26s ease-in-out infinite alternate}
+}
+@keyframes mist-a {from {transform:translate(-5%,2%)} to {transform:translate(6%,-3%)}}
+@keyframes mist-b {from {transform:translate(-14%,3%)} to {transform:translate(15%,-4%)}}
 /* Falling markers are not held by the scene */
 .map-stage .map-air {position:fixed;visibility:hidden;pointer-events:none}
 /* Poor light over the land and the phone (map.js): dark edges that waver, a

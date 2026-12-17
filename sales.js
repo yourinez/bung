@@ -50,7 +50,7 @@
   // Timeline, in screen heights of scroll. fade = in/out length; the rest holds.
   const fade=.28;
   // Notes: rise from below for `rise`, hold at the centre, then leave over `leave`.
-  const rise=.75, leave=.45;
+  const rise=.95, leave=.45;
   // The bar, the figures and the pastries all read the same progress.
   const progressAt=t=>Math.max(0,Math.min(1,(t-.1)/2.5));
   const N=2.75;
@@ -211,6 +211,32 @@
     ctx.globalCompositeOperation='source-atop';ctx.fillStyle=fill;ctx.fillRect(0,0,BOX[0],BOX[1]);
     ctx.globalCompositeOperation='source-over';cache.set(canvas,id);
   }
+  // The notes follow the scroll with a little give, so that a turn of the wheel
+  // carries them up in one movement and not in steps.
+  let tall=[], eased=null, easedAt=0, easing_=0;
+  function lift(now){
+    easing_=0;
+    const rect=root.getBoundingClientRect(), H=screen.clientHeight, goal=-rect.top/H;
+    const dt=easedAt?Math.min(50,now-easedAt):16;easedAt=now;
+    if(eased===null||calm.matches||Math.abs(goal-eased)>1.5)eased=goal;
+    eased+=(goal-eased)*(1-Math.exp(-dt/110));
+    if(Math.abs(goal-eased)<.0006)eased=goal;
+    notes.forEach((box,i)=>{
+      const [a,b]=T.notes[i];
+      // Comes up out of the foot of the screen, slows, and stops in the middle;
+      // then carries on upward and fades.
+      const inP=clamp((eased-a)/rise), outP=clamp((eased-(b-leave))/leave);
+      const on=inP>0&&outP<1;
+      if(!on&&box.away)return;
+      box.away=!on;
+      const y=Math.pow(1-inP,2)*(H*.5+tall[i]*.5+12)-outP*outP*(3-2*outP)*H*.2;
+      box.style.transform='translate3d(-50%,calc(-50% + '+y.toFixed(1)+'px),0)';
+      box.style.opacity=on?(1-easing(outP)).toFixed(3):0;
+      box.style.visibility=on?'visible':'hidden';
+    });
+    if(eased!==goal)easing_=requestAnimationFrame(lift);else easedAt=0;
+  }
+  const lifted=()=>{if(!easing_)easing_=requestAnimationFrame(lift);};
   function render(){
     if(!ready)return;
     const rect=root.getBoundingClientRect();
@@ -220,18 +246,7 @@
     const progress=progressAt(t);
     const shape=easing((t-T.shape[0])/(T.shape[1]-T.shape[0]));
     const H=screen.clientHeight;
-    notes.forEach((box,i)=>{
-      const [a,b]=T.notes[i];
-      // Moves 1:1-ish with the scroll on the way in, settles at the centre,
-      // then carries on upward and fades.
-      const inP=clamp((t-a)/rise), outP=clamp((t-(b-leave))/leave);
-      const settle=1-Math.pow(1-inP,2.2);
-      const y=(1-settle)*(H*.5+box.offsetHeight)-outP*H*.3;
-      box.style.setProperty('--rise',y+'px');
-      const o=(inP>0?1:0)*(1-easing(outP));
-      box.style.opacity=o;
-      box.style.visibility=o>0?'visible':'hidden';
-    });
+    lifted();
     plot.style.opacity=1-easing((t-finish+.1)/.5);
     // Each label arrives with its slice of the pastry, and both stay.
     const leaving=1-easing((t-finish+.1)/.5);
@@ -277,8 +292,10 @@
     });
   }
   layout();
-  new ResizeObserver(layout).observe(plot);
-  document.fonts.ready.then(layout);
+  const heights=()=>{tall=notes.map(box=>box.offsetHeight);lifted();};
+  heights();
+  new ResizeObserver(()=>{layout();heights();}).observe(plot);
+  document.fonts.ready.then(()=>{layout();heights();});
   let beat=0;
   new IntersectionObserver(([entry])=>{
     clearInterval(beat);

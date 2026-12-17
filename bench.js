@@ -142,7 +142,7 @@
 
   function tick(){
     ticks++;
-    if(!still.matches){layer.className=`bench-art beat-${ticks%3}`;front.className=`${layer.className} bench-front`;}
+    if(!still.matches&&!shut){layer.className=`bench-art beat-${ticks%3}`;front.className=`${layer.className} bench-front`;}
     if(ticks%3===0&&open!==clock)show(now(),ticks%6===0);
     // Left alone, the ones not yet chosen stir in turn, to show that they can be.
     if(laid&&!shut&&!over&&!still.matches&&performance.now()-touched>5000){
@@ -182,17 +182,37 @@
   }
   let shut=false,ride=0;
   const END=[[1.75,2.2],[2.45,2.9]],last=[...scene.querySelectorAll('.bench-end p')];
+  // The light follows the scroll with a little give, on two layers of its own:
+  // nothing else in the stall has to be worked out again while it goes.
+  const night=scene.querySelector('.bench-dusk'),bags=scene.querySelector('.bench-notes');
+  let low=null,lowAt=0,lowRaf=0;
+  function dim(now){
+    lowRaf=0;
+    const goal=Math.max(0,Math.min(3.2,-scene.getBoundingClientRect().top/H-BLINK)),dt=lowAt?Math.min(50,now-lowAt):16;lowAt=now;
+    if(low===null||still.matches||Math.abs(goal-low)>1.2)low=goal;
+    low+=(goal-low)*(1-Math.exp(-dt/100));
+    if(Math.abs(goal-low)<.0008)low=goal;
+    const d=soft(low,1.05,1.75);
+    night.style.opacity=(d*.93).toFixed(4);bags.style.opacity=laid?(1-soft(low,1.12,1.62)).toFixed(4):'';
+    last.forEach((p,i)=>{const v=soft(low,...END[i]);p.style.opacity=v.toFixed(3);p.style.transform=`translateY(${((1-v)*14).toFixed(2)}px)`;});
+    if(low!==goal)lowRaf=requestAnimationFrame(dim);else lowAt=0;
+  }
   function close(r){
     const t=-r.top/H-BLINK,d=ramp(t,1.05,1.75);
-    scene.style.setProperty('--dusk',d.toFixed(3));
-    last.forEach((p,i)=>p.style.setProperty('--come',ramp(t,...END[i]).toFixed(3)));
+    if(!lowRaf)lowRaf=requestAnimationFrame(dim);
     if(shut!==d>.25){shut=d>.25;scene.classList.toggle('is-shut',shut);items.concat(next).forEach(b=>{b.inert=shut;});if(shut)stir(-1);}
   }
   // The slip that says so can be pressed as well: the page then goes by itself,
   // until the reader takes it back.
   function go(){
-    const from=scrollY,to=from+scene.getBoundingClientRect().top+(BLINK+3.1)*H,start=performance.now(),span=still.matches?1:5200;
-    const step=t=>{const k=Math.max(0,Math.min(1,(t-start)/span));scrollTo({top:from+(to-from)*k*(2-k)*(.5+.5*k),behavior:'instant'});ride=k<1?requestAnimationFrame(step):0;};
+    // Nothing is seen to change until the light starts to go, so it starts there.
+    const top=scrollY+scene.getBoundingClientRect().top,from=Math.max(scrollY,top+(BLINK+1.05)*H),dark=top+(BLINK+1.75)*H,to=top+(BLINK+3.1)*H,start=performance.now();
+    const down=still.matches?1:Math.max(1,1900*(dark-from)/(.7*H)),rest=still.matches?1:3600;
+    const step=t=>{
+      const s=Math.max(0,t-start),k=Math.min(1,Math.max(0,s-down)/rest);
+      scrollTo({top:s<down?from+(dark-from)*s/down:dark+(to-dark)*(1-Math.pow(1-k,1.4)),behavior:'instant'});
+      ride=k<1?requestAnimationFrame(step):0;
+    };
     cancelAnimationFrame(ride);ride=requestAnimationFrame(step);
   }
   ['wheel','touchstart','keydown','pointerdown'].forEach(e=>addEventListener(e,()=>{cancelAnimationFrame(ride);ride=0;},{passive:true}));

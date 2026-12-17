@@ -100,15 +100,14 @@ main .bench-note blockquote p + p:not(#_) {margin-top:.45em}
 
 /* The end of the day */
 .bench-dusk,.bench-end {display:none}
-.is-interactive .bench-dusk {display:block;position:absolute;inset:0;z-index:7;background:#19120f;opacity:calc(var(--dusk,0)*.93);pointer-events:none}
-.is-interactive .bench-notes {opacity:calc(1 - var(--dusk,0)*1.15);transition:opacity .35s}
+.is-interactive .bench-dusk {display:block;position:absolute;inset:0;z-index:7;background:#19120f;opacity:0;will-change:opacity;pointer-events:none}
 .is-interactive .is-shut .bench-hint:not(#_) {opacity:0}
 /* Come back to, the notes are not there before the eyes are fully open */
-.is-interactive .bench-scene:not(.is-laid) :is(.bench-notes,.bench-next) {opacity:0;transition:none}
+.is-interactive .bench-scene:not(.is-laid) :is(.bench-notes,.bench-next) {opacity:0!important;transition:none}
 .bench-end {color:#f3ead9}
 .is-interactive .bench-end {position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5em;padding:0 clamp(26px,7vw,120px);pointer-events:none;font-size:clamp(19px,1.95vw,32px)}
 main .bench-end p:not(#_) {margin:0;max-width:34em;font-size:1em;font-weight:500;line-height:1.8;letter-spacing:-.02em;text-align:center;word-break:keep-all;text-wrap:balance;color:inherit}
-.is-interactive .bench-end p {opacity:var(--come,0);filter:blur(calc((1 - var(--come,0))*6px));transform:translateY(calc((1 - var(--come,0))*14px))}
+.is-interactive .bench-end p {opacity:0;will-change:opacity,transform}
 
 html:not(.is-interactive) .bench-end {display:block;max-width:38rem;margin:3em auto 0;color:#33241a}
 html:not(.is-interactive) .bench-scene {padding:60px 24px}

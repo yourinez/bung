@@ -49,7 +49,7 @@ main .sales-screen .cost-tag.is-net :is(span,b) {font-weight:800!important}
 .sales-screen .sales-step .wage-source {display:inline-block;margin-top:.8em;font-size:.85em;color:#65503a}
 
 /* Notes rise to the middle of the graphic and stop there */
-.sales-screen .sales-step {top:50%;bottom:auto;transform:translate(-50%,calc(-50% + var(--rise,0px)))}
+.sales-screen .sales-step {top:50%;bottom:auto;transform:translate(-50%,-50%);will-change:transform,opacity}
 
 /* A day's sales: one bar for the hours, two figures, then the pastries,
    all between the same two edges as the article */

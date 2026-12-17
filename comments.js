@@ -19,15 +19,17 @@
     if(!r.ok)throw new Error(`${what} ${r.status}`);
     return r.json();
   }
+  const parted=all=>{const m=/^([^]+)\n\n— ([^\n]{1,12})$/.exec(all);return m?{text:m[1],name:m[2]}:{text:all,name:''};};
   const cloud={
+    // The name is kept as the last line of the note.
     async read(after){
       const q={from:[{collectionId:'comments'}],orderBy:[{field:{fieldPath:'at'},direction:'DESCENDING'}],limit:PAGE};
       if(after)q.startAt={values:[{timestampValue:after}],before:false};
-      return (await call('runQuery',{structuredQuery:q})).filter(x=>x.document).map(({document:{fields:f}})=>({text:f.text.stringValue,name:f.name?.stringValue||'',at:f.at.timestampValue}));
+      return (await call('runQuery',{structuredQuery:q})).filter(x=>x.document).map(({document:{fields:f}})=>({...parted(f.text.stringValue),at:f.at.timestampValue}));
     },
     async add(text,name){
       const id=[...crypto.getRandomValues(new Uint8Array(15))].map(v=>v.toString(16).padStart(2,'0')).join('');
-      const r=await call('commit',{writes:[{update:{name:`${path}/comments/${id}`,fields:{text:{stringValue:text},...(name&&{name:{stringValue:name}})}},currentDocument:{exists:false},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}]}]});
+      const r=await call('commit',{writes:[{update:{name:`${path}/comments/${id}`,fields:{text:{stringValue:name?`${text}\n\n— ${name}`:text}}},currentDocument:{exists:false},updateTransforms:[{fieldPath:'at',setToServerValue:'REQUEST_TIME'}]}]});
       return {text,name,at:r.writeResults?.[0]?.transformResults?.[0]?.timestampValue||r.commitTime||new Date().toISOString()};
     },
   };

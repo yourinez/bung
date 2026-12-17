@@ -18,7 +18,7 @@
   const picture = src => {const i = new Image();i.onload = () => {phone = null;queue();};i.src = src;return i;};
   let phone = null;
   const INK = [[0,[9,7,6]],[.22,[30,20,12]],[.5,[98,62,24]],[.76,[176,118,40]],[1,[226,157,56]]];
-  const YELLOW = 'rgb(226 157 56)';
+  const YELLOW = 'rgb(222 158 72)';
 
   // Traced by eye from the reference painting, in its own units.
   const COAST = [[566,12],[588,-12],[612,-14],[624,4],[642,24],[658,46],[662,68],[677,87],[692,106],[713,126],[729,152],[743,181],[763,209],[783,239],[797,273],[801,311],[826,337],[806,368],[806,411],[800,456],[793,496],[799,516],[812,512],[822,498],[838,503],[838,525],[824,559],[814,599],[806,637],[792,669],[772,707],[748,742],[722,755],[700,763],[684,788],[651,806],[626,800],[608,788],[586,793],[562,808],[531,806],[511,813],[497,838],[486,861],[470,866],[450,853],[430,858],[408,862],[380,872],[345,882],[315,892],[296,884],[290,863],[272,862],[262,880],[240,900],[220,906],[208,888],[206,866],[186,864],[168,880],[140,900],[118,898],[96,880],[112,870],[130,861],[136,842],[150,824],[164,806],[152,790],[130,776],[128,756],[146,742],[166,736],[170,720],[196,709],[212,700],[200,690],[178,678],[176,660],[196,648],[212,628],[230,600],[218,580],[222,550],[210,520],[200,490],[192,464],[178,468],[160,456],[168,440],[150,428],[130,416],[134,388],[158,368],[186,361],[196,338],[214,326],[238,336],[256,340],[284,326],[272,310],[262,296],[258,276],[236,268],[224,244],[214,224],[188,222],[166,212],[164,188],[186,176],[206,162],[224,172],[246,182],[264,174],[282,150],[286,120],[300,98],[322,80],[336,66],[370,62],[388,48],[408,42],[430,54],[470,54],[515,48],[545,30]];
@@ -424,6 +424,43 @@
   const out_ = document.createElement('div');
   out_.className = 'map-out';out_.setAttribute('aria-hidden','true');
   dusk_.after(out_);
+  // A cold evening over the country: mist lying in from the coasts, so that the
+  // far ends of the land are half lost in it, and a thin snow. It is seen only
+  // as long as the land is; the phone comes up into clear air.
+  const mist = document.createElement('div');
+  mist.className = 'map-mist';mist.setAttribute('aria-hidden','true');
+  mist.append(...[0,1,2].map(() => document.createElement('i')));
+  canvas.after(mist);
+  const snow = document.createElement('canvas'), flake = snow.getContext('2d');
+  mist.append(snow);
+  const puff = (() => {
+    const c = sheet(48,48), g = c.getContext('2d'), m = g.createRadialGradient(24,24,0,24,24,24);
+    m.addColorStop(0,'rgba(255,252,244,1)');m.addColorStop(.35,'rgba(255,252,244,.72)');m.addColorStop(1,'rgba(255,252,244,0)');
+    g.fillStyle = m;g.fillRect(0,0,48,48);return c;
+  })();
+  const fl = seeded(2207), flakes = Array.from({length:84},() => {const d = fl();return {x:fl(),y:fl(),r:2.1+d*d*7.5,v:.018+.03*d+.012*fl(),s:fl()*6.28,a:.42+.5*fl()};});
+  let snowing = false, snowRaf = 0;
+  function flurry(now) {
+    snowRaf = 0;
+    if (!snowing || document.hidden) return;
+    const k = Math.min(1.5,devicePixelRatio || 1), w = Math.round(W*k), h = Math.round(H*k);
+    if (snow.width !== w || snow.height !== h) {snow.width = w;snow.height = h;}
+    flake.clearRect(0,0,w,h);
+    const s = now/1000, many = Math.round(flakes.length*Math.min(1,.45+W/2400));
+    for (let i = 0; i < many; i++) {
+      const f = flakes[i], y = (f.y+s*f.v)%1.1-.05, x = (f.x+s*f.v*.22+.012*Math.sin(s*.5+f.s)+1)%1.06-.03, r = f.r*k;
+      flake.globalAlpha = f.a;
+      flake.drawImage(puff,x*w-r,y*h-r,2*r,2*r);
+    }
+    if (!still.matches) snowRaf = requestAnimationFrame(flurry);
+  }
+  function weather(t) {
+    const there = ramp(t,1.25,2.5)*(1-ramp(t,3.95,4.45));
+    mist.style.opacity = there.toFixed(3);
+    mist.classList.toggle('is-on',there > 0);
+    snowing = there > 0;
+    if (snowing && !snowRaf) snowRaf = requestAnimationFrame(flurry);
+  }
   const uneasy = t => ramp(t,5.2,6.6), black = t => ramp(t,7.05,7.65);
   let last = 0, seenAt = -9, queued = false, beat = 0, timer = 0;
   function draw(now) {
@@ -433,6 +470,7 @@
     const frozen = still.matches;
     const t = frozen ? 3.8 : pace(-scene.getBoundingClientRect().top/H);
     const shaky = frozen ? 0 : uneasy(t);
+    weather(t);
     out_.style.opacity = frozen ? 0 : black(t).toFixed(3);
     scene.style.setProperty('--out',frozen ? 0 : black(t).toFixed(3));
     dusk_.style.opacity = (frozen ? .6 : mix(.66,1,uneasy(t))*ramp(t,.75,1.9)).toFixed(3);
