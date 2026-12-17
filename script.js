@@ -742,6 +742,7 @@ function paintIn(i, laid, calm = 1) {
   return `paint-${i}`;
 }
 let boilTimer = 0;
+const questionGrain = window.makeQuestionGrain?.(stage, question);
 
 // Ink bleed filter for the growing word. Fine noise pushes the outline about
 // a little, a blur lets it seep, and a steep alpha curve gathers the seep back
@@ -1050,23 +1051,45 @@ function choosePastry(item) {
 // After a pick, play the same scroll the reader would make: the pastry
 // darkens and grows until it fills the screen and A's caption appears.
 let glide = 0;
-function glideIntoPastry() {
-  cancelAnimationFrame(glide);
+const glideIntoPastry = () => glideTo(intro.getBoundingClientRect().top + scrollY + 14.4 * stage.offsetHeight);
+let glideStop = null;
+function glideTo(to, least = 2900) {
+  glideStop?.();
   const from = scrollY;
-  const to = intro.getBoundingClientRect().top + scrollY + 14.4 * stage.offsetHeight;
-  const duration = Math.min(5400, Math.max(2900, Math.abs(to - from) * .72));
+  const duration = Math.min(5400, Math.max(least, Math.abs(to - from) * .72));
   const start = performance.now();
   const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2;
-  const stop = () => {cancelAnimationFrame(glide); glide = 0; removeEventListener('wheel', stop); removeEventListener('touchstart', stop); removeEventListener('keydown', stop);};
+  const stop = glideStop = () => {cancelAnimationFrame(glide); glide = 0; glideStop = null; removeEventListener('wheel', stop); removeEventListener('touchstart', stop); removeEventListener('keydown', stop);};
   addEventListener('wheel', stop, {passive:true});
   addEventListener('touchstart', stop, {passive:true});
   addEventListener('keydown', stop);
   const step = now => {
-    const t = Math.min(1, (now - start) / duration);
+    const t = reducedMotion.matches ? 1 : Math.max(0, Math.min(1, (now - start) / duration));
     scrollTo({top:from + (to - from) * ease(t), behavior:'instant'});
     if (t < 1) glide = requestAnimationFrame(step); else stop();
   };
   glide = requestAnimationFrame(step);
+}
+// The pastry that stands alone before B's story, and before C's, can be pressed
+// as well: it then comes apart into the dark without the reader scrolling.
+// open(): can it be now; to(): where on the page the dark is, with the name in it.
+function pressPastry(stage, pastry, open, to) {
+  const on = event => {
+    if (!open()) return false;
+    const r = pastry.getBoundingClientRect();
+    return Math.hypot((event.clientX-r.left-r.width/2)/(r.width*.5), (event.clientY-r.top-r.height/2)/(r.height*.46)) < 1;
+  };
+  stage.addEventListener('click', event => {if (on(event)) {stage.style.cursor = ''; glideTo(to(), 2400);}});
+  stage.addEventListener('pointermove', event => {stage.style.cursor = !glide && on(event) ? 'pointer' : '';}, {passive:true});
+  addEventListener('scroll', () => {if (stage.style.cursor && !open()) stage.style.cursor = '';}, {passive:true});
+}
+if (portraitB && secondStage) {
+  const along = () => -secondIntro.getBoundingClientRect().top/secondStage.offsetHeight;
+  pressPastry(secondStage, portraitB, () => along() > 1.85 && along() < 3.2, () => secondIntro.getBoundingClientRect().top + scrollY + 3.95*secondStage.offsetHeight);
+}
+{
+  const track = document.querySelector('.witness'), along = () => -track.getBoundingClientRect().top/innerHeight;
+  if (track) pressPastry(track.firstElementChild, track.querySelector('.c-portrait'), () => along() > -.12 && along() < 1.35, () => track.getBoundingClientRect().top + scrollY + 2.03*innerHeight);
 }
 fish.forEach(item => {
   item.node.addEventListener('click', () => choosePastry(item));
@@ -1146,11 +1169,6 @@ function render() {
   }
   previousViewHeight = viewHeight;
   previousTravel = travelled;
-  const freedom = document.querySelector('.freedom-transition');
-  if (freedom) {
-    const bounds = freedom.firstElementChild.getBoundingClientRect();
-    if (bounds.height) renderDialogue(3.72-freedom.getBoundingClientRect().top/bounds.height,bounds,freedom.firstElementChild);
-  }
   renderAccountRise();
   if (familyScene) renderFamilyQuotes();
   if (bOpening && bObservationQuote) renderBQuotes();
@@ -1260,10 +1278,12 @@ function render() {
   word.style.maskImage = fragment ? `repeating-linear-gradient(0deg, black 0 ${boundary}px, transparent ${boundary}px 11px)` : 'none';
   // Once the screen has gone black the heading above it goes too.
   reveal(question, swap * (1 - ramp(p, .95, .978)));
-  reveal(document.querySelector(".part"), surround * (1-ramp(p,.872,.9)));
-  reveal(prefix, surround);
-  reveal(suffix, surround);
-  reveal(tail, surround);
+  // The rest of the question gathers out of crumbs of the word (question-grain.js).
+  const asked = questionGrain && !reducedMotion.matches ? questionGrain((p-.7)/.095) : surround;
+  reveal(document.querySelector(".part"), asked * (1-ramp(p,.872,.9)));
+  reveal(prefix, asked);
+  reveal(suffix, asked);
+  reveal(tail, asked);
   question.style.setProperty('--suffix-offset', `${suffixWidth * (1 - shrink) / 2}px`);
   question.style.setProperty('--assembled', shrink);
   // Once the word is in the sentence and the page has turned to paper, it
@@ -1361,6 +1381,7 @@ function render() {
   const bridgeExit = ramp(career,.53,.68);
   const earlierExit = ramp(career,.03,.18);
   reveal(interviewQuote,quoteEntry*(1-earlierExit));
+  interviewQuote.style.setProperty('--clear',quoteEntry);
   reveal(interviewCopy,copyEntry*(1-bridgeExit));
   interviewCopy.style.setProperty('--first-paragraph',1-earlierExit);
   interviewQuote.style.transform = `translateY(${((1-quoteEntry)*.18-lift*.44)*viewHeight}px)`;
@@ -1413,7 +1434,7 @@ function render() {
   mark.style.setProperty('--glitch-on', static_ ? 1 : 0);
   mark.style.transform = static_ ? `translateX(${noise()*18*static_}px) skewX(${noise()*8*static_}deg)` : '';
   mark.style.textShadow = static_ ? `${16*static_}px 0 rgba(80,210,230,.7), ${-16*static_}px 0 rgba(255,40,70,.65)` : '';
-  for (const n of [1,2]) {
+  if (static_) for (const n of [1,2]) {
     const top = Math.random()*85;
     mark.style.setProperty(`--g${n}-top`, `${top}%`);
     mark.style.setProperty(`--g${n}-bottom`, `${Math.max(0,100-top-6-Math.random()*22)}%`);
@@ -1426,7 +1447,11 @@ function render() {
 // The first account text is held back against the scroll: it slows most in
 // the middle of the screen, and is level with the page again by the time the
 // stage lets go, so the two leave together.
+const heldByScroll = CSS.supports('animation-timeline:--account');
 function renderAccountRise() {
+  // style.css does it. After a jump of the page the browser looks at the scroll
+  // again only with the next frame, so one is asked for.
+  if (heldByScroll) {requestAnimationFrame(() => {}); return;}
   const view = stage.offsetHeight;
   const u = clamp((view - accountRise.parentElement.getBoundingClientRect().top) / (view*(.94 + STORY_HOLD)));
   const held = .5*u + .5*u*u*(3 - 2*u);
@@ -1461,7 +1486,7 @@ function lingerQuote(track, figure) {
   if (track.style.height !== height) track.style.height = height;
   const view = track.firstElementChild.clientHeight;
   const box = follow.getBoundingClientRect();
-  meltQuote(figure === familyQuotes ? familyMelt : observationMelt, Number(ramp(1 - box.top/view, .08, .75).toFixed(3)));
+  meltQuote(figure === familyQuotes ? familyMelt : observationMelt, Math.round(ramp(1 - box.top/view, .08, .75)*60)/60);
   const gone = ramp(1 - box.bottom/view, .45, .92);
   const dim = parseFloat(figure.style.getPropertyValue('--quote-dim')) || 0;
   figure.style.setProperty('--quote-dim', dim*(1-gone));
@@ -1530,6 +1555,33 @@ function renderBQuotes() {
   bObservationFigure.style.setProperty('--b-closing-opacity',ramp(observation,.31,.48));
 }
 
+// B's is the pastry above A's: the camera goes up to it. On the title it lies
+// below the page; while A's still fills the screen, with all others out of
+// sight, the two trade places and pictures, and trade back on the way up.
+const B_PHOTO = 'images/fishw-4.png';
+let aboveA = null;
+function placeB(slotA) {
+  if (!aboveA) {
+    const higher = fish.filter(item => item !== slotA && item.node !== portraitB && item.y < slotA.y-30)
+      .sort((a,b) => Math.abs(a.x-slotA.x)-Math.abs(b.x-slotA.x))[0];
+    const own = canvas.dataset.photo, theirs = higher?.node.getAttribute('src');
+    aboveA = {higher, src:theirs};
+    if (higher && theirs !== own) {
+      setSurfacePhoto(portraitB, theirs);
+      higher.node.src = B_PHOTO === own ? PASTRY_PHOTOS.find(src => src !== own && src !== theirs) : B_PHOTO;
+    } else if (B_PHOTO === own) setSurfacePhoto(portraitB, PASTRY_PHOTOS[0]);
+  }
+  const {higher} = aboveA;
+  // Nothing lies higher than the one that was picked: then just above it.
+  return higher ? {x:higher.x,y:higher.y} : {x:slotA.x + (slotA.x > 50 ? -8 : 8),y:slotA.y-85};
+}
+function unplaceB() {
+  if (!aboveA) return;
+  if (aboveA.higher) aboveA.higher.node.src = aboveA.src;
+  setSurfacePhoto(portraitB, B_PHOTO);
+  aboveA = null;
+}
+
 function renderSecondIntro() {
   const field = document.querySelector('.fish-field');
   const height = secondStage.offsetHeight;
@@ -1538,6 +1590,7 @@ function renderSecondIntro() {
     if (field.parentElement === secondStage) {
       question.after(field, traceField, profile);
       portraitB.style.setProperty('--box-zoom',1);
+      unplaceB();
     }
     return false;
   }
@@ -1551,10 +1604,11 @@ function renderSecondIntro() {
   const morph = ramp(travel,2.48,3.45);
   const fill = ramp(travel,4.10,5.15);
   const slotA = fish.find(item => item.selected);
-  const slotB = fish.find(item => item.node === portraitB);
+  const homeB = fish.find(item => item.node === portraitB), slotB = placeB(slotA);
 
   field.style.transform = `translate(${50-mix(slotA.x,slotB.x,pan)}%, ${52-mix(slotA.y,slotB.y,pan)}%)`;
-  for (const {node,x,y} of fish) {
+  for (const item of fish) {
+    const {node} = item, {x,y} = node === portraitB ? slotB : item === aboveA.higher ? homeB : item;
     node.style.left = `${x}%`;
     node.style.top = `${y}%`;
     // The title's spread-from-centre scale may still be on a pastry (after
@@ -1753,10 +1807,47 @@ const turnInk = inkFilter(`<filter id="ink-turn" x="-40%" y="-75%" width="180%" 
   <feComponentTransfer in="melt"><feFuncA data-ink="edge" type="linear" slope="1" intercept="0"/></feComponentTransfer>
 </filter>`);
 const RED = [222,52,36], GOLD = [232,188,85];
+// Once it stands alone the word is wet, heavy ink: frayed along the fibres,
+// pooled darker in places, seeping a little. At k = 0 it is #ink-clean again,
+// so it leaves the sentence without a jump.
+const headInk = inkFilter(`<filter id="ink-head" x="-40%" y="-75%" width="180%" height="250%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="2" seed="6" data-boil result="wander"/>
+  <feDisplacementMap data-ink="run" in="SourceGraphic" in2="wander" scale="0" xChannelSelector="R" yChannelSelector="G" result="run"/>
+  <feTurbulence type="fractalNoise" baseFrequency=".11" numOctaves="2" seed="3" result="fibre"/>
+  <feDisplacementMap data-ink="fray" in="run" in2="fibre" scale="0" xChannelSelector="R" yChannelSelector="G" result="fray"/>
+  <feGaussianBlur data-ink="wet" in="fray" stdDeviation=".7" result="wet"/>
+  <feComponentTransfer in="wet" result="edge"><feFuncA data-ink="edge" type="linear" slope="4" intercept="-1.4"/></feComponentTransfer>
+  <feTurbulence type="fractalNoise" baseFrequency=".024 .03" numOctaves="3" seed="21" result="damp"/>
+  <feColorMatrix data-ink="pool" in="damp" type="matrix" values="0 0 0 0 .16  0 0 0 0 .02  0 0 0 0 .01  0 0 0 0 0" result="dark"/>
+  <feComposite in="dark" in2="edge" operator="in" result="pool"/>
+  <feGaussianBlur data-ink="seep" in="edge" stdDeviation="4" result="wide"/>
+  <feComponentTransfer in="wide" result="halo"><feFuncA data-ink="halo" type="linear" slope=".16"/></feComponentTransfer>
+  <feMerge><feMergeNode in="halo"/><feMergeNode in="edge"/><feMergeNode in="pool"/></feMerge>
+</filter>`);
+let headSet = '';
+function wetHead(k, size) {
+  if (reducedMotion.matches) k = 0;
+  const key = `${k.toFixed(2)} ${size.toFixed(0)}`;
+  if (key !== headSet) {
+    headSet = key;
+    headInk('run').setAttribute('scale', (size*.12*k).toFixed(1));
+    headInk('fray').setAttribute('scale', (size*.05*k).toFixed(1));
+    headInk('wet').setAttribute('stdDeviation', mix(.7,Math.max(.8,size*.011),k).toFixed(2));
+    headInk('edge').setAttribute('slope', mix(4,7,k).toFixed(2));
+    headInk('edge').setAttribute('intercept', mix(-1.4,-2.7,k).toFixed(2));
+    headInk('pool').setAttribute('values', `0 0 0 0 .16  0 0 0 0 .02  0 0 0 0 .01  0 0 0 ${(2*k).toFixed(2)} ${(-.88*k).toFixed(2)}`);
+    headInk('seep').setAttribute('stdDeviation', mix(4,Math.max(3,size*.06),k).toFixed(2));
+    headInk('halo').setAttribute('slope', mix(.16,.34,k).toFixed(2));
+  }
+  return 'url(#ink-head)';
+}
+const stain = chapterStage && makeStain(chapterStage);
 // Angle, distance and size of each drop, in ems of the word.
-const INK_DROPS = [[8,1.9,.13],[33,1.55,.07],[58,1.0,.1],[84,.85,.05],[112,.95,.09],[141,1.5,.06],[168,1.95,.1],[197,1.75,.06],[222,1.3,.12],[251,.9,.06],[283,.95,.11],[310,1.25,.05],[338,1.8,.09]];
+const INK_DROPS = [[8,1.9,.13],[33,1.55,.07],[58,1.0,.1],[84,.85,.05],[112,.95,.09],[141,1.5,.06],[168,1.95,.1],[197,1.75,.06],[222,1.3,.12],[251,.9,.06],[283,.95,.11],[310,1.25,.05],[338,1.8,.09],
+  [20,2.35,.05],[46,1.3,.04],[71,1.25,.06],[98,1.35,.08],[126,1.2,.04],[154,2.3,.07],[182,2.5,.05],[210,1.45,.08],[236,1.5,.05],[267,1.3,.07],[296,1.65,.06],[324,1.4,.1],[351,2.6,.06]];
+const melt = chapterStage && window.makeTurnMelt?.(chapterStage, INK_DROPS);
 let turnAt = 0;
-function turnRank(morph, exchange, size, targetSize, width) {
+function turnRank(morph, exchange, size, targetSize, width, ink) {
   if (exchange === 1) {
     if (morph.childElementCount) morph.replaceChildren();
     morph.style.filter = '';
@@ -1783,7 +1874,7 @@ function turnRank(morph, exchange, size, targetSize, width) {
   to.style.visibility = exchange > .26 ? 'visible' : 'hidden';
   morph.style.color = exchange > 0 ? color(GOLD,RED,ramp(exchange,.04,.42)) : '';
   // It swells as it boils over, then draws in to its final size.
-  const swell = width < 650 ? .1 : .3;
+  const swell = width < 650 ? .12 : .4;
   morph.style.transform = exchange > 0 ? `translate(-50%,-50%) scale(${(1+swell*energy).toFixed(3)})` : '';
   const burst = ramp(exchange,.22,.6), fall = 1-ramp(exchange,.62,.94);
   drops.forEach((drop,i)=>{
@@ -1791,22 +1882,21 @@ function turnRank(morph, exchange, size, targetSize, width) {
     drop.style.transform = `translate(-50%,-50%) translate(${(Math.cos(angle)*far).toFixed(3)}em,${(Math.sin(angle)*far*.8).toFixed(3)}em) scale(${still ? 0 : (burst*fall*1.6).toFixed(3)})`;
   });
   if (energy <= .001) {
-    if (exchange > 0) morph.style.filter = 'none';
-    else morph.style.filter = '';
+    morph.style.filter = ink;
     return;
   }
   const now = performance.now();
   if (now - turnAt > 30) {
     turnAt = now;
     // Easing the grain of the noise in and out makes the pool flow.
-    turnInk('boil').setAttribute('baseFrequency', `${(.012+.0016*Math.sin(now/900)).toFixed(5)} ${(.017+.0021*Math.sin(now/1130+1)).toFixed(5)}`);
+    turnInk('boil').setAttribute('baseFrequency', `${(.012+.0026*Math.sin(now/620)).toFixed(5)} ${(.017+.0034*Math.sin(now/790+1)).toFixed(5)}`);
   }
-  turnInk('run').setAttribute('scale', (targetSize*.5*pool).toFixed(1));
-  turnInk('melt').setAttribute('stdDeviation', (targetSize*.075*pool).toFixed(2));
+  turnInk('run').setAttribute('scale', (targetSize*.86*pool).toFixed(1));
+  turnInk('melt').setAttribute('stdDeviation', (targetSize*.1*pool).toFixed(2));
   const edge = Math.min(1,energy*3);
   turnInk('edge').setAttribute('slope', mix(1,11,edge).toFixed(2));
   turnInk('edge').setAttribute('intercept', mix(0,-4,edge).toFixed(2));
-  morph.style.filter = 'url(#ink-turn)';
+  morph.style.filter = `url(#ink-turn) ${ink}`;
   requestRender();
 }
 
@@ -1881,72 +1971,16 @@ function renderChapterTransition() {
   result.style.fontWeight = mix(850,800,fit);
   result.style.lineHeight = mix(1.16,1.35,fit);
   result.style.letterSpacing = `${mix(-.065,-.05,fit)}em`;
-  turnRank(morph, exchange, size, targetSize, bounds.width);
-}
-
-function renderDialogue(travel,bounds,chapterStage) {
-  const question = chapterStage.querySelector('.dialogue-question');
-  const answer = chapterStage.querySelector('.dialogue-answer');
-  const surface = answer.querySelector('.answer-surface');
-  const anchor = answer.querySelector('.answer-anchor');
-  const freedom = chapterStage.querySelector('.freedom-live');
-  const title = chapterStage.querySelector('.chapter-two');
-  const titleAnchor = title.querySelector('.title-anchor');
-  const warm = ramp(travel,3.72,4.15);
-  const cover = ramp(travel,5.80,6.52);
-  const release = ramp(travel,6.53,7.12);
-  const assemble = ramp(travel,7.23,7.95);
-  chapterStage.style.backgroundColor = color(UMBER,[226,184,88],warm);
-  chapterStage.style.setProperty('--glow',warm);
-  reveal(question,ramp(travel,4.16,4.52)*(1-ramp(travel,5.06,5.38)));
-  const response = ramp(travel,4.55,4.95);
-  reveal(answer,response);
-  reveal(answer.querySelector('.answer-context'),1-ramp(travel,5.42,5.72));
-  reveal(answer.querySelector('.answer-bang'),1-release);
-  reveal(title,assemble);
-  const lift = 0;
-  const titleScale = mix(1,.48,lift);
-  title.style.top = `${mix(47.5,14,lift)}%`;
-  title.style.transform = `translate(-50%,-50%) scale(${titleScale})`;
-
-  if (!response) {
-    reveal(freedom,0);
-    return;
-  }
-  // Expand the actual white surface of the reply from its initial rectangle.
-  // The layout box stays put so its opening word keeps its original baseline.
-  const rect = answer.getBoundingClientRect();
-  const x = rect.left-bounds.left;
-  const y = rect.top-bounds.top;
-  surface.style.inset = 'auto';
-  // No speech bubble: the page itself fades from warm yellow to white.
-  surface.style.left = `${-x-1}px`;
-  surface.style.top = `${-y-1}px`;
-  surface.style.width = `${bounds.width+2}px`;
-  surface.style.height = `${bounds.height+2}px`;
-  surface.style.borderRadius = '0';
-  surface.style.setProperty('--answer-tail',0);
-  surface.style.opacity = cover;
-
-  const from = anchor.getBoundingClientRect();
-  const destination = titleAnchor.getBoundingClientRect();
-  const fromStyle = getComputedStyle(anchor);
-  const targetStyle = getComputedStyle(titleAnchor);
-  const large = Math.min(132,Math.max(62,bounds.width*.1),(bounds.width-48)/2.05);
-  const startSize = parseFloat(fromStyle.fontSize);
-  const endSize = parseFloat(targetStyle.fontSize);
-  const size = mix(mix(startSize,large,release),endSize,assemble);
-  const startSpacing = parseFloat(fromStyle.letterSpacing)/startSize;
-  const finishSpacing = parseFloat(targetStyle.letterSpacing)/endSize;
-  const centreX = mix(from.left+from.width/2-bounds.left,bounds.width/2,release);
-  const centreY = mix(from.top+from.height/2-bounds.top,bounds.height/2,release);
-  freedom.style.left = `${mix(centreX,destination.left+destination.width/2-bounds.left,assemble)}px`;
-  freedom.style.top = `${mix(centreY,destination.top+destination.height/2-bounds.top,assemble)}px`;
-  freedom.style.fontSize = `${size*titleScale}px`;
-  freedom.style.fontWeight = mix(mix(700,850,release),TITLE_WEIGHT,assemble);
-  freedom.style.lineHeight = mix(mix(1.5,1.15,release),1.13,assemble);
-  freedom.style.letterSpacing = `${mix(mix(startSpacing,-.06,release),finishSpacing,assemble)}em`;
-  reveal(freedom,response);
+  // Wet from the moment it is left alone, and as the new word till the end.
+  const crackling = morph.classList.contains('is-crackling') ? ' url(#ink-crackle)' : '';
+  const ink = isolate > 0 ? wetHead(exchange === 1 ? 1-.25*fit : isolate, exchange === 1 ? mix(targetSize,sentenceSize,fit) : mix(size,targetSize,centre)) : '';
+  result.style.filter = exchange === 1 ? ink : '';
+  // melt.js plays the change itself; the page's own words wait at rest under it.
+  const melting = !reducedMotion.matches && melt?.((travel-1.25)/.5, targetSize, travel > .2 && travel < 2.2);
+  turnRank(morph, melting && exchange < 1 ? 0 : exchange, size, targetSize, bounds.width, ink && ink+crackling);
+  // Paste or blood: a little under the word as it sets, then all round them.
+  const half = sentence.getBoundingClientRect();
+  stain?.(.34*ramp(exchange,.45,1)+.66*ramp(travel,1.8,2.5),1-transitionOut,[Math.max(half.width*.5,1),Math.max(half.height*.9,1)]);
 }
 
 function requestRender() {
@@ -2038,7 +2072,7 @@ render();
   const grounded = [mapScene, priceScene, document.querySelector('.sales-story'),
     // The dark scenes go without it altogether: over them its specks are a shade
     // lighter than the ground, and its edge showed as a sheet sliding up.
-    ...document.querySelectorAll('.c-story > :not(.is-light),.place > .place-dark:not(.is-light),.story-closing,.freedom-transition')].filter(Boolean);
+    ...document.querySelectorAll('.c-story > :not(.is-light),.place > .place-dark:not(.is-light),.story-closing,.freedom-transition,.bench-scene')].filter(Boolean);
 
   // The grain steps back while there is text to read, and over the
   // photograph it is fainter still and turns over slowly.
@@ -2060,10 +2094,18 @@ render();
     let above = 0, below = 0;
     const dots = devicePixelRatio || 1, snap = v => Math.round(v*dots)/dots;
     for (const scene of grounded) {
-      const box = scene.getBoundingClientRect();
+      let box = scene.getBoundingClientRect();
+      // Below the map the dark runs out in grain; the page's own begins within it.
+      if (scene === mapScene && box.height) {
+        const gap = scene.nextElementSibling.getBoundingClientRect();
+        box = {top:box.top, height:box.height, bottom:gap.top + gap.height*(gap.height > view ? .62 : 0)};
+      }
       if (!box.height || box.bottom <= 0 || box.top >= view || scene.classList.contains('is-day')
         || box.top > 0 && scene.classList.contains('witness')
-        || box.top <= 0 && scene.classList.contains('freedom-transition')) continue;
+        || box.bottom <= view*1.04 && scene.classList.contains('pair-group')
+        || box.top <= 0 && scene.classList.contains('freedom-transition')
+        // Over the title before it, unseen, until the eyes are shut.
+        || scene.classList.contains('bench-scene') && box.top > -view*.68) continue;
       if (box.top > 0) below = Math.max(below, view - box.top);
       else above = Math.max(above, Math.min(view, box.bottom - (scene === mapScene ? 0 : 2)));
     }
@@ -2074,7 +2116,9 @@ render();
     // Nor over the price signs.
     const price = priceScene ? -priceScene.getBoundingClientRect().top/view : -1;
     const signs = ramp(price, 0, .3)*(1 - ramp(price, 2.9, 3.2));
-    const level = Math.min(1 - signs, 1 - .5*dark, 1 - .6*ramp(text, 0, .22), 1 - .68*picture, 1 - phone);
+    const stall = document.querySelector('.bench-scene');
+    const bare = stall ? ramp(-stall.getBoundingClientRect().top/view, .25, .6) : 0;
+    const level = Math.min(1 - bare, 1 - signs, 1 - .5*dark, 1 - .6*ramp(text, 0, .22), 1 - .68*picture, 1 - phone);
     layer.style.setProperty('--grain-level', level.toFixed(3));
     layer.classList.toggle('is-slow', picture > .3);
   };

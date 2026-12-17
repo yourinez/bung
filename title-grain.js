@@ -79,7 +79,7 @@
     queued=false;
     if(still.matches){canvas.hidden=true;title.style.opacity=label.style.opacity='';return}
     canvas.hidden=false;
-    const at=-scene.getBoundingClientRect().top/innerHeight, goal=clamp((at+.5)/.86);
+    const at=-scene.getBoundingClientRect().top/innerHeight, goal=clamp((at+.45)/2.2);
     if(shown<0||Math.abs(goal-shown)>.75)shown=goal;
     const dt=last?Math.min(50,now-last):16;last=now;
     shown+=(goal-shown)*(1-Math.exp(-dt/110));

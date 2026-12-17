@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="붕어빵 틀 앞에 선 사람들의 말에서 시작하는 이야기.">
 <title>붕어빵 틀 앞에 서게 된 사람들</title>
-<link rel="stylesheet" href="style.css?v=1258a">
-<link rel="stylesheet" href="article-type.css?v=1258a">
-<link rel="stylesheet" href="bookends.css?v=1258a">
-<link rel="stylesheet" href="opening.css?v=1258a">
-<script src="opening.js?v=1258a" defer></script>
-<script src="people.js?v=1258a" defer></script><script src="money.js?v=1258a" defer></script><script src="bookends.js?v=1258a" defer></script><script src="title-grain.js?v=1258a" defer></script>
-<script src="script.js?v=1258a" defer></script>
+<link rel="stylesheet" href="style.css?v=1324a">
+<link rel="stylesheet" href="article-type.css?v=1324a">
+<link rel="stylesheet" href="bookends.css?v=1324a">
+<link rel="stylesheet" href="opening.css?v=1324a">
+<script src="opening.js?v=1324a" defer></script>
+<script src="people.js?v=1324a" defer></script><script src="night.js?v=1324a" defer></script><script src="money.js?v=1324a" defer></script><script src="bookends.js?v=1324a" defer></script><script src="title-grain.js?v=1324a" defer></script>
+<script src="stain.js?v=1324a" defer></script><script src="melt.js?v=1324a" defer></script><script src="question-grain.js?v=1324a" defer></script><script src="script.js?v=1324a" defer></script><script src="freedom.js?v=1324a" defer></script>
 </head>
 <body>
 <main>
@@ -91,9 +91,9 @@
 <svg class="ink-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
   <!-- Marker ink on soft paper: the strokes wander a little, swell into
        rounded blobs and leave a faint bleed around them. -->
-  <filter id="ink-bleed" x="-4%" y="-25%" width="108%" height="150%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="7" result="wander"/>
-    <feDisplacementMap in="SourceGraphic" in2="wander" scale="3" xChannelSelector="R" yChannelSelector="G" result="moved"/>
+  <filter id="ink-bleed" x="-40%" y="-25%" width="180%" height="150%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".027" numOctaves="2" seed="7" result="wander"/>
+    <feDisplacementMap in="SourceGraphic" in2="wander" scale="6" xChannelSelector="R" yChannelSelector="G" result="moved"/>
     <feGaussianBlur in="moved" stdDeviation="1.25" result="soft"/>
     <feColorMatrix in="soft" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 12 -4.9" result="blob"/>
     <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="2" result="grain"/>
@@ -104,14 +104,24 @@
     <feMerge><feMergeNode in="bleed"/><feMergeNode in="inked"/></feMerge>
   </filter>
   <!-- The same ink for small type, with less swelling so strokes stay apart. -->
-  <filter id="ink-bleed-sm" x="-4%" y="-25%" width="108%" height="150%" color-interpolation-filters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="2" seed="7" result="wander"/>
-    <feDisplacementMap in="SourceGraphic" in2="wander" scale="1.6" xChannelSelector="R" yChannelSelector="G" result="moved"/>
+  <filter id="ink-bleed-sm" x="-40%" y="-25%" width="180%" height="150%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".046" numOctaves="2" seed="7" result="wander"/>
+    <feDisplacementMap in="SourceGraphic" in2="wander" scale="3" xChannelSelector="R" yChannelSelector="G" result="moved"/>
     <feGaussianBlur in="moved" stdDeviation=".75" result="soft"/>
     <feColorMatrix in="soft" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 9 -3.2" result="blob"/>
     <feGaussianBlur in="blob" stdDeviation="2.2" result="halo"/>
     <feComponentTransfer in="halo" result="bleed"><feFuncA type="linear" slope=".2"/></feComponentTransfer>
     <feMerge><feMergeNode in="bleed"/><feMergeNode in="blob"/></feMerge>
+  </filter>
+  <!-- And for words set at the size of the text: hardly more than a damp edge. -->
+  <filter id="ink-say" x="-15%" y="-20%" width="130%" height="140%" color-interpolation-filters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="4" result="wander"/>
+    <feDisplacementMap in="SourceGraphic" in2="wander" scale="2" xChannelSelector="R" yChannelSelector="G" result="moved"/>
+    <feGaussianBlur in="moved" stdDeviation=".5" result="soft"/>
+    <feComponentTransfer in="soft" result="edge"><feFuncA type="linear" slope="3" intercept="-.92"/></feComponentTransfer>
+    <feGaussianBlur in="edge" stdDeviation="1.8" result="wide"/>
+    <feComponentTransfer in="wide" result="halo"><feFuncA type="linear" slope=".12"/></feComponentTransfer>
+    <feMerge><feMergeNode in="halo"/><feMergeNode in="edge"/></feMerge>
   </filter>
 </svg>
 <div class="quote-flow family-flow">
@@ -237,6 +247,7 @@
 </section>
 <section class="story-bookend sales-follow" aria-label="판매 가격과 손님의 반응">
   <div class="bookend-stage">
+    <canvas class="night" aria-hidden="true"></canvas>
     <canvas class="money" aria-hidden="true"></canvas>
     <article class="bookend-panel account day-account">
       <p>소비자에게는 이전보다 비싸진 붕어빵이지만, 사장님들에게는 생계를 유지하기 위해 책정한 가격이다.</p>
@@ -253,117 +264,141 @@
 <div class="c-story">
 <div class="place-track witness"><div class="place-pin"><header class="sub-head c-head"><h3 class="sub-title">흔들리는 자리</h3></header><canvas class="c-portrait" width="800" height="640" aria-hidden="true"></canvas><canvas class="c-grain" aria-hidden="true"></canvas><div class="c-id"><h4 class="c-name">40대 C씨</h4><p>남양주 · 붕어빵 노점 운영</p></div><div class="c-chat" aria-label="C씨 채팅 인터뷰"><div class="messages"></div></div>
 </div></div>
-<div class="place-dark step-scene" style="--n:2"><div class="step-pin"><div class="place-copy is-airy">
+<div class="place-dark before-search chat-copy"><div class="place-copy is-airy">
   <p>창업 업체들은 시작하는 데 큰돈이 들지 않는다고 말한다. 가스값과 재료비까지 더해도 부담이 크지 않고, 겨울 몇 달만 장사해도 된다는 것이다. 장사할 자리까지 직접 알아봐 준다고 홍보하는 곳도 있다.</p>
-  <p>이만큼 문턱 낮은 장사가 또 있을까.</p>
-</div></div></div>
-<div class="place-dark step-scene before-search" style="--n:3"><div class="step-pin"><div class="place-copy is-airy">
-  <p>하지만 C씨가 마주한 현실은 홍보와 달랐다.<br>문턱이 낮기는커녕, 신고와 단속, 갈등이 이어졌다.</p>
+  <p><em class="lit">이만큼 문턱 낮은 장사가 또 있을까.</em></p>
+  <p class="turn">하지만 C씨가 마주한 현실은 홍보와 달랐다.<br>문턱이 낮기는커녕, 신고와 단속, 갈등이 이어졌다.</p>
   <p>신고를 받은 위생과 직원들이 찾아와 구두로 경고했고, 한 번 더 적발되면 고발하겠다며 이름을 적어 갔다. 노점은 임대료와 세금을 내며 가게를 운영하는 인근 상인들과 갈등을 빚기도 한다.</p>
   <p>봐 둔 자리도 없이, C씨는 다시 장사할 곳을 찾아 나서야 했다.</p>
-</div></div></div>
+</div></div>
 <div class="place-track search"><div class="place-pin">
 <div class="refusal-examples" aria-label="자리 문의 상황을 재구성한 예시"><div class="moto" aria-hidden="true"><i></i></div><div class="refusals"></div></div>
 </div></div>
-<div class="place-dark step-scene is-light" data-first="-.34" style="--n:3"><div class="step-pin"><div class="place-copy is-airy">
+<div class="place-dark step-scene is-light ask-scene" data-first="-.29" data-top=".36"><div class="step-pin"><div class="place-copy is-airy">
   <h4 class="step-ask"><span class="tape"><span>그럼 노점도 세금 내고</span></span> <span class="tape"><span>허가받으면 되는 것 아닐까?</span></span></h4>
+</div></div></div>
+<div class="place-dark is-light ask-copy"><div class="place-copy is-airy">
   <p>장사할 길이 아예 없는 것은 아니다. 서울시는 2019년부터 조건을 갖춘 노점이 점용료를 내고 합법적으로 장사할 수 있는 <a class="src" href="https://news.seoul.go.kr/safe/archives/55050" target="_blank" rel="noopener">‘거리가게’ 허가제</a>를 운영하고 있다.</p>
   <p>다만 그 길이 좀처럼 열리지 않는다. 허가 기준은 구마다 제각각이고, 허가제를 시행하지 않거나 <a class="src" href="http://tbs.seoul.kr/news/newsView.do?typ_800=&amp;idx_800=3490488&amp;seq_800=20483204" target="_blank" rel="noopener">새 노점을 받지 않는 구</a>도 있다.</p>
-</div></div></div>
+</div></div>
 <div class="stall-day place-dark is-light">
 <div class="stall-pin"><canvas class="stall-art" role="img" aria-label="눈 쌓인 길가에 불을 켜고 홀로 선 빨간 천막 노점 그림. 글이 끝날 무렵 불이 꺼지고 천막이 무너져 사라진다."></canvas></div>
 <div class="place-copy is-airy stall-copy">
   <p>도로를 써도 된다는 허가를 받았다고 끝이 아니다. 붕어빵을 구워 팔려면 식품위생법에 따라 영업신고를 해야 하고, 신고를 하려면 정해진 시설을 갖추어야 한다.</p>
 </div>
 <div class="place-copy is-airy stall-last">
-  <p><span class="stall-red">그런데 시설 기준은 일반적인 가게를 전제로 한다.</span></p>
-  <p><span class="stall-red">리어카나 노점의 형태로는 맞추기 어려운 규칙이다.</span></p>
+  <div class="stall-red">
+  <p>그런데 시설 기준은 일반적인 가게를 전제로 한다.</p>
+  <p>리어카나 노점의 형태로는 맞추기 어려운 규칙이다.</p>
+  </div>
 </div>
 </div>
-<div class="place-dark step-scene is-light" style="--n:2"><div class="step-pin"><div class="place-copy is-airy">
-  <p>길에서 밀려난 사장님이 갈 수 있는 곳은 대개 가게뿐이다.</p>
+<div class="pair-group">
+<div class="pair-back"><div class="pair-stage"><canvas class="pair-art" role="img" aria-label="눈 쌓인 바닥에서 불 켜진 작은 가게가 솟아오르고, 이어서 그 옆에 빨간 천막 노점이 세워지는 그림"></canvas><div class="pair-notes">
+<button type="button" class="pair-note"><b>D씨</b><span>인천 · 가게</span><span class="cap">월세</span><strong>150만 원</strong></button>
+<button type="button" class="pair-note"><b>E씨</b><span>전주 · 사유지 노점</span><span class="cap">월세</span><strong>10만 원</strong></button>
+<p class="pair-sum" aria-hidden="true"><span>월세 150만 원을 내려면</span><strong>0마리</strong><small>그림 하나가 10마리</small></p></div></div></div>
+<div class="place-dark step-scene is-light pair-scene" style="--n:5.1" data-shift=".5" data-top=".15"><div class="step-pin"><div class="place-copy is-airy">
+  <p>길에서 밀려난 사장님이 갈 수 있는 곳은 사실상 가게뿐이다.</p>
   <p>드물게 땅 주인과 직접 협의해 노점을 이어 가는 사장님도 있다. 어디에 자리를 잡느냐에 따라 다달이 내야 하는 돈은 크게 달라진다.</p>
 </div></div></div>
-<div class="place-reveal rent-compare is-light" aria-label="D씨와 E씨의 월세 비교"><div>
-  <div class="rent-col">
-    <p class="rent-name">D씨</p>
-    <p class="rent-place">인천 · 점포</p>
-    <p class="rent-cap">월세</p>
-    <p class="rent-sum">150만 원</p>
-  </div>
-  <div class="rent-col">
-    <p class="rent-name">E씨</p>
-    <p class="rent-place">전주 · 사유지 노점</p>
-    <p class="rent-cap">월세</p>
-    <p class="rent-sum">10만 원</p>
-  </div>
-</div></div>
-<div class="place-dark step-scene is-light" style="--n:4"><div class="step-pin"><div class="place-copy is-airy">
-  <p class="person-inline person-tag"><b>D씨</b>인천 · 점포</p>
-  <p>노점에서 장사하다 점포로 옮긴 D씨는 매달 약 150만 원의 월세를 낸다. 천 원짜리 붕어빵이라면 몇 마리를 팔아야 할까. 재료비와 가스비를 빼지 않아도 1,500마리다.</p>
+<div class="pair-story">
+<div class="place-dark step-scene" style="--n:6.9"><div class="step-pin"><div class="place-copy is-airy">
+  <p class="person-inline person-tag"><b>D씨</b>인천 · 가게</p>
+  <p>노점에서 장사하다 신고를 당해 가게를 연 D씨는 매달 <em class="lit">약 150만 원의 월세</em>를 낸다. 붕어빵을 2천 원에 세 마리씩 판다면 몇 마리를 팔아야 할까.</p>
+  <p data-wait="1">재료비와 가스비를 빼지 않아도 <em class="lit">2,250마리</em>다.</p>
   <p>붕어빵은 겨울 장사지만, 가게는 봄이 온다고 문을 닫을 수 없다. 손님이 적은 계절에도 월세는 꼬박꼬박 나간다. D씨는 이 때문에 가게를 운영하는 일이 부담스럽다고 했다.</p>
-  <p>그래서 가게를 새로 얻지 않고, 원래 있던 식당이나 카페 한쪽에서 붕어빵을 파는 <a class="src" href="https://www.hankyung.com/article/202512167268g" target="_blank" rel="noopener">‘샵인샵’</a>도 늘고 있다.</p>
-</div></div></div>
-<div class="place-dark step-scene is-light" style="--n:4"><div class="step-pin"><div class="place-copy is-airy">
-  <p class="person-inline person-tag"><b>E씨</b>전주 · 사유지 노점 · 경력 17년</p>
-  <p>E씨는 운이 좋은 편이었다. 전주에서 17년째 붕어빵을 굽는 E씨는 하나로마트 농협 소유의 부지에서 노점을 운영한다. 농협에 직접 이야기해 적은 월세로 자리를 얻었다.</p>
-  <blockquote class="step-quote"><p><span class="nobr">“하나로마트 농협 땅이라 농협에 말했고,</span><br>월세 10만 원 드려요.”</p></blockquote>
-  <p>하지만 자리를 구했다고 해서 고생이 끝나는 것은 아니었다. 혼자 장사하는 노점은 한번 문을 열면 자리를 비우기 어렵다. 하루에 몇 시간 일하느냐는 질문에 E씨는 이렇게 답했다.</p>
-</div></div></div>
-<div class="place-reveal labor-quote is-light" aria-label="E씨의 노동시간"><div>
-  <p>“8시간이요.”</p>
-  <p class="labor-second">“화장실 한 번 못 가고.”</p>
-</div></div>
-<div class="place-dark step-scene is-light" style="--n:1"><div class="step-pin"><div class="place-copy is-airy">
-  <p>그래도 E씨는 이 일을 놓지 못한다. 17년 동안 붕어빵을 구워 온 만큼, 이제 와서 다른 일에 적응하기는 어렵다고 했다. 여름에는 가게에서 분식류를 팔고, 겨울이 오면 다시 노점에서 붕어빵을 굽는다.</p>
-</div></div></div>
-<div class="place-dark step-scene is-light sub-flow" style="--n:1.5"><div class="step-pin"><div class="place-copy">
-  <header class="sub-head"><h3 class="sub-title">하늘과 손님에게 달린 일</h3></header>
-  <div class="sub-body">
-  <p>야외에서 하는 장사인 만큼 날씨의 영향도 그대로 받는다. 날이 궂으면 장사를 쉴지 고민하지만, 미리 주문해 둔 재료가 마음에 걸린다.</p>
-  <blockquote class="step-quote"><p>“재료 주문도 미리 해야 하는데, 괜히 장사 안 하면 팥이랑 반죽 쉴까 봐 걱정이에요.”</p></blockquote>
-  <p>비가 오는 날에도 생계를 위해 장사를 나갔다가, 파라솔이 바람에 날아가 크게 곤란했다고 한다.</p>
-  </div>
-</div></div></div>
-<div class="place-dark step-scene is-light step-solo step-bridge-scene" style="--n:2"><div class="step-pin"><div class="place-copy">
-  <p>날씨만큼이나 예측하기 어려운 것은 손님이었다.</p>
-  <p>손님과 문제가 생겨도, 사장님은 혼자 판단하고 혼자 책임져야 한다.</p>
+  <p>그래서 가게를 새로 얻지 않고, 원래 있던 식당이나 카페 한쪽에서 붕어빵을 파는 ‘샵인샵’도 늘고 있다.</p>
 </div></div></div>
 </div>
-<div class="place-dark step-scene is-light" style="--n:6"><div class="step-pin"><div class="place-copy">
-  <p class="person-inline person-tag"><b>F씨</b>양산 · 경력 2주</p>
+<div class="pair-story">
+<div class="place-dark step-scene is-brisk" style="--h:200svh"><div class="step-pin"><div class="place-copy is-airy">
+  <p class="person-inline person-tag"><b>E씨</b>전주 · 사유지 노점 · 경력 17년</p>
+  <p data-wait="-.15">E씨는 운이 좋은 편이었다. 전주에서 17년째 붕어빵을 굽는 그는 하나로마트 농협 소유의 부지에서 노점을 운영한다. 농협에 직접 이야기해 적은 월세로 자리를 얻었다.</p>
+  <blockquote class="step-quote" data-wait="-.2"><p><span class="nobr">“하나로마트 농협 땅이라 농협에 말했고,</span><br>월세 10만 원 드려요.”</p></blockquote>
+</div></div></div>
+<div class="place-dark step-scene is-brisk" style="--h:150svh"><div class="step-pin"><div class="place-copy is-airy">
+  <p>하지만 자리를 구했다고 해서 고생이 끝나는 것은 아니었다. 혼자 장사하는 노점은 한번 문을 열면 자리를 비우기 어렵다. 하루에 몇 시간 일하느냐는 질문에 E씨는 이렇게 답했다.</p>
+</div></div></div>
+<div class="place-reveal labor-quote" aria-label="E씨의 노동시간"><div>
+  <p><span>“8시간 넘게</span> <span>화장실 한 번 못 가고</span></p>
+  <p class="labor-second"><span>꼼짝없이 서 있어야 해요…”</span></p>
+</div></div>
+<div class="place-dark hours-after"><div class="place-copy is-airy">
+  <p>그래도 E씨는 이 일을 놓지 못한다. 17년 동안 붕어빵을 구워 온 만큼, 이제 와서 다른 일에 적응하기는 어렵다고 했다. 여름에는 가게에서 분식류를 팔고, 겨울이 오면 다시 노점에서 붕어빵을 굽는다.</p>
+</div></div>
+</div>
+<div class="pair-tail" aria-hidden="true"></div>
+</div>
+<div class="place-dark step-scene is-light sub-flow after-pair mould-scene" style="--n:4.6" data-first=".2" data-shift=".35" data-top=".12"><div class="step-pin">
+<canvas class="mould-art" aria-hidden="true"></canvas>
+<div class="place-copy mould-intro">
+  <header class="sub-head"><h3 class="sub-title">하늘과 손님에게 달린 일</h3></header>
+  <div class="sub-body">
+  <p>야외에서 하는 장사인 만큼 날씨의 영향도 그대로 받는다. 날씨만큼이나 예측하기 어려운 것은 손님이었다.</p>
+  <p>손님과 문제가 생겨도, 사장님은 혼자 판단하고 혼자 책임져야 한다.</p>
+  </div>
+</div>
+<div class="mould-says">
+  <p class="mould-say">팥이랑 반죽 쉴까 봐 걱정이에요.</p>
+  <p class="mould-say">어떻게 해야 할지 모르겠어요.</p>
+  <p class="mould-say">솔직하게 말했으면 그냥 줬을 텐데…</p>
+  <p class="mould-say">아무 말도 없이 가버렸어요.</p>
+</div>
+<p class="mould-hint">붕어빵을 하나 골라, 사장님의 이야기를 들어보세요.</p>
+<div class="mould-picks">
+  <button type="button" class="mould-pick" aria-expanded="false" aria-controls="mould-0" aria-label="E씨의 사연"></button>
+  <button type="button" class="mould-pick" aria-expanded="false" aria-controls="mould-1" aria-label="F씨의 사연"></button>
+  <button type="button" class="mould-pick" aria-expanded="false" aria-controls="mould-2" aria-label="B씨의 사연"></button>
+  <button type="button" class="mould-pick" aria-expanded="false" aria-controls="mould-3" aria-label="G씨의 사연"></button>
+</div>
+<button type="button" class="mould-held mould-back" aria-label="붕어빵을 틀에 돌려놓기"></button>
+<article class="place-copy is-airy mould-story" id="mould-0" tabindex="-1" aria-label="E씨">
+  <p class="person-inline person-tag"><b>E씨</b>전주 · 사유지 노점 · 경력 17년<button type="button" class="mould-back mould-close" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 5.6 18.9 18.7M18.6 5.1 5.5 19"/></svg></button></p>
+<div class="mould-text">
+  <p>앞서 만난 E씨는 날이 궂으면 장사를 쉴지 고민하지만, 미리 주문해 둔 재료가 마음에 걸린다.</p>
+  <blockquote class="step-quote"><p>“재료 주문도 미리 해야 하는데, 괜히 장사 안 하면 팥이랑 반죽 쉴까 봐 걱정이에요.”</p></blockquote>
+  <p>비가 오는 날에도 생계를 위해 장사를 나갔다가, 파라솔이 바람에 날아가 크게 곤란했다고 한다.</p>
+</div></article>
+<article class="place-copy is-airy mould-story" id="mould-1" tabindex="-1" aria-label="F씨">
+  <p class="person-inline person-tag"><b>F씨</b>양산 · 경력 2주<button type="button" class="mould-back mould-close" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 5.6 18.9 18.7M18.6 5.1 5.5 19"/></svg></button></p>
+<div class="mould-text">
   <p>붕어빵 장사를 시작한 지 2주가 된 F씨에게 한 손님이 찾아왔다. 붕어빵을 먹고 설사를 했다는 손님이었다.</p>
   <blockquote class="step-quote"><p>“어떻게 해야 할지 모르겠어요. 이제 장사 이주차라… 일단 죄송하다고 돌려보냈어요.”</p></blockquote>
   <p>F씨는 평소 점심과 저녁마다 자신이 판매하는 붕어빵을 먹어보고 있었다. 월요일에 붕어빵을 구매한 다른 손님들에게도 이상이 없는지 물었다고 했다.</p>
-  <blockquote class="step-quote"><p>“다음에 오시면 환불해주던가 병원비 달라면 조금 드리고 끝내고 싶어요.”</p></blockquote>
-  <blockquote class="step-quote"><p>“오셨을 때 꼬치꼬치 캐묻고 병원에서 검사 받아보고 오라고 했어야 됐는데 경황이 없어서 자세히 못 물어보고 흐지부지 보낸 게 너무 아쉬워요. 요즘 사기치는 사람도 많잖아요..”</p></blockquote>
-</div></div></div>
-<div class="place-dark step-scene is-light" style="--n:4"><div class="step-pin"><div class="place-copy">
-  <p class="person-inline person-tag"><b>64세 B씨</b>서울 · 수선집 · 경력 1년</p>
-  <p>1부에서 만난 B씨도 비슷한 일을 겪었다. 한 초등학생이 붕어빵을 달라고 해 건넸는데, 아이는 값을 치르지 않고 그대로 가 버렸다.</p>
-  <p>B씨는 하나만 달라고 솔직하게 말했다면 그냥 줬을 것이라고 했다. 아직 어린 아이가 벌써 그러는 게 걱정된다는 말도 덧붙였다.</p>
+  <blockquote class="step-quote"><p>“다음에 오시면 환불이나 병원비 드리려고요…”</p></blockquote>
+  <blockquote class="step-quote"><p>“오셨을 때 꼬치꼬치 캐묻고 병원에서 검사 받아보고 오라고 했어야 됐는데, 장사 특성상 정신이 너무 없어서 자세히 못 물어보고 흐지부지 보낸 게 너무 아쉬워요. 요즘 사기치는 사람도 많잖아요..”</p></blockquote>
+</div></article>
+<article class="place-copy is-airy mould-story" id="mould-2" tabindex="-1" aria-label="B씨">
+  <p class="person-inline person-tag"><b>64세 B씨</b>서울 · 수선집 · 경력 1년<button type="button" class="mould-back mould-close" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 5.6 18.9 18.7M18.6 5.1 5.5 19"/></svg></button></p>
+<div class="mould-text">
+  <p>1부에서 만난 B씨의 이야기다. 한 초등학생이 붕어빵을 달라고 해 건넸는데, 아이는 값을 치르지 않고 그대로 가 버렸다.</p>
+  <blockquote class="step-quote"><p>“붕어빵 먹고 싶은데 달라고 솔직하게 말했으면 그냥 줬을 텐데…”</p></blockquote>
+  <p>B씨는 아직 어린 아이가 벌써 그러는 게 걱정된다는 말도 덧붙였다.</p>
   <p>B씨에 따르면 값을 치르지 않고 가 버리는 손님은 드물지 않다. 계좌 이체나 현금으로 값을 받다 보니, 손님이 몰려 정신없을 때는 돈을 받았는지조차 확인하기 어렵다는 것이다.</p>
-</div></div></div>
-<div class="place-dark step-scene is-light" style="--n:4"><div class="step-pin"><div class="place-copy">
-  <p class="person-inline person-tag"><b>G씨</b>붕어빵 노점</p>
+</div></article>
+<article class="place-copy is-airy mould-story" id="mould-3" tabindex="-1" aria-label="G씨">
+  <p class="person-inline person-tag"><b>G씨</b>붕어빵 노점<button type="button" class="mould-back mould-close" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 5.6 18.9 18.7M18.6 5.1 5.5 19"/></svg></button></p>
+<div class="mould-text">
   <p>G씨는 손님의 요청으로 평소보다 일찍 장사를 시작한 적이 있다. 그러나 손님은 아무 말 없이 가버렸다.</p>
   <blockquote class="step-quote"><p>“일찍 장사 열어달라 해서 열었는데, 아무 말도 없이 가버렸어요.”</p></blockquote>
-  <blockquote class="step-quote"><p>“주문 미리 받고 선불 아니면 안 열어야 할 것 같아요. 대화도 안 통하고, 멋대로예요.”</p></blockquote>
-</div></div></div>
+  <blockquote class="step-quote"><p>“주문 미리 받고 선불 아니면 안 열어야 할 것 같아요. 대화도 안 통하고, 멋대로예요. 저를 좀 무시하는 것 같기도 하고…”</p></blockquote>
+</div></article>
+</div></div>
 <div class="place-dark">
-<div class="place-reveal place-conclusion"><div><p><span class="cl">“노점이라</span> <span class="cl">자기 멋대로 해도 된다는 건가…</span> <span class="cl">싶어요.”</span></p></div></div>
+<div class="place-reveal place-conclusion"><div><p><span class="cl">“노점이라 자기 멋대로</span> <span class="cl">해도 된다는 건가… 싶어요.”</span></p></div></div>
 </div>
 </section>
 <section class="story-bookend story-closing" aria-label="2부 마무리">
   <div class="bookend-stage">
-    <div class="bookend-panel"><p>꾸준히 붕어빵을 구워 일정한 수입을 확보해야 하고, 그에 앞서 장사할 공간을 마련해야 한다. 날씨에 따라 영업 여부를 고민하고, 손님과의 관계에서 발생하는 크고 작은 문제에도 직접 대응해야 한다.</p><p>붕어빵 장사를 시작하는 것만큼이나 이를 지속하는 일에도 여러 조건이 따랐다.</p></div>
+    <div class="bookend-panel"><p>생계를 위해 꾸준히 붕어빵을 구워 일정한 수입을 만들어야 했고, 그에 앞서 작은 자리 하나를 얻는 일부터가 고비였다. 궂은 날씨에 따라 오늘 문을 열지 말지 하루에도 몇 번씩 고민해야 했으며, 손님과의 관계에서 생기는 크고 작은 서운함과 마찰도 오롯이 혼자 감당해야 했다.</p><p>붕어빵 장사를 시작하는 것만큼이나, 하루하루를 버티며 이 자리를 지켜내는 일에도 녹록지 않은 조건들이 따랐다.</p></div>
     <p class="bookend-panel">그렇다면 사장님들은 자신의 일을 어떻게 바라보고 있을까?</p>
   </div>
 </section>
 <section class="freedom-transition" aria-labelledby="chapter-three-title"><div class="stage chapter-stage">
     <!-- Dialogue copy is provisional pending transcript verification. -->
     <div class="bridge-dialogue">
-      <p class="dialogue-question">붕어빵 장사를 하면서 좋은 점은 뭐예요?</p>
+      <p class="dialogue-question">그럼, 붕어빵 장사를 하면서 <br class="ask-break">좋은 점은 뭐예요?</p>
       <p class="dialogue-answer">
         <span class="answer-surface" aria-hidden="true"></span>
         <span class="answer-anchor">자유</span><span class="answer-bang">!</span><span class="answer-context"></span>
@@ -375,11 +410,29 @@
       <h2 id="chapter-three-title"><span class="title-anchor">자유</span><span class="title-completion">로운 사장님</span></h2>
     </header>
 </div></section>
-<link rel="stylesheet" href="map.css?v=1258a"><script src="map.js?v=1258a" defer></script>
-<link rel="stylesheet" href="place.css?v=1258a"><script src="place-report.js?v=1258a" defer></script><script src="place.js?v=1258a" defer></script>
-<script src="sales-data.js?v=1258a"></script>
-<script src="sales-outline.js?v=1258a"></script>
-<script src="steps.js?v=1258a" defer></script><script src="stall.js?v=1258a" defer></script><script src="signs.js?v=1258a" defer></script><script src="sales.js?v=1258a" defer></script><script src="tidy.js?v=1258a" defer></script>
+<section class="bench-scene" aria-label="노점 안"><div class="bench-pin">
+<div class="bench-table">
+  <button type="button" class="bench-item is-clock" data-name="clock" aria-controls="bench-clock" aria-label="디지털시계 · 출퇴근의 자유"></button>
+  <button type="button" class="bench-item is-mould" data-name="mould" aria-controls="bench-mould" aria-label="붕어빵 틀 · 붕어빵을 굽는 즐거움"></button>
+  <button type="button" class="bench-item is-kettle" data-name="kettle" aria-controls="bench-kettle" aria-label="주전자 · 재료를 연구하는 즐거움"></button>
+  <button type="button" class="bench-item is-bag" data-name="bag" aria-controls="bench-bag" aria-label="종이봉투 · 봉투를 품에 안은 할아버지"></button>
+</div>
+<p class="bench-hint">물건을 하나 골라, 사장님의 이야기를 들어보세요.</p>
+<div class="bench-notes" aria-live="polite">
+<article class="bench-note" id="bench-clock" aria-label="출퇴근의 자유"><blockquote><p>“자유! 출퇴근이 완전 자유롭잖아!</p><p>내 마음대로 내 시간을 결정할 수 있고, 취미 시간도 길게 가질 수 있는 게 얼마나 좋은데.”</p></blockquote></article>
+<article class="bench-note" id="bench-mould" aria-label="붕어빵을 굽는 즐거움"><blockquote><p>“나 뭔가 붕어빵 굽는 일에 재능이 있는 것 같다니까?</p><p>이게 노하우가 필요하거든. 손목 스냅이 중요해.”</p></blockquote></article>
+<article class="bench-note" id="bench-kettle" aria-label="재료를 연구하는 즐거움"><blockquote><p>“요즘 완두, 피자, 뭐 별거 다 나오는데 젊은 애들이 엄청 좋아하더라고.</p><p>다른 맛도 개발해달라고 막 그러는데 뿌듯하고 너무 재밌어.”</p></blockquote></article>
+<article class="bench-note" id="bench-bag" aria-label="봉투를 품에 안은 할아버지"><blockquote><p>“자주 오시는 할아버지가 있는데, 일 마치고 오시는 것 같애.</p><p>아내 가져다주려고 옷 안에 꼭 품고 가시는 게 젤 기억에 남고, 그런 거 보면 나까지 기분이 좋아지지.”</p></blockquote></article>
+</div>
+<button type="button" class="bench-next"><span>장사 마치기</span><svg viewBox="0 0 24 34" aria-hidden="true"><path d="M12.4 2.5C11.6 11 12.8 20 12 30.4M3.2 21.6C6.6 24.2 9.6 27 12 30.8 14.2 26.8 17 24 20.9 21.2"/></svg></button>
+<div class="bench-dusk" aria-hidden="true"></div>
+<div class="bench-end"><p>하루의 매상과 날씨에 발이 묶이는 고단한 일상이지만, 누구의 눈치도 보지 않고 자신만의 리듬으로 살아가는 자유로움은 쉽게 꺾이지 않는다.</p><p>‘붕어빵 사장님’이라는 이름 뒤에 놓인 저마다의 사연은, 오늘을 온전히 자신의 힘으로 살아가는 사람들의 이야기다.</p></div>
+</div></section>
+<link rel="stylesheet" href="map.css?v=1324a"><script src="map.js?v=1324a" defer></script>
+<link rel="stylesheet" href="place.css?v=1324a"><script src="place-report.js?v=1324a" defer></script><script src="place.js?v=1324a" defer></script>
+<script src="sales-data.js?v=1324a"></script>
+<script src="sales-outline.js?v=1324a"></script>
+<script src="steps.js?v=1324a" defer></script><script src="stall.js?v=1324a" defer></script><script src="pair.js?v=1324a" defer></script><script src="mould.js?v=1324a" defer></script><link rel="stylesheet" href="bench.css?v=1324a"><script src="bench-art.js?v=1324a" defer></script><script src="blink.js?v=1324a" defer></script><script src="bench.js?v=1324a" defer></script><script src="signs.js?v=1324a" defer></script><script src="sales.js?v=1324a" defer></script><script src="tidy.js?v=1324a" defer></script><script src="voice.js?v=1324a" defer></script>
 </main>
 </body>
 </html>

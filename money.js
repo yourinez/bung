@@ -4,12 +4,15 @@
 // the head of the line back they turn and go, and the notes are left there.
 // Then, as the page is scrolled on, the notes themselves give way: they split into
 // slivers that run down the page, longer the further it goes.
-// Counted in screens scrolled, like the rest of the scene.
+// Counted in screens scrolled, like the rest of the scene; but once the first
+// note is in the air they fall by themselves, and scrolling only adds to it.
 function makeMoney(cv){
   const g=cv&&cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true});
   if(!g)return null;
   const clamp=v=>Math.max(0,Math.min(1,v)),ramp=(v,a,b)=>{const t=clamp((v-a)/(b-a));return t*t*(3-2*t)};
-  const TAKE=330;
+  const TAKE=330,BUZZ=85;
+  // The middle of each face (people.js): from the front, then walking.
+  const FACES=[[0,.074,.006,.068],[.003,.094,.016,.094],[-.002,.076,.008,.062],[-.004,.108,.044,.12],[.002,.08,.002,.05],[0,.086,.008,.088]];
 
   // Who (people.js), how far off they stand (the first at 1), a step out of
   // line, which way they go, and when they give up. Furthest first.
@@ -29,7 +32,7 @@ function makeMoney(cv){
 
   const floorFs=`#version 300 es
     precision highp float;
-    uniform vec2 uRes;uniform float uDpr,uTake,uDown;
+    uniform vec2 uRes;uniform float uDpr,uTake,uDown,uBuzz,uNight;uniform vec4 uFaces[6];
     uniform vec4 uWho[6];uniform vec4 uHow[6];uniform vec4 uGo[6];uniform sampler2D uLine;
     uniform vec4 uNote[2];uniform vec4 uAxes[2];
     out vec4 o;
@@ -54,6 +57,7 @@ function makeMoney(cv){
       vec2 w=vec2(noise(q/38.+uTake*13.1),noise(q/38.+7.+uTake*9.7))-.5;
       vec2 r=q+w*2.6;
       float a=0.;
+      vec4 dark=vec4(0.); // the same people after dark
       for(int i=0;i<6;i++){
         // x, size, crown, lean / here, whom, blur, haze / side on, way, stride
         vec4 who=uWho[i],how=uHow[i],go=uGo[i];
@@ -61,9 +65,21 @@ function makeMoney(cv){
         vec2 p=vec2(r.x-who.x,r.y-who.z)/who.y;
         // Their feet rest on something.
         float under=length((p-vec2(.02,.985))/vec2(.17,.018));
-        a=max(a,.5*how.w*how.x*(1.-smoothstep(.2,1.3,under)));
+        float foot=how.x*(1.-smoothstep(.2,1.3,under));
+        a=max(a,.5*how.w*foot);
+        dark=mix(dark,vec4(.02,.016,.015,1.),.6*foot);
         if(abs(p.x)>.36||p.y<-.1||p.y>1.1)continue;
         p.x-=who.w*(1.-p.y);
+        // The face is a bad signal: its lines slip sideways, and static
+        // stands where the features would be.
+        vec4 fc=uFaces[i];
+        vec2 at=mix(fc.xy,vec2(fc.z*go.y,fc.w),go.x);
+        float line=floor((p.y-at.y)/.0115),beat=hash(vec2(float(i)*3.1+1.,floor(uBuzz/4.)));
+        float burst=.45+.55*step(.42,beat);
+        float rows=1.-smoothstep(.06,.095,abs(p.y-at.y));
+        float slip=hash(vec2(line+float(i)*17.,uBuzz));
+        p.x+=(slip-.5)*step(.45,hash(vec2(line,uBuzz+9.+float(i))))*.05*burst*rows;
+        float face=1.-smoothstep(.5,1.25,length((p-at)/vec2(.062,.084))+.22*(slip-.5));
         vec2 b=vec2(0.);
         if(go.x<1.)b+=person(p,how.y,0.,how.z,1.5)*(1.-go.x);
         if(go.x>0.){
@@ -77,7 +93,27 @@ function makeMoney(cv){
         // Hair, face and coat stay close together: a figure, not a portrait.
         tone=mix(.68,tone,.42)*(1.+.34*p.x+.12*(noise(p*vec2(5.,3.)+how.y*7.)-.5));
         tone=clamp(tone,0.,1.)*how.w;
+        if(face>0.){
+          float unit=max(1.6,who.y*.0046);
+          vec2 cell=floor(r/vec2(unit*(1.3+2.4*slip),unit));
+          float n=hash(cell+vec2(uBuzz*7.3,float(i)*31.));
+          float bar=.75+.5*hash(vec2(line*2.3,uBuzz+float(i)));
+          // It stays within the greys of the figure: a little lighter here, a
+          // little darker there, never paper white or black.
+          float soft=noise(r/vec2(unit*3.2,unit*1.5)+vec2(uBuzz*3.1,float(i)*13.));
+          float flick=(n*.62+soft*.38-.47)*bar;
+          tone=max(tone*(1.+flick*(.95+.45*burst)*face),.2*how.w);
+        }
         a=mix(a,tone,b.y*how.x);
+        if(uNight>0.){
+          // A little light on the first of them, and it gives out quickly down
+          // the line; those far back are only shapes against the haze.
+          float near=clamp((how.w-.4)/.64,0.,1.),lit=clamp(1.22-tone/how.w,0.,1.);
+          float low=smoothstep(.72,.08,abs(p.y-.3));
+          vec3 coat=mix(vec3(.046,.046,.049),vec3(.47,.43,.39),pow(lit,1.7)*(.1+.9*near)*(.22+.78*low)*(1.-1.5*p.x));
+          coat=mix(coat,vec3(.15,.15,.152),.42*(1.-near));
+          dark=mix(dark,vec4(coat,1.),b.y*how.x*.97);
+        }
       }
       a*=.46;
       for(int i=0;i<2;i++){
@@ -88,12 +124,14 @@ function makeMoney(cv){
         vec2 u=vec2(p.x*m.w-p.y*m.z,p.y*m.x-p.x*m.y)/det;
         vec2 e=(abs(u)-.5)*vec2(length(m.xy),length(m.zw));
         float d=length(max(e,0.))+min(max(e.x,e.y),0.);
-        a=max(a,(1.-smoothstep(-n.z,n.z,d))*n.w);
+        float s=(1.-smoothstep(-n.z,n.z,d))*n.w;
+        a=max(a,s);dark=mix(dark,vec4(0.,0.,0.,1.),s*1.5);
       }
       float speck=hash(floor(q*1.25)+uTake*17.);
       a*=.8+.4*speck;
       vec3 ink=vec3(.15,.135,.12);
-      o=vec4(ink*a,a);
+      dark.rgb=clamp(dark.rgb+(speck-.5)*.035*dark.a,0.,1.);
+      o=mix(vec4(ink*a,a),dark,uNight);
     }`;
   const flatVs=`#version 300 es
     in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
@@ -117,7 +155,7 @@ function makeMoney(cv){
   const noteFs=`#version 300 es
     precision highp float;
     in vec2 vUv;in vec3 vN;
-    uniform sampler2D uFace,uBack;uniform float uSide,uTake,uDpr;
+    uniform sampler2D uFace,uBack;uniform float uSide,uTake,uDpr,uNight;
     out vec4 o;
     float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
     void main(){
@@ -132,6 +170,7 @@ function makeMoney(cv){
       vec3 n=normalize(vN)*(vN.z>0.?1.:-1.);
       float light=dot(n,normalize(vec3(-.45,-.6,.75)));
       c*=.5+.56*clamp(light,0.,1.);
+      c*=mix(vec3(1.),vec3(.7,.665,.61),uNight);
       c+=(hash(floor(gl_FragCoord.xy/uDpr*1.25)+uTake*11.)-.5)*.13;
       o=vec4(clamp(c,0.,1.),1.);
     }`;
@@ -204,7 +243,10 @@ function makeMoney(cv){
   g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
   g.depthFunc(g.LEQUAL);
 
-  let loaded=0,asked=false,want=0,now=null,shown=false,timer=0,frame=0;
+  let loaded=0,asked=false,want=0,now=null,shown=false,timer=0,frame=0,night=0,extra=0,last=0;
+  // When the first lets go and the last lies still, and how far a second takes it.
+  const DROP=Math.min(...NOTES.map(m=>m.from)),DOWN=Math.max(...NOTES.map(m=>m.to)),PACE=.36;
+  const falling=()=>Math.max(now,Math.min(DOWN,now+extra));
   const load=()=>{
     if(asked)return;asked=true;
     ['front','back'].forEach((name,i)=>{
@@ -277,7 +319,7 @@ function makeMoney(cv){
       go.push(turned,p.go,step,0);
     }
     const falls=NOTES.map(m=>{
-      const t=clamp((now-m.from)/(m.to-m.from)),wide=Math.min(W*(narrow?.36:.19),H*.36);
+      const t=clamp((falling()-m.from)/(m.to-m.from)),wide=Math.min(W*(narrow?.36:.19),H*.36);
       const y0=-wide*.6,y1=H*m.y,air=1-ramp(t,.72,1);
       // It slides from side to side, dropping fastest between the turns.
       const beat=t*Math.PI*4.2,swing=Math.sin(beat+m.seed*.4)*m.sway;
@@ -293,7 +335,8 @@ function makeMoney(cv){
 
     g.disable(g.DEPTH_TEST);
     g.useProgram(floor.p);g.bindBuffer(g.ARRAY_BUFFER,screen);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
-    g.uniform2f(floor.u('uRes'),w,h);g.uniform1f(floor.u('uDpr'),dpr);g.uniform1f(floor.u('uTake'),take);g.uniform1f(floor.u('uDown'),down);
+    g.uniform2f(floor.u('uRes'),w,h);g.uniform1f(floor.u('uDpr'),dpr);g.uniform1f(floor.u('uTake'),take);g.uniform1f(floor.u('uDown'),down);g.uniform1f(floor.u('uNight'),night);
+    g.uniform1f(floor.u('uBuzz'),Math.floor(performance.now()/BUZZ)%997);g.uniform4fv(floor.u('uFaces'),PEOPLE.flatMap(p=>FACES[p.who]));
     if(!line)cast();
     g.uniform1i(floor.u('uLine'),2);g.uniform4fv(floor.u('uWho'),who);g.uniform4fv(floor.u('uHow'),how);g.uniform4fv(floor.u('uGo'),go);
     const spots=[],axes=[];
@@ -309,7 +352,7 @@ function makeMoney(cv){
       const lay=(f,view,x,y,scale)=>{
         g.useProgram(note.p);
         g.uniform1i(note.u('uFace'),0);g.uniform1i(note.u('uBack'),1);
-        g.uniform2f(note.u('uView'),view[0],view[1]);g.uniform1f(note.u('uTake'),take);g.uniform1f(note.u('uDpr'),scale);
+        g.uniform2f(note.u('uView'),view[0],view[1]);g.uniform1f(note.u('uTake'),take);g.uniform1f(note.u('uDpr'),scale);g.uniform1f(note.u('uNight'),night);
         g.uniform2f(note.u('uAt'),x,y);g.uniform2f(note.u('uSize'),f.wide,f.wide*.493);
         g.uniformMatrix3fv(note.u('uTurn'),false,f.turn);g.uniform4fv(note.u('uBend'),f.bend);
         g.uniform1f(note.u('uSide'),f.m.side);
@@ -344,22 +387,31 @@ function makeMoney(cv){
   // A wheel moves the page in jumps; the notes come after it smoothly.
   function follow(){
     frame=0;
-    const gap=want-now;
+    const gap=want-now,time=performance.now(),dt=last?Math.min(60,time-last):16;last=time;
     now=Math.abs(gap)<.002||Math.abs(gap)>1.5?want:now+gap*.16;
+    // Scrolled back to before it all, they go up again the way they came.
+    if(want>=DROP)extra=Math.max(0,Math.min(DOWN-now,extra+dt/1000*PACE));
+    else extra=extra<.004?0:extra*Math.exp(-dt/260);
     draw();
-    if(now!==want&&shown)frame=requestAnimationFrame(follow);
+    const moving=now!==want||(want>=DROP?falling()<DOWN:extra>0);
+    if(moving&&shown)frame=requestAnimationFrame(follow);else last=0;
   }
   return{
-    set(at,visible){
+    set(at,visible,dusk=0){
+      night=dusk;
       if(at>-4&&at<9)load();
       want=at;shown=visible&&at>.7;
       cv.style.visibility=shown?'visible':'hidden';
       if(shown){
         if(now===null)now=at;
         if(!frame)frame=requestAnimationFrame(follow);
-        if(!timer)timer=setInterval(draw,TAKE);
+        if(!timer){
+          // As fast as the static while there are faces, then only the grain.
+          let last=0;
+          timer=setInterval(()=>{const t=performance.now();if(now<4.6||t-last>=TAKE){last=t;draw()}},BUZZ);
+        }
       }else{
-        now=at;
+        now=at;extra=0;last=0;
         if(timer){clearInterval(timer);timer=0}
         if(frame){cancelAnimationFrame(frame);frame=0}
       }

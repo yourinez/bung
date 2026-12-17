@@ -1,12 +1,32 @@
 /* Between the parts: the dark lifts into a yellow land, then a phone's map */
-.map-scene {display:none;background:linear-gradient(#090706 50%,var(--page) 50%)}
-.map-scene.is-ready {display:block;position:relative;z-index:1;height:965svh;margin-top:-1px}
+.map-scene {display:none;background:#090706}
+.map-scene.is-ready {display:block;position:relative;z-index:1;height:1015svh;margin-top:-1px}
 .map-stage {position:sticky;top:0;height:100svh;overflow:clip}
 .map-stage canvas {position:absolute;inset:0;width:100%;height:100%;display:block}
-/* Falling markers are not held by the scene: they go on into the white below */
+/* The light out: over the phone and the page. What people say is left standing
+   in the dark, and the pastries still falling */
+.map-out {position:absolute;inset:0;background:#090706;opacity:0;pointer-events:none}
+/* Falling markers are not held by the scene */
 .map-stage .map-air {position:fixed;visibility:hidden;pointer-events:none}
+/* Poor light over the land and the phone (map.js): dark edges that waver, a
+   shadow that wanders, and now and then the whole of it dipping. */
+.map-dusk {position:absolute;inset:0;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none}
+.map-dusk.is-on {visibility:visible}
+.map-dusk i {position:absolute;inset:0}
+.map-dusk i:nth-child(1) {inset:-12%;background:radial-gradient(ellipse 56% 58% at 50% 47%,rgba(58,32,18,0) 34%,rgba(52,28,16,.2) 60%,rgba(34,19,12,.58) 84%,rgba(20,12,8,.88) 108%)}
+.map-dusk i:nth-child(2) {inset:-30%;opacity:calc(.25 + .75*var(--uneasy,0));background:radial-gradient(ellipse 30% 42% at 16% 34%,rgba(18,11,9,.62),rgba(18,11,9,0)),radial-gradient(ellipse 34% 36% at 86% 70%,rgba(18,11,9,.6),rgba(18,11,9,0))}
+.map-dusk i:nth-child(3) {background:rgba(18,12,10,.5);opacity:0}
+@media(prefers-reduced-motion:no-preference) {
+  .map-dusk.is-on i:nth-child(1) {animation:dusk-close 6.7s ease-in-out infinite}
+  .map-dusk.is-on i:nth-child(2) {animation:dusk-wander 11s ease-in-out infinite alternate}
+  .map-dusk.is-on i:nth-child(3) {animation:dusk-dip 7.9s linear infinite}
+}
+@keyframes dusk-close {0%,100% {transform:scale(1.04,1)} 22% {transform:scale(1,1.05) translate(-.8%,.6%)} 37% {transform:scale(1.07,1.03)} 61% {transform:scale(.99,.97) translate(.9%,-.5%)} 78% {transform:scale(1.05,1.04)}}
+@keyframes dusk-wander {from {transform:translate(-4%,3%) scale(1.05)} 40% {transform:translate(3%,-2%)} to {transform:translate(5%,4%) scale(1.12)}}
+@keyframes dusk-dip {0%,18%,44%,71%,100% {opacity:0} 24% {opacity:calc(.5*var(--uneasy,0))} 28% {opacity:calc(.18*var(--uneasy,0))} 33% {opacity:calc(.62*var(--uneasy,0))} 80% {opacity:calc(.42*var(--uneasy,0))} 90% {opacity:calc(.3*var(--uneasy,0))}}
 .map-gap {display:none}
-.map-scene.is-ready+.map-gap {display:block;height:30svh;margin-top:-1px;background:var(--page)}
+.map-scene.is-ready+.map-gap {display:block;position:relative;height:130svh;margin-top:-1px;overflow:hidden;background:linear-gradient(#090706 50%,var(--page) 50%)}
+.map-gap canvas {position:absolute;inset:0;width:100%;height:100%;display:block}
 .map-says {position:absolute;inset:0;margin:0;padding:0;list-style:none;pointer-events:none}
 .map-says li {
   position:absolute;
@@ -26,6 +46,8 @@
   text-wrap:balance;
   opacity:0;
 }
+/* A little less white in the dark */
+.map-says li {filter:brightness(calc(1 - .14*var(--out,0)))}
 /* Comments look like comments: the reader's own system type. */
 main .map-scene .map-says li,.map-scene .map-says li {font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif!important;font-weight:450!important}
 .map-says li::before {
@@ -40,6 +62,8 @@ main .map-scene .map-says li,.map-scene .map-says li {font-family:-apple-system,
 }
 @media(prefers-reduced-motion:reduce) {
   .map-scene.is-ready {height:auto;background:#f8f5ef}
+  .map-scene.is-ready+.map-gap {height:30svh;background:var(--page)}
+  .map-gap canvas,.map-out {display:none}
   .map-stage {position:relative;height:auto}
   .map-stage canvas {position:relative;height:100svh}
   .map-says {position:static;display:grid;gap:14px;justify-content:center;padding:24px 24px 80px}

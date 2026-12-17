@@ -1,7 +1,8 @@
 // Between the two parts: the dark lifts into one flat yellow, the view draws
 // back and the yellow turns out to be the South. Printed pastries appear on
 // it, the land goes, and they settle on the map in a phone, where they drop
-// away until one is left. Nothing here is a real count or place of stalls.
+// away until one is left. It is all seen by poor light: worn ink, a greasy stain
+// in the paper, the dark close round it, and closer as they go. Nothing here is a real count or place of stalls.
 (() => {
   const scene = document.querySelector('.map-scene');
   if (!scene) return;
@@ -16,8 +17,8 @@
   const sheet = (w,h) => {const c = document.createElement('canvas');c.width = Math.ceil(w);c.height = Math.ceil(h);return c;};
   const picture = src => {const i = new Image();i.onload = () => {phone = null;queue();};i.src = src;return i;};
   let phone = null;
-  const INK = [[0,[9,7,6]],[.22,[30,20,12]],[.5,[98,62,24]],[.76,[180,127,36]],[1,[229,173,42]]];
-  const YELLOW = 'rgb(229 173 42)';
+  const INK = [[0,[9,7,6]],[.22,[30,20,12]],[.5,[98,62,24]],[.76,[176,118,40]],[1,[226,157,56]]];
+  const YELLOW = 'rgb(226 157 56)';
 
   // Traced by eye from the reference painting, in its own units.
   const COAST = [[566,12],[588,-12],[612,-14],[624,4],[642,24],[658,46],[662,68],[677,87],[692,106],[713,126],[729,152],[743,181],[763,209],[783,239],[797,273],[801,311],[826,337],[806,368],[806,411],[800,456],[793,496],[799,516],[812,512],[822,498],[838,503],[838,525],[824,559],[814,599],[806,637],[792,669],[772,707],[748,742],[722,755],[700,763],[684,788],[651,806],[626,800],[608,788],[586,793],[562,808],[531,806],[511,813],[497,838],[486,861],[470,866],[450,853],[430,858],[408,862],[380,872],[345,882],[315,892],[296,884],[290,863],[272,862],[262,880],[240,900],[220,906],[208,888],[206,866],[186,864],[168,880],[140,900],[118,898],[96,880],[112,870],[130,861],[136,842],[150,824],[164,806],[152,790],[130,776],[128,756],[146,742],[166,736],[170,720],[196,709],[212,700],[200,690],[178,678],[176,660],[196,648],[212,628],[230,600],[218,580],[222,550],[210,520],[200,490],[192,464],[178,468],[160,456],[168,440],[150,428],[130,416],[134,388],[158,368],[186,361],[196,338],[214,326],[238,336],[256,340],[284,326],[272,310],[262,296],[258,276],[236,268],[224,244],[214,224],[188,222],[166,212],[164,188],[186,176],[206,162],[224,172],[246,182],[264,174],[282,150],[286,120],[300,98],[322,80],[336,66],[370,62],[388,48],[408,42],[430,54],[470,54],[515,48],[545,30]];
@@ -84,12 +85,13 @@
   const off = f => Math.hypot(f.spot[0]-.5,f.spot[1]-.5);
   const keeper = fish.reduce((a,b) => off(b) < off(a) ? b : a);
   const falling = fish.filter(f => f !== keeper).map(f => [random(),f]).sort((a,b) => a[0]-b[0]).map(x => x[1]);
-  falling.forEach((f,i) => {f.out = 5.5+2.85*i/(falling.length-1);f.spin = random()*2-1;});
-  keeper.out = Infinity;
+  falling.forEach((f,i) => {f.out = 5.5+3.05*i/(falling.length-1);f.spin = random()*2-1;});
+  // The last one goes by itself.
+  keeper.out = 8.75;keeper.spin = random()*2-1;
   fish.forEach(f => {f.shown = 0;f.fallen = 0;});
-  // The phone starts to leave at LEAVE with some still to fall; those fall on
-  // past it into the white before the title, and fade there.
-  const LEAVE = 7.3, TITLE = LEAVE+1.3;
+  // It is dark by the time the scene starts to leave, at LEAVE, with some still
+  // to fall; those fall on past it as one scrolls, and fade before the title.
+  const LEAVE = 7.8, TITLE = LEAVE+2.3;
   const air = scene.querySelector('.map-air'), sky = air.getContext('2d');
 
   const print = picture('images/pastry-print.png?v=4');
@@ -108,6 +110,27 @@
     return c;
   }
   const inkTile = flecks(.72,91), paperTile = flecks(.55,17);
+  // Where the ink has sooted and where it has worn thin, fixed to the land.
+  const grease = (() => {
+    const c = sheet(LAND.w+140,LAND.h+140), g = c.getContext('2d');
+    // Only the shadow falls on the sheet; the land itself stays off it.
+    const far = c.width*2;
+    for (const [blur,a] of [[58,.5],[26,.34],[8,.3]]) {
+      g.shadowColor = `rgba(94,56,26,${a})`;g.shadowBlur = blur;g.shadowOffsetX = far;
+      g.setTransform(1,0,0,1,70-LAND.x-far,70-LAND.y);g.fill(lands[0]);
+    }
+    return c;
+  })();
+  const wornInk = (() => {
+    const r = seeded(613), c = sheet(180,250), g = c.getContext('2d');
+    g.imageSmoothingQuality = 'high';
+    for (const [w,h,rgb,a] of [[6,9,'122,58,18',.2],[9,13,'250,222,160',.2],[30,42,'96,48,20',.12]]) {
+      const s = sheet(w,h), q = s.getContext('2d');
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {q.fillStyle = `rgba(${rgb},${(a*r()**1.7).toFixed(3)})`;q.fillRect(x,y,1,1);}
+      g.drawImage(s,-12,-12,204,274);
+    }
+    return c;
+  })();
 
   // The pastry print, taken down in halves so its dots stay clean.
   function press(width) {
@@ -116,7 +139,11 @@
       const c = sheet(w/2,h/2);c.getContext('2d').drawImage(from,0,0,c.width,c.height);
       from = c;w = c.width;h = c.height;
     }
-    return {art:from,width:w};
+    // Taken down a little, as a print is that has lain about.
+    const c = sheet(w,h), g = c.getContext('2d');
+    g.drawImage(from,0,0,c.width,c.height);
+    g.globalCompositeOperation = 'source-atop';g.fillStyle = 'rgba(92,50,26,.1)';g.fillRect(0,0,c.width,c.height);
+    return {art:c,width:w};
   }
   // The marker on the phone, after the one in the reader's own map app.
   const ICON = new Path2D('M60 375C65 262 120 196 205 166C235 96 300 60 390 60C480 60 545 105 570 170C600 140 640 125 690 125C765 125 822 182 822 255C822 303 806 340 780 363C806 390 822 425 822 465C822 545 765 606 690 606C640 606 595 586 563 550C510 602 435 632 350 632C190 632 55 520 60 375Z');
@@ -269,6 +296,15 @@
       }
     }
   }
+  function lamp(how, rgb, a) {
+    if (a <= 0) return;
+    const R = Math.max(W*.46,H*.62), g = pen.createRadialGradient(0,0,0,0,0,R);
+    for (const [at,k] of [[0,1],[.3,.86],[.55,.5],[.8,.14],[1,0]]) g.addColorStop(at,`rgba(${rgb},${(a*k).toFixed(3)})`);
+    pen.save();
+    pen.globalAlpha = 1;pen.globalCompositeOperation = how;
+    pen.translate(W*.49,H*.43);pen.fillStyle = g;pen.fillRect(-W,-H,2*W,2*H);
+    pen.restore();
+  }
   const tone = v => {
     let i = 1;
     while (i < INK.length-1 && v > INK[i][0]) i++;
@@ -343,14 +379,14 @@
       if (place === 'under') {
         const cut = UNDER+2;
         li.style.clipPath = side < 0 ? `inset(-50px ${cut}px -50px -50px)` : `inset(-50px -50px -50px ${cut}px)`;
-        li.style.setProperty('--shade',`linear-gradient(to ${side < 0 ? 'left' : 'right'},transparent ${cut}px,rgba(40,30,20,.26) ${cut}px,transparent ${cut+26}px)`);
+        li.style.setProperty('--shade',`linear-gradient(to ${side < 0 ? 'left' : 'right'},transparent ${cut}px,rgba(40,30,20,calc(.26 - .26*var(--out,0))) ${cut}px,transparent ${cut+26}px)`);
       }
     });
   }
   function talk(t) {
     if (still.matches) {says.forEach(li => li.removeAttribute('style'));return;}
     says.forEach((li,i) => {
-      const start = 5.5+(aside ? SEATS[i%SEATS.length][3] : i)*(aside ? .145 : .195);
+      const start = 5.5+(aside ? SEATS[i%SEATS.length][3] : i)*(aside ? .145 : .165);
       let seen, y;
       if (aside) {seen = ramp(t,start,start+.16);y = (1-seen)*10;}
       else {
@@ -367,6 +403,17 @@
   // The whole country is held a while, and the change from land to phone takes
   // twice the scroll of everything else.
   const pace = s => s < 3.75 ? s : s < 4.2 ? 3.75+(s-3.75)/3 : s < 6.3 ? 3.9+(s-4.2)/2 : s-1.35;
+  // How dark it is round the edges. The light is poor from the first sight of
+  // the land; as the pastries drop away it closes in and cannot keep steady,
+  // and with the last of them it goes out altogether.
+  const dusk_ = document.createElement('div');
+  dusk_.className = 'map-dusk';dusk_.setAttribute('aria-hidden','true');
+  dusk_.append(...[0,1,2].map(() => document.createElement('i')));
+  canvas.after(dusk_);
+  const out_ = document.createElement('div');
+  out_.className = 'map-out';out_.setAttribute('aria-hidden','true');
+  dusk_.after(out_);
+  const uneasy = t => ramp(t,5.2,6.6), black = t => ramp(t,7.05,7.65);
   let last = 0, seenAt = -9, queued = false, beat = 0, timer = 0;
   function draw(now) {
     queued = false;
@@ -374,12 +421,18 @@
     if (!W) return;
     const frozen = still.matches;
     const t = frozen ? 3.8 : pace(-scene.getBoundingClientRect().top/H);
+    const shaky = frozen ? 0 : uneasy(t);
+    out_.style.opacity = frozen ? 0 : black(t).toFixed(3);
+    scene.style.setProperty('--out',frozen ? 0 : black(t).toFixed(3));
+    dusk_.style.opacity = (frozen ? .6 : mix(.66,1,uneasy(t))*ramp(t,.75,1.9)).toFixed(3);
+    dusk_.style.setProperty('--uneasy',shaky.toFixed(3));
+    dusk_.classList.toggle('is-on',frozen || t > .7 && t < 7.8);
     if (!frozen && (t < -1.1 || t > 10)) {last = 0;seenAt = t;air.style.visibility = 'hidden';return;}
     const leap = Math.abs(t-seenAt) > 1.6;
     seenAt = t;
     const dt = last ? Math.min(60,now-last) : 16;
     last = now;
-    beat = frozen ? 0 : Math.floor(now/140);
+    beat = frozen ? 0 : Math.floor(now/210);
 
     pen.setTransform(D,0,0,D,0,0);
     pen.globalAlpha = 1;
@@ -406,9 +459,13 @@
 
     if (light < 1) dawn(light);
     else {
-      pen.fillStyle = '#f8f5ef';pen.fillRect(0,0,W,H);
-      const end = ramp(t,6.6,7.2);
-      if (end) {pen.globalAlpha = end;pen.fillStyle = '#f8f5ef';pen.fillRect(0,0,W,H);pen.globalAlpha = 1;}
+      // Old paper, and less and less light on it as they go.
+      const wan = uneasy(t), late = frozen ? 0 : ramp(t,6.1,7.4);
+      const sheetTone = [[232,211,186],[168,154,136],[58,46,38]];
+      pen.fillStyle = `rgb(${sheetTone[0].map((v,i) => Math.round(mix(mix(v,sheetTone[1][i],wan),sheetTone[2][i],late))).join(' ')})`;
+      pen.fillRect(0,0,W,H);
+      // One warm lamp over the middle; it fails as the pastries go.
+      lamp('source-over','255,243,224',(1-.8*wan)*(1-late));
       if (soil > 0) {pen.globalAlpha = soil*.6;pen.fillStyle = paperFill;pen.fillRect(0,0,W,H);}
       // The page's own fine grain, one speck to a pixel, behind the phone.
       if (window.pageGrain) {
@@ -421,6 +478,8 @@
         pen.globalAlpha = soil;
         pen.translate(W/2+shake[0]*3.2,H/2+shake[1]*3.2);pen.rotate(shake[2]*.005);
         pen.scale(zoom,zoom);pen.translate(-cx,-cy);
+        // Grease soaked out of it into the paper, as from a bag of pastries.
+        pen.drawImage(grease,LAND.x-70,LAND.y-70,LAND.w+140,LAND.h+140);
         pen.fillStyle = YELLOW;pen.fill(lands[beat%4]);
         pen.restore();
       }
@@ -432,6 +491,10 @@
       if (light === 1) {
         pen.translate(W/2+shake[0]*3.2,H/2+shake[1]*3.2);pen.rotate(shake[2]*.005);
         pen.scale(zoom,zoom);pen.translate(-cx,-cy);pen.clip(lands[beat%4]);
+        const was = pen.globalAlpha;
+        pen.globalAlpha = was*(frozen ? 1 : ramp(t,1.02,1.7));
+        pen.drawImage(wornInk,LAND.x,LAND.y,LAND.w,LAND.h);
+        pen.globalAlpha = was;
         pen.setTransform(D,0,0,D,0,0);
       }
       const dx = Math.floor(jolt()*300), dy = Math.floor(jolt()*300);
@@ -476,6 +539,7 @@
       for (const f of fish) if (frozen || t < f.go+.02) paste(...place(f.x,f.y),FISH_W*zoom,inked(f)*Math.min(1,soil*2.5));
       pen.restore();
     }
+    if (light === 1 && soil > 0) lamp('soft-light','255,206,128',.8*soil*(frozen ? 1 : ramp(t,1.02,1.7)));
     // Off it: a cut one becomes whole as it comes away, and lands as the
     // map's own marker.
     for (const f of fish) if (f.fallen > 0) {
@@ -513,24 +577,31 @@
       last = 0;
       // Between scrolls the land keeps trembling, a few frames a second.
       clearTimeout(timer);
-      if (!frozen && t > -.4 && t < 4.8 && !document.hidden) timer = setTimeout(queue,140-now%140+4);
+      if (!frozen && t > -.4 && t < 4.8 && !document.hidden) timer = setTimeout(queue,210-now%210+4);
     }
   }
   // In the window's own space: the phone, going up, leaves them behind.
   function fall(t,at,size,frozen) {
     const loose = frozen ? [] : fish.filter(f => f.fallen > 0 && f.fallen < 1);
-    air.style.visibility = loose.length ? 'visible' : 'hidden';
-    if (!loose.length) return;
+    // In the dark the ones still on the phone are all that shows of it.
+    const dark = frozen ? 0 : black(t), lit = dark > 0 ? fish.filter(f => f.shown > 0 && f.fallen <= 0) : [];
+    air.style.visibility = loose.length || lit.length ? 'visible' : 'hidden';
+    if (!loose.length && !lit.length) return;
     if (air.width !== canvas.width || air.height !== canvas.height) {air.width = canvas.width;air.height = canvas.height;}
     sky.setTransform(D,0,0,D,0,0);sky.clearRect(0,0,W,H);
     const lift = Math.max(0,t-LEAVE)*H, gone = ramp(t,LEAVE-.1,LEAVE+.35);
     // Clear of the title, wherever it has got to.
     const end = Math.min(H*.96,(TITLE-t+.33)*H-size);
+    for (const f of lit) {
+      const [x,y] = at(f);
+      sky.globalAlpha = dark;
+      sky.drawImage(icon,x-size/2,y-lift-size*ICON_SHAPE/2,size,size*ICON_SHAPE);
+    }
     for (const f of loose) {
       const [x,y0] = at(f), v = f.fallen, go = clamp((v-.2)/.8), from = y0-lift;
       const y = from+phone.h*.004*ramp(v,0,.2)+(H-from+size)*Math.pow(go,2.4);
       sky.save();
-      sky.globalAlpha = 1-gone*ramp(y,end-H*.42,end);
+      sky.globalAlpha = (1-gone*ramp(y,end-H*.42,end));
       sky.translate(x,y);sky.rotate(f.spin*(.16*ramp(v,0,.24)+go*go*.9));
       sky.drawImage(icon,-size/2,-size*ICON_SHAPE/2,size,size*ICON_SHAPE);
       sky.restore();
@@ -538,6 +609,41 @@
   }
   function queue() {if (!queued) {queued = true;requestAnimationFrame(draw);}}
   scene.classList.add('is-ready');
+
+  // Out of the dark into the white page: one long gradient of grain, every
+  // speck its own step between the two, so that no edge is seen anywhere.
+  const gap = scene.nextElementSibling, drift = document.createElement('canvas');
+  gap.append(drift);
+  let laidW = 0, laidH = 0;
+  function scatter() {
+    const w = gap.clientWidth, h = gap.clientHeight;
+    if (still.matches || !w || w === laidW && Math.abs(h-laidH) < 160) return;
+    laidW = w;laidH = h;
+    const k = Math.min(devicePixelRatio || 1,Math.sqrt(2.6e6/(w*h))), cw = Math.round(w*k), ch = Math.round(h*k);
+    drift.width = cw;drift.height = ch;
+    const g = drift.getContext('2d'), image = g.createImageData(cw,ch), px = image.data, r = seeded(4099);
+    const steps = [[0,[9,7,6]],[.16,[34,24,18]],[.38,[96,71,52]],[.64,[172,146,118]],[.84,[230,218,200]],[1,[248,245,239]]];
+    const shades = Array.from({length:257},(_,n) => {
+      const v = n/256;let i = 1;
+      while (i < steps.length-1 && v > steps[i][0]) i++;
+      const [a,p] = steps[i-1], [b,q] = steps[i];
+      return p.map((c,z) => mix(c,q[z],(v-a)/(b-a)));
+    });
+    // The line of it wanders a little from side to side, like drifted dust.
+    const sway = x => .035*Math.sin(x*5.1+.6)+.022*Math.sin(x*11.7+2.1)+.012*Math.sin(x*23+4);
+    const span = Math.min(1,w/1300), lie = Array.from({length:cw},(_,x) => sway(x/cw*span));
+    for (let y = 0, n = 0; y < ch; y++) {
+      const v = y/ch, open = Math.min(1,4*Math.min(v,1-v)), loose = open*open*(3-2*open);
+      for (let x = 0; x < cw; x++, n += 4) {
+        const at = ramp(v+lie[x]*loose,-.06,.94), speck = r()+r()-1;
+        const c = shades[Math.round(256*clamp(at+speck*.62*Math.sqrt(at*(1-at))))];
+        px[n] = c[0];px[n+1] = c[1];px[n+2] = c[2];px[n+3] = 255;
+      }
+    }
+    g.putImageData(image,0,0);
+  }
+  scatter();
+  addEventListener('resize',scatter);still.addEventListener('change',scatter);
   addEventListener('scroll',queue,{passive:true});
   addEventListener('resize',queue);
   document.addEventListener('visibilitychange',queue);

@@ -393,6 +393,15 @@ main {background:#19120f}
 /* The copy flows across the last pinned viewport, then scrolls with the page. */
 .is-interactive .account {margin-top:calc(-94svh - var(--story-hold,0svh))}
 .is-interactive .account-rise {padding-bottom:var(--story-hold,0svh)}
+/* Held back against the scroll, half as fast in the middle of the screen. The
+   browser does it along with the scroll itself; moved by the script a moment
+   later (renderAccountRise, for browsers without this), the text trembles.
+   130svh is STORY_HOLD in script.js, 224svh that and the .94 above. */
+@supports (animation-timeline:--account) {
+  .is-interactive .account:has(> .account-rise) {view-timeline:--account block}
+  .is-interactive .account-rise {animation:account-hold linear both;animation-timeline:--account;animation-range:cover 0px cover 224svh;will-change:transform}
+}
+@keyframes account-hold {0% {transform:translateY(0.000svh)} 5% {transform:translateY(3.721svh)} 10% {transform:translateY(8.320svh)} 15% {transform:translateY(13.699svh)} 20% {transform:translateY(19.760svh)} 25% {transform:translateY(26.406svh)} 30% {transform:translateY(33.540svh)} 35% {transform:translateY(41.064svh)} 40% {transform:translateY(48.880svh)} 45% {transform:translateY(56.891svh)} 50% {transform:translateY(65.000svh)} 55% {transform:translateY(73.109svh)} 60% {transform:translateY(81.120svh)} 65% {transform:translateY(88.936svh)} 70% {transform:translateY(96.460svh)} 75% {transform:translateY(103.594svh)} 80% {transform:translateY(110.240svh)} 85% {transform:translateY(116.301svh)} 90% {transform:translateY(121.680svh)} 95% {transform:translateY(126.279svh)} 100% {transform:translateY(130.000svh)}}
 @media(max-width:650px){.account{margin-inline:max(24px,7vw) auto;width:calc(100% - 2 * max(24px,7vw))}}
 
 .family-scene {width:min(80vw,72rem);margin:clamp(34px,6svh,64px) 0 clamp(60px,12svh,130px)}
@@ -402,8 +411,6 @@ main {background:#19120f}
   margin:0;
 }
 .family-quotes blockquote {
-  /* Soft, swollen marker ink (filter in index.html). */
-  filter:url(#ink-bleed);
   margin:0;
   font:700 clamp(23px,2.55vw,36px)/1.38 var(--serif);
   letter-spacing:-.045em;
@@ -427,7 +434,6 @@ main {background:#19120f}
     white-space:normal;
   }
   .family-quotes .family-reply {max-width:80%}
-  .family-quotes blockquote {filter:url(#ink-bleed-sm)}
 }
 
 .is-interactive .family-quotes blockquote:first-child {opacity:var(--first-quote-opacity,0)}
@@ -455,8 +461,7 @@ main {background:#19120f}
   text-wrap:balance;
 }
 .b-lead {margin:0 0 clamp(26px,5svh,52px);text-align:center;word-break:keep-all;text-wrap:balance}
-.b-opening blockquote {text-align:center;filter:url(#ink-bleed)}
-@media(max-width:650px){.b-opening blockquote {filter:url(#ink-bleed-sm)}}
+.b-opening blockquote {text-align:center}
 .b-opening blockquote span {color:var(--accent);white-space:nowrap}
 .b-observation-quote {
   position:relative;
@@ -470,7 +475,7 @@ main {background:#19120f}
   max-width:100%;
   margin:0 auto;
 }
-.b-closing {text-align:center;filter:url(#ink-bleed)}
+.b-closing {text-align:center}
 .b-closing span {color:var(--accent);white-space:nowrap}
 @media(max-width:650px){
   .b-observation-quote {left:50%}
@@ -588,6 +593,37 @@ main {background:#19120f}
   .is-interactive .family-scene {padding-bottom:0}
 }
 
+.ink-melt {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden}
+.is-interactive .is-melting :is(.rank-morph,.bias-result) {visibility:hidden!important;filter:none!important}
+.question-grain {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden}
+.bias-stain {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden}
+/* Quoted words, letter by letter (voice.js): swollen marker ink, adrift. */
+.say-w,.say-c,.say-i {display:inline-block;font:inherit;letter-spacing:inherit;color:inherit}
+.say-w {white-space:nowrap}
+.say-i {filter:url(#ink-bleed)}
+.is-small .say-i {filter:url(#ink-say)}
+.say-heard {position:absolute!important;width:1px!important;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap!important;pointer-events:none}
+@media(max-width:650px) {.family-quotes blockquote:not(#_) {text-wrap:balance}}
+@media(max-width:650px) {.is-said:not(.is-small) .say-i {filter:url(#ink-bleed-sm)}}
+@media(prefers-reduced-motion:no-preference) {
+  .is-adrift .say-c {
+    --j:.016em;--k:.55deg;
+    will-change:translate,rotate,transform;
+    animation:say-rise 3.4s cubic-bezier(.37,0,.63,1) calc(var(--at)*-.36s - 20s) infinite alternate,say-lean 4.7s cubic-bezier(.37,0,.63,1) calc(var(--at)*-.3s - 20s) infinite alternate,say-redraw 1.3s step-end infinite;
+  }
+  @keyframes say-redraw {
+    0% {transform:translate(calc(var(--jx)*var(--j)),calc(var(--jy)*var(--j))) rotate(calc(var(--jx)*var(--k)))}
+    20% {transform:translate(calc(var(--jy)*var(--j)*-.8),calc(var(--jx)*var(--j)*.6)) rotate(calc(var(--jy)*var(--k)*-1)) skewX(calc(var(--jx)*var(--k)))}
+    40% {transform:translate(calc(var(--jx)*var(--j)*-.5),calc(var(--jy)*var(--j)*-1)) rotate(calc(var(--jy)*var(--k)*.7))}
+    60% {transform:translate(calc(var(--jy)*var(--j)),calc(var(--jx)*var(--j)*-.7)) rotate(calc(var(--jx)*var(--k)*-.8)) skewX(calc(var(--jy)*var(--k)*-1))}
+    80% {transform:translate(calc(var(--jx)*var(--j)*.3),calc(var(--jy)*var(--j)*.4)) rotate(calc(var(--jy)*var(--k)))}
+  }
+  @keyframes say-rise {from {translate:-.012em .05em} to {translate:.016em -.05em}}
+  @keyframes say-lean {from {rotate:-1.9deg} to {rotate:1.9deg}}
+  .is-small.is-adrift .say-c {--k:.2deg;animation-name:say-rise-small,say-lean-small,say-redraw}
+  @keyframes say-rise-small {from {translate:0 .045em} to {translate:0 -.045em}}
+  @keyframes say-lean-small {from {rotate:-.45deg} to {rotate:.45deg}}
+}
 .is-interactive .bias-lead {opacity:var(--bias-lead-opacity,0)}
 .is-interactive .bias-tail {opacity:var(--bias-tail-opacity,0)}
 
@@ -841,10 +877,10 @@ html:not(.is-interactive) .chapter-two .part {position:static;transform:none}
   .is-interactive .b-closing {
     --soak:var(--b-closing-opacity,0);
     opacity:var(--soak);
-    filter:blur(calc((1 - var(--soak))*9px)) url(#ink-bleed);
+    filter:blur(calc((1 - var(--soak))*9px));
   }
   @media (max-width:650px) {
-    .is-interactive .b-closing {filter:blur(calc((1 - var(--soak))*5px)) url(#ink-bleed-sm)}
+    .is-interactive .b-closing {filter:blur(calc((1 - var(--soak))*5px))}
   }
 }
 @font-face {
@@ -859,7 +895,7 @@ html:not(.is-interactive) .chapter-two .part {position:static;transform:none}
 .sales-end>div>* {grid-area:1/1}
 .sales-end h3 {margin:0}
 .is-interactive .chapter-transition {height:665svh}
-.is-interactive .freedom-transition {height:560svh}
+.is-interactive .freedom-transition {height:735svh}
 .freedom-transition .stage {background:#19120f}
 .part-two-title {min-height:66svh;display:grid;align-content:center;text-align:center;background:var(--page);color:#24231f;padding:24px;font-family:var(--serif)}
 .part-two-title h2 {margin:0;font-size:clamp(30px,6vw,76px);word-break:keep-all}
@@ -888,17 +924,21 @@ html:not(.is-interactive) .chapter-two .part {position:static;transform:none}
 .b-observation-notes,.family-follow {max-width:min(73vw,38rem);justify-self:start}
 @media(max-width:650px){.b-observation-notes,.family-follow{max-width:none}}
 
-/* 3부 opening: an interview moment, not chat bubbles */
+/* 3부 opening: a question and its answer, in the same chat as C's in part two:
+   the gothic, the reporter on the right, the pastry beside whoever answers
+   (freedom.js). */
 .freedom-transition .chapter-stage {background-image:radial-gradient(120% 90% at 50% 45%,rgba(255,246,220,calc(.28 * var(--glow,0))),rgba(255,246,220,0) 60%)}
-.bridge-dialogue {justify-items:center;text-align:center;gap:clamp(22px,5svh,48px)}
-.bridge-dialogue p {padding:0;max-width:100%}
-.dialogue-question {background:none;color:rgba(36,35,31,.72);border-radius:0;font-weight:500;font-size:.72em;letter-spacing:-.01em}
-.dialogue-question::before {display:none}
-.dialogue-answer {justify-self:center;font-size:clamp(56px,9vw,128px);font-weight:850;line-height:1.1;letter-spacing:-.06em}
-.answer-surface::after {display:none}
-.bridge-dialogue {gap:clamp(8px,2svh,20px)}
-.dialogue-question {font-size:clamp(20px,2.4vw,32px)!important;font-weight:600;color:rgba(36,35,31,.82)}
-.is-interactive .chapter-stage .bridge-dialogue {top:43%}
+.is-interactive .chapter-stage .bridge-dialogue {--face:clamp(46px,4.7vw,70px);--aside:clamp(10px,1vw,16px);top:49%;width:min(42rem,calc(100% - 36px));gap:clamp(18px,2.8svh,28px)}
+.bridge-dialogue p:is(.dialogue-question,.dialogue-answer) {max-width:100%;padding:.72em 1.1em .76em;font-size:clamp(18px,1.8vw,27px)!important;font-weight:400;line-height:1.5;letter-spacing:-.015em}
+main .bridge-dialogue p:is(.dialogue-question,.dialogue-answer),main .bridge-dialogue p.dialogue-answer span {font-family:var(--gothic)!important}
+.bridge-dialogue p.dialogue-question {justify-self:end;border-radius:1.15em 1.15em .15em 1.15em;background:#79502d;color:#fff;transform-origin:100% 100%}
+.dialogue-question::before,.answer-surface::after {display:none}
+.bridge-dialogue p.dialogue-answer {justify-self:start;margin-left:calc(var(--face) + var(--aside));font-weight:700}
+.is-interactive .bridge-dialogue .answer-anchor {color:inherit}
+@media(min-width:760px){.ask-break {display:none}}
+.answer-surface {border-radius:1.15em 1.15em 1.15em .15em;background:#fff;transform-origin:0 100%}
+.answer-surface::before {content:"";position:absolute;bottom:0;left:calc((var(--face) + var(--aside))*-1);width:var(--face);height:var(--face);border-radius:50%;background:url(images/vendor-profile.webp?v=1) center/cover}
+.is-interactive .chapter-stage .freedom-live {top:0;left:0;font-weight:800;line-height:1.3;letter-spacing:-.035em}
 
 /* Intro voices: no marker box, the words are left to linger. */
 .quote .emphasis::after {display:none}

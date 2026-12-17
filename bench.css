@@ -1,0 +1,105 @@
+/* ---- Part three: the stall as the vendor sees it, filling the page. Four
+   things in it can be chosen, and each brings a note with it, stuck in the empty
+   display case, where it stays (bench-art.js lays it out, bench.js runs it). ---- */
+.bench-scene {position:relative;z-index:3;background:#c9a687;color:#33241a}
+/* It lies over the end of the title, unseen, until the lids are shut (blink.js) */
+.is-interactive .bench-scene {height:640svh;margin-top:-260svh;background:none;pointer-events:none}
+.is-interactive .bench-pin {position:sticky;top:0;height:100svh;overflow:hidden}
+.is-interactive .bench-scene:not(.is-awake) .bench-pin > :not(.bench-lids) {visibility:hidden;opacity:0!important}
+.is-interactive .bench-scene.is-awake {pointer-events:auto}
+.is-interactive .is-awake .bench-pin {background:#c9a687}
+.bench-lids {position:absolute;inset:0;z-index:9;width:100%;height:100%;pointer-events:none}
+.bench-art :is(.bench-back,.bench-sky,.bench-counter,.bench-prop,.b-pour) {position:absolute;display:block}
+.bench-art,.bench-art * {pointer-events:none}
+.bench-counter {background:url(images/bench-counter.webp?v=9) 50% 0/cover}
+.bench-sky {-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.bench-sky i {position:absolute;inset:0;opacity:0;transition:opacity .25s linear}
+.bench-sky .b-day {background:linear-gradient(#cfe0ea,#f7eedb)}
+.bench-sky .b-night {background:linear-gradient(#20244a,#3a3560)}
+.bench-item {appearance:none;position:absolute;z-index:2;margin:0;padding:0;border:0;background:none;outline:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bench-item.is-kettle {z-index:3}
+.bench-item:focus-visible {outline:2px dashed #33241a;outline-offset:-4px}
+/* The four things are never quite still: redrawn by hand a few times a second,
+   as everywhere in the article. Under the cursor, or when it is its turn, one
+   stirs and brightens */
+.bench-prop {transition:transform .4s cubic-bezier(.2,.9,.3,1.2),filter .3s ease;transform-origin:50% 100%}
+.bench-prop > img {position:absolute;inset:0;width:100%;height:100%;display:block}
+.beat-0 .bench-prop > img,.beat-0 :is(.b-baked,.b-batter) {filter:url(#bench-w0)}
+.beat-1 .bench-prop > img,.beat-1 :is(.b-baked,.b-batter) {filter:url(#bench-w1)}
+.beat-2 .bench-prop > img,.beat-2 :is(.b-baked,.b-batter) {filter:url(#bench-w2)}
+:is(.at-clock .b-clock,.at-bag .b-bag) {transform:translateY(-6%) rotate(-1.6deg);filter:brightness(1.07) drop-shadow(0 0 12px rgba(255,246,220,.95))}
+.at-kettle .b-kettle {transform:translateY(-1.6%) rotate(-1.2deg);filter:brightness(1.08)}
+.at-mould .b-mould {transform:translateY(-1.4%);filter:brightness(1.2)}
+
+.bench-hint {display:none}
+.is-interactive .bench-hint:not(#_) {display:block;position:absolute;z-index:4;left:50%;top:3.6svh;translate:-50% 0;width:max-content;max-width:calc(100% - 40px);margin:0;white-space:nowrap;text-align:center;font-size:clamp(14px,1.5vw,23px);font-weight:700;line-height:1.5;letter-spacing:-.015em;color:#33241a;opacity:0;pointer-events:none;transition:opacity .5s}
+.is-interactive .is-laid .bench-hint:not(#_) {opacity:1}
+.is-interactive .is-full .bench-hint:not(#_) {opacity:0}
+
+/* The clock: the reader's own time; chosen, the hours run as they like, and
+   the street goes from day to night with them */
+.bench-digits {position:absolute;left:11.5%;top:35.25%;width:77%;height:40%;overflow:visible}
+.bench-digits path {fill:#ff9a4c;fill-opacity:.05}
+.bench-digits path.on {fill-opacity:1}
+.bench-digits text {fill:#ff9a4c;fill-opacity:.1;font:700 38px var(--gothic);letter-spacing:-.02em}
+.bench-digits text.on {fill-opacity:.95}
+
+/* The mould: batter, and then one after another they are baked */
+:is(.b-baked,.b-batter) {position:absolute;display:block;translate:-50% -50%;background-size:400% 100%;background-position:calc(var(--f)*33.3333%) 0;opacity:0}
+.done-mould .b-batter {opacity:1;transition:opacity .5s ease calc(.15s + var(--f)*.22s)}
+.done-mould .b-baked {opacity:1;transition:opacity 1.3s ease calc(1.1s + var(--f)*.3s)}
+
+/* Batter poured where a pastry was: it is baked anew */
+.is-pouring .b-baked.is-poured {opacity:0;transition:opacity .6s ease .3s}
+
+/* The kettle: carried over the mould and tipped */
+.b-kettle {transform-origin:10.5% 36%}
+.is-pouring .b-kettle {transform:translate(var(--dx),var(--dy)) rotate(-24deg);filter:none;transition:transform 1s cubic-bezier(.45,.05,.2,1)}
+.on-kettle:not(.is-pouring) .b-kettle {transition-duration:1s}
+.b-pour {border-radius:40% 55% 50% 50%/6%;background:linear-gradient(90deg,#e2c48c,#fbecc8 40%,#eed6a2);transform:scaleY(0);transform-origin:50% 0;opacity:0;transition:opacity .15s,transform .15s}
+.is-pouring .b-pour {opacity:1;transform:none;transition:opacity .1s 1.05s,transform .3s ease-in 1.05s}
+.done-kettle .b-batter.is-poured {opacity:1;transition:opacity 1s ease 1.35s}
+
+/* The bag: something warm is in it, and it is held close */
+.b-glow {position:absolute;inset:-110% -16% -70%;background:radial-gradient(closest-side,rgba(255,232,160,.95),rgba(255,222,140,0));opacity:0;transition:opacity .6s}
+.on-bag .b-glow {opacity:1;transition-duration:1.2s}
+.on-bag .b-bag {animation:bench-hold 2.6s ease-in-out .2s infinite}
+@keyframes bench-hold {0%,100% {transform:none}45% {transform:scale(.97,1.07) rotate(-.9deg)}}
+
+/* The notes, stuck in the case one after another */
+.is-interactive .bench-notes {position:absolute;inset:0;z-index:5;pointer-events:none}
+main .bench-note {box-sizing:border-box;background:#fffaec;color:#33241a}
+.is-interactive .bench-note {position:absolute;padding:1.35em 1em .95em;font-size:var(--size,17px);box-shadow:0 5px 10px -4px rgba(80,52,34,.45);rotate:var(--lean,0deg);opacity:0;visibility:hidden;transform:translate(var(--fx,0),var(--fy,120px)) scale(.35) rotate(8deg);transform-origin:50% 0}
+.is-interactive .bench-note.is-on {opacity:1;visibility:visible;transform:none;transition:transform .75s cubic-bezier(.22,.9,.3,1.08) var(--wait,.5s),opacity .2s ease var(--wait,.5s),visibility 0s var(--wait,.5s)}
+.bench-note::before {content:"";position:absolute;left:50%;top:-.6em;width:4.4em;height:1.35em;translate:-50% 0;rotate:-2deg;background:rgba(236,196,110,.82);clip-path:polygon(0 0,3% 25%,0 50%,3% 75%,0 100%,100% 100%,97% 75%,100% 50%,97% 25%,100% 0)}
+html:not(.is-interactive) .bench-note::before {content:none}
+.bench-note blockquote {margin:0;padding:0;border:0}
+main .bench-note blockquote p:not(#_) {margin:0;font-size:1em;font-weight:800;line-height:1.55;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty;color:#1d120b}
+main .bench-note blockquote p + p:not(#_) {margin-top:.45em}
+
+/* All four read: a slip under the notes says that the day can be ended */
+.bench-next {display:none}
+.is-interactive .bench-next {appearance:none;position:absolute;z-index:6;left:50%;top:66%;translate:-50% 0;display:flex;align-items:center;gap:.6em;margin:0;padding:.85em 1.35em .8em 1.5em;border:0;background:#fffaec;color:#33241a;font:800 clamp(18px,1.9vw,32px)/1.3 var(--serif,serif);letter-spacing:-.02em;white-space:nowrap;rotate:-1.2deg;box-shadow:0 6px 14px -4px rgba(40,22,12,.6);cursor:pointer;opacity:0;visibility:hidden;transform:translateY(60%) scale(.9);-webkit-tap-highlight-color:transparent}
+.is-interactive .is-full:not(.is-shut) .bench-next {opacity:1;visibility:visible;transform:none;transition:transform .8s cubic-bezier(.22,.9,.3,1.08) 2.6s,opacity .3s 2.6s,visibility 0s 2.6s}
+.bench-next:focus-visible {outline:2px dashed #33241a;outline-offset:3px}
+.bench-next svg {width:.95em;height:1.35em;overflow:visible;animation:bench-down 1.5s ease-in-out infinite}
+.bench-next path {fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+@keyframes bench-down {0%,100% {transform:translateY(-14%)}50% {transform:translateY(16%)}}
+
+/* The end of the day */
+.bench-dusk,.bench-end {display:none}
+.is-interactive .bench-dusk {display:block;position:absolute;inset:0;z-index:7;background:#19120f;opacity:calc(var(--dusk,0)*.93);pointer-events:none}
+.is-interactive .bench-notes {opacity:calc(1 - var(--dusk,0)*1.15);transition:opacity .35s}
+.is-interactive .is-shut .bench-hint:not(#_) {opacity:0}
+/* Come back to, the notes are not there before the eyes are fully open */
+.is-interactive .bench-scene:not(.is-laid) :is(.bench-notes,.bench-next) {opacity:0;transition:none}
+.bench-end {color:#f3ead9}
+.is-interactive .bench-end {position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5em;padding:0 clamp(26px,7vw,120px);pointer-events:none;font-size:clamp(19px,1.95vw,32px)}
+main .bench-end p:not(#_) {margin:0;max-width:34em;font-size:1em;font-weight:500;line-height:1.8;letter-spacing:-.02em;text-align:center;word-break:keep-all;text-wrap:balance;color:inherit}
+.is-interactive .bench-end p {opacity:var(--come,0);filter:blur(calc((1 - var(--come,0))*6px));transform:translateY(calc((1 - var(--come,0))*14px))}
+
+html:not(.is-interactive) .bench-end {display:block;max-width:38rem;margin:3em auto 0;color:#33241a}
+html:not(.is-interactive) .bench-scene {padding:60px 24px}
+html:not(.is-interactive) .bench-table {display:none}
+html:not(.is-interactive) .bench-note {max-width:38rem;margin:0 auto 1.6em;padding:24px}
+@media(prefers-reduced-motion:reduce){.bench-scene :is(*,*::before) {animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}

@@ -94,10 +94,12 @@ void main(){
     const on=-r.top/vh, body=copy.getBoundingClientRect(), end=last.getBoundingClientRect();
     const soak=still.matches?1:clamp((on+.72)/.6);
     // paler while the copy crosses it, back to itself for the last sentence
-    const cross=ramp(body.top,vh*.86,vh*.6)*(1-ramp(body.bottom,vh*.42,vh*.2));
-    const dim=1-.5*cross;
-    // from the moment the last sentence has come to rest
-    const t=on-LAND(), k=ramp(t,0,.95)*.35+clamp(t/.95)*.65;
+    const cross=ramp(body.top,vh*1.02,vh*.5)*(1-ramp(body.bottom,vh*.5,vh*.02));
+    const dim=1-.22*cross;
+    // The last sentence goes up over the stall, and the stall gives way under it:
+    // from the red reaching its foot until it has passed well clear of the roof.
+    const box=art.getBoundingClientRect(), from=box.top+box.height*.86+vh*.05, to=box.top-vh*.14-end.height;
+    const t=clamp((from-end.top)/(from-to)), k=ramp(t,0,1)*.35+t*.65;
     const key=[soak.toFixed(3),dim.toFixed(3),k.toFixed(4),beat,w].join();
     if(key===seen)return;
     seen=key;
@@ -110,9 +112,6 @@ void main(){
       for(let i=0;i<3;i++){flat.globalAlpha=soak*dim*(i===1?1-k:1);flat.drawImage(photo,0,i*833,1500,833,0,0,w,h);}
     }
   }
-  // Where the last sentence stops rising: its place in the scene less the
-  // height on screen at which it rests.
-  function LAND(){return (copy.parentElement.offsetTop+copy.parentElement.offsetHeight-parseFloat(getComputedStyle(last).top))/innerHeight;}
   photo.onload=()=>{setup();ready=true;draw();};
   photo.src='images/stall-layers.webp';
   addEventListener('scroll',draw,{passive:true});

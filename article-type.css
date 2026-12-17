@@ -1,6 +1,6 @@
 @font-face {
   font-family:"Article Serif";
-  src:url("fonts/article.woff2?v=7") format("woff2");
+  src:url("fonts/article.woff2?v=15") format("woff2");
   font-weight:400 900;
   font-display:swap;
 }
@@ -63,13 +63,19 @@ main .sales-screen .cost-tag.is-net :is(span,b) {font-weight:800!important}
 .day-hours span,.sales-stats b {font-family:var(--gothic)!important}
 @media(max-width:650px){.sales-screen {padding-inline:max(24px,7vw)}}
 
-/* Part two: headings, names and spoken lines in serif; running text in sans */
-main :is(.day-account,.price-lead,.place,.sales-step,.story-closing) :is(p,p *):not(blockquote *,.place-reveal *,.refusals *,.person-tag b,.sub-lead),
-main .story-closing p.bookend-panel,main .sales-screen :is(.cost-tag,.cost-tag *,.wage-source) {
+/* Part two reads in the serif of part one. The gothic is for what is laid on
+   the page: boxes of text, labels, the chat, and figures set side by side. */
+main :is(.sales-step,.messages,.refusals,.rent-compare) :is(p,p *),
+main .step-ask .tape :is(span,span *),
+main .sales-screen :is(.cost-tag,.cost-tag *,.wage-source) {
   font-family:var(--gothic)!important;
   letter-spacing:-.015em;
 }
-main :is(.day-account,.price-lead,.place,.sales-step,.story-closing) p:not(blockquote *,.place-reveal *,.refusals *,.person-tag,.sub-lead):not(#_) {font-weight:400}
+main .rent-compare .rent-sum {font-weight:600;letter-spacing:-.035em}
+main .rent-compare .rent-name {font-weight:600}
+/* Dark letters on the light page look thinner than light ones on the dark */
+main :is(.day-account,.price-lead,.place,.sales-step,.story-closing) p:not(blockquote *,.place-reveal *,.refusals *,.person-tag,.sub-lead):not(#_) {font-weight:500}
+main :is(.messages,.story-closing,.c-story > .place-dark:not(.is-light)) p:not(.person-tag):not(#_):not(#_) {font-weight:400}
 .sales-screen .sales-step {font-size:clamp(19px,1.8vw,27px);line-height:1.65;width:min(44rem,calc(100% - 40px))}
 main .sales-screen .sales-step p:not(#_):not(#_) {font-weight:600}
 /* One sentence kept on one line where the page is wide enough */
@@ -134,7 +140,29 @@ main .place-dark .step-ask {margin:0;width:max-content;font-weight:700;letter-sp
 .place-dark .place-copy .step-ask + p {margin-top:2.6em}
 .place-copy a.src {color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.32em;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}
 .place-copy a.src:is(:hover,:focus-visible) {text-decoration-color:currentColor}
-/* The dark copy after C's chat reads on in the voice of part one; the light
-   copy from the yellow tape onward stays in the gothic of part two. */
+/* The dark copy after C's chat */
 main .place .c-story > .place-dark:not(.is-light) .place-copy.is-airy > p:not(#_):not(.person-tag),
-main .place .c-story > .place-dark:not(.is-light) .place-copy.is-airy > p:not(#_) * {font-family:"Article Serif",serif!important;color:#f7f5ee}
+main .place .c-story > .place-dark:not(.is-light) .place-copy.is-airy > p:not(#_) * {font-family:"Article Serif",serif!important;color:var(--lamp)}
+
+/* ---- What is said, set large ----
+   The serif as it was cut: light, sharp, no larger than it needs to be, and
+   still. It comes up out of a blur, like ink soaking in, and then holds. The
+   ink that swells and drifts is left to '귀천' and '선입견'. */
+main :is(.interview,.family-quotes,.b-opening) blockquote:not(#_),main .b-closing:not(#_) {font-size:clamp(25px,3.5vw,52px);font-weight:400;line-height:1.5;letter-spacing:-.04em}
+main .interview blockquote:not(#_) {filter:blur(calc((1 - var(--clear,1))*.2em))}
+.is-interactive .family-quotes blockquote:first-child:not(#_) {filter:blur(calc((1 - var(--first-quote-opacity,1))*.2em))}
+.is-interactive .family-quotes .family-reply:not(#_) {filter:blur(calc((1 - var(--reply-opacity,1))*.2em))}
+.is-interactive .b-opening blockquote:not(#_) {filter:blur(calc((1 - var(--b-quote-opacity,1))*.2em))}
+.is-interactive .b-closing:not(#_) {filter:blur(calc((1 - var(--soak,1))*.2em))}
+main .sales-follow .price-answer:not(#_) {font-size:clamp(22px,min(4.1vw,7.5vh),80px);line-height:1.5;letter-spacing:-.04em;text-shadow:0 0 .35em rgb(10 8 8/.7)}
+main .price-answer:not(#_) :is(p,span) {font-weight:500!important}
+main .place .pair-story .labor-quote p:not(#_):not(#_):not(#_) {font-size:min(4.2vw,64px);font-weight:400;line-height:1.5;letter-spacing:-.04em;filter:blur(calc((1 - var(--reveal,1))*.2em))}
+main .place .pair-story .labor-quote p.labor-second:not(#_):not(#_):not(#_) {filter:blur(calc((1 - var(--reveal2,1))*.2em))}
+main .place-reveal.place-conclusion p:not(#_) {font-size:clamp(24px,4.2vw,60px)!important;font-weight:400!important;line-height:1.62!important;letter-spacing:-.04em;max-width:none}
+main .place-reveal.place-conclusion .cl:not(#_) {white-space:nowrap;filter:blur(.2em);transform:none;transition:opacity 1.3s ease,filter 1.5s ease}
+main .place-reveal.place-conclusion .cl.is-on:not(#_) {filter:none}
+@media(max-aspect-ratio:4/5) {
+  main .sales-follow .price-answer:not(#_) {font-size:6.6vw}
+  main .place .pair-story .labor-quote p:not(#_):not(#_):not(#_) {font-size:min(6.5vw,52px)}
+  main .place-reveal.place-conclusion p:not(#_) {font-size:min(6.5vw,52px)!important}
+}

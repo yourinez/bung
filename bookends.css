@@ -34,16 +34,21 @@
   @keyframes opening-ink {from {opacity:0} to {opacity:1}}
 }
 .story-closing {position:relative;margin-top:-4px;background:var(--umber)}
-.has-bookends .story-closing {height:330svh}
+.has-bookends .story-closing {height:475svh}
+@media(prefers-reduced-motion:no-preference){.has-bookends .story-closing .bookend-panel p {transition:opacity .55s ease-out}}
 
 .sales-story {box-shadow:0 2px 0 var(--page)}
 .sales-follow {position:relative;margin-top:-2px;background:var(--page);color:#24231f}
 .sales-follow .bookend-stage {padding-inline:0}
-.sales-follow .day-account {text-align:left;padding-bottom:0}
+.sales-follow .day-account {text-align:left;padding-bottom:0;background:none}
 .sales-follow blockquote {padding-inline:24px;font-size:clamp(9px,2.85vw,29px);font-weight:400;line-height:1.6;white-space:nowrap}
 /* Below the last screen, room for the notes to run down into. */
 .has-bookends .sales-follow {box-sizing:content-box;height:612svh;padding-bottom:106svh}
 .money {position:absolute;z-index:2;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden}
+/* The dark behind the queue (night.js), only while it is quoted */
+.night {position:absolute;z-index:0;inset:0;width:100%;height:100%;pointer-events:none;visibility:hidden}
+.sales-follow .bookend-panel {position:relative;z-index:1}
+.has-bookends .sales-follow .price-answer {z-index:3;color:#f7eedf;text-shadow:none}
 .has-bookends .sales-follow .day-account {justify-self:start;margin-inline:var(--account-left) auto}
 
 /* 1부 → 2부 bridge */
@@ -70,8 +75,8 @@ main .price-answer :is(p,span) {font-weight:700!important}
 @media(max-width:650px){.part-two-title .keep{position:relative;left:.2em}}
 .part-two-title .keep {white-space:nowrap}
 .map-scene.is-ready+.map-gap+.part-two-scene {margin-top:-1px;position:relative}
-.has-bookends .part-two-scene {height:185svh}
+.has-bookends .part-two-scene {height:325svh}
 .title-grain {position:absolute;left:0;width:100%;pointer-events:none}
 .has-bookends .part-two-title :is(h2,p) {opacity:0}
 .has-bookends .part-two-scene .part-two-title {opacity:0}
-.is-interactive .part-two-scene+.day-reading {margin-top:-1px}
+.is-interactive .part-two-scene+.day-reading {margin-top:-4px}

@@ -7,9 +7,10 @@
   const partTwoTitle = partTwo.querySelector('.part-two-title');
   const followPanels = [...follow.querySelectorAll('.bookend-panel')];
   const money = makeMoney(follow.querySelector('.money'));
+  const street = makeNight(follow.querySelector('.night'));
   const answer = [...follow.querySelectorAll('.price-answer p')].map(line=>[...line.children]);
   const stage = closing.firstElementChild;
-  const panels = [...stage.children];
+  const panels = [...stage.children], closingLines = [...panels[0].children];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = value => Math.max(0,Math.min(1,value));
   function ramp(value,start,end) {
@@ -23,7 +24,8 @@
     document.documentElement.classList.toggle('has-bookends',!reducedMotion.matches);
     if (reducedMotion.matches) {
       money?.set(-9,false);
-      [...answer.flat(),stage,...panels,...followPanels,...bridgeLines,bridge,partTwo,partTwoTitle].forEach(element=>element.removeAttribute('style'));
+      street?.(0);
+      [...answer.flat(),stage,...panels,...closingLines,...followPanels,...bridgeLines,bridge,partTwo,partTwoTitle].forEach(element=>element.removeAttribute('style'));
       return;
     }
 
@@ -44,15 +46,13 @@
     const price = travel(follow);
     const priceBeats = [
       [-.40,-.12,.42,.6],
-      [.6,.62,4.1,4.32],
+      [.6,.62,3.9,4.12],
       [4.36,4.58,8,9]  // stays, and scrolls off ahead of the next heading
     ];
-    // The vendor's answer, word by word as it is spoken. The price that will
-    // no longer do pales when the new one is named.
-    const named = ramp(price,1.4,1.62);
+    // The vendor's answer, word by word as it is spoken.
     answer.forEach((line,row)=>line.forEach((word,i)=>{
       const start = (row ? 1.4 : .62)+i*.075, said = ramp(price,start,start+.14);
-      word.style.opacity = said*(row ? 1 : 1-.74*named);
+      word.style.opacity = said;
       word.style.filter = said<1 ? `blur(${((1-said)*9).toFixed(1)}px)` : '';
     }));
     followPanels.forEach((panel,index)=>{
@@ -62,11 +62,18 @@
       panel.style.visibility = opacity===0?'hidden':'visible';
     });
 
-    money?.set(price,price<6.6); // by then the last of the notes is off the top
+    // It is dark for as long as the vendor's answer stands; the page is light
+    // again by the time the next words come.
+    const night = ramp(price,.4,.74)*(1-ramp(price,4,4.42));
+    street?.(night);
+    money?.set(price,price<6.6,night); // by then the last of the notes is off the top
 
     const end = travel(closing);
-    panels[0].style.opacity = ramp(end,-.2,.08)*(1-ramp(end,.62,.84));
-    panels[1].style.opacity = ramp(end,.86,1.08)*(1-ramp(end,1.95,2.25));
+    // A paragraph, then the one that sums it up, and both stay to be read.
+    panels[0].style.opacity = 1-ramp(end,2,2.3);
+    closingLines[0].style.opacity = ramp(end,-.2,.08);
+    closingLines[1].style.opacity = ramp(end,.75,1.02);
+    panels[1].style.opacity = ramp(end,2.34,2.6)*(1-ramp(end,3.4,3.7));
   }
   window.addEventListener('scroll',render,{passive:true});
   window.addEventListener('resize',render);
