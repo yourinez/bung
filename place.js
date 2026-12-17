@@ -148,7 +148,7 @@ function tune(){
  tv.day=day;
  if(t!==(tv.on?TV_LONG:0))tv.frame=requestAnimationFrame(tune);
 }
-setSurfacePhoto(document.querySelector('.witness .c-portrait'),['images/fishw-2.webp','images/fishw-3.webp']);
+setSurfacePhoto(document.querySelector('.witness .c-portrait'),['images/fishw-2.webp','images/fishw-3.webp?v=2']);
 const grains=makeTraces(document.querySelector('.c-grain'));
 // The picture goes to the graphics card in a quiet moment, well before its turn.
 (function warm(tries){
@@ -199,11 +199,16 @@ function meltHours(now){
   for(const h of hours){
     h.at+=(h.goal-h.at)*(calm.matches?1:1-Math.exp(-dt/420));
     if(Math.abs(h.goal-h.at)<.002)h.at=h.goal;else going=true;
+    // Safari draws each state slowly, so there it is given fewer of them.
+    if(/Apple/.test(navigator.vendor)&&h.at!==h.goal&&now-(h.drawn||0)<90)continue;
+    h.drawn=now;
     const melt=calm.matches?0:ramp(h.at,0,.9),size=parseFloat(getComputedStyle(h.line).fontSize)||40;
     h.move.setAttribute('scale',(size*1.05*melt).toFixed(1));
     h.blur.setAttribute('stdDeviation',(size*.085*melt).toFixed(2));
     // While it is in the water, the water moves.
-    if(melt>0&&h.at<1){h.water.setAttribute('baseFrequency',`${(.011+.0011*Math.sin(now/1300)).toFixed(5)} ${(.019+.0016*Math.sin(now/1700+1)).toFixed(5)}`);if(!calm.matches)going=true}
+    if(melt>0&&h.at<1&&/Apple/.test(navigator.vendor)&&h.at===h.goal){/* at rest the water is still there */}
+    else if(melt>0&&h.at<1){h.water.setAttribute('baseFrequency',`${(.011+.0011*Math.sin(now/1300)).toFixed(5)} ${(.019+.0016*Math.sin(now/1700+1)).toFixed(5)}`);if(!calm.matches)going=true}
+    h.line.style.willChange=melt>.002?'transform':'';
     h.line.style.filter=melt>.002?`url(#${h.id})`:'';
     h.line.style.setProperty('--left',(1-.8*ramp(h.at,0,.55)-.2*ramp(h.at,.55,1)).toFixed(3));
   }

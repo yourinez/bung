@@ -1304,6 +1304,8 @@ main .jobs .card-title {
   object-fit:cover;
   /* A little oversized, so the blur never shows the picture's edge. */
   transform:scale(1.03);
+  /* On a layer of its own, or Safari works it out without the graphics card. */
+  will-change:transform,filter;
   filter:brightness(calc(1.18 - .4*var(--read,0))) saturate(.92) blur(calc(3.5px*var(--read,0)));
 }
 /* Darker on the left, where the copy sits; the shop door on the right stays lit. */
@@ -1336,8 +1338,9 @@ main .jobs .card-title {
   inset:0;
   z-index:-1;
   opacity:var(--paper-tex,0);
-  background:url("images/paper-sheet.jpg") center/cover no-repeat;
-  filter:brightness(1.07) saturate(.6);
+  /* paper-sheet.jpg, brighter and paler: a filter over the whole page made
+     Safari work the page out again for every frame. */
+  background:url("images/paper-title.jpg") center/cover no-repeat;
 }
 /* The pastries sit in the same paper: its tooth runs over them too, and
    they are a touch less saturated so they read as painted on the sheet. */
@@ -1345,8 +1348,8 @@ main .jobs .card-title {
 .intro > .stage::after {
   inset:-60px;
   opacity:calc(var(--paper-tex,0) * .2);
-  mix-blend-mode:multiply;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .48 0 0 0 0 .44 0 0 0 1.1 -.42'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E");
+  /* The same darkening as multiplying, without blending the whole page. */
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .3 -.114'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E");
   background-size:200px 200px;
   animation:film-grain .9s steps(7) infinite;
 }
@@ -1377,6 +1380,7 @@ main .jobs .card-title {
 .fish-field .fish[data-slot="6"] {--k:1}
 
 /* 1부 profile: the field of stains the caption sits on. */
+.title-fish {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .trace-field {display:none}
 .is-interactive .trace-field {
   display:block;

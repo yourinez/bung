@@ -55,7 +55,32 @@
     W=a;H=b;A=layBench(W,H);layer.innerHTML=A.html;front.replaceChildren(...layer.querySelectorAll('.b-pour,.b-kettle'));
     scene.classList.toggle('is-tall',A.tall);
     items.forEach((el,i)=>['left','top','width','height'].forEach((p,k)=>{el.style[p]=`${A.items[names[i]][k].toFixed(1)}px`;}));
-    stick();dial();
+    stick();dial();redraw();
+  }
+  // Each thing drawn three times over, its lines a little off each time, once and
+  // in spare moments. Until that is done a filter does it, which is slow going
+  // for some browsers, over and over.
+  let hand=0;
+  async function redraw(){
+    if(still.matches)return;
+    const mine=++hand,idle=()=>new Promise(go=>window.requestIdleCallback?requestIdleCallback(go,{timeout:900}):setTimeout(go,80));
+    for(const img of [...layer.querySelectorAll('.bench-prop > img'),...front.querySelectorAll('.bench-prop > img')]){
+      try{await img.decode();}catch(e){continue;}
+      const box=img.parentNode,D=Math.min(2,devicePixelRatio||1),w=Math.min(img.naturalWidth,Math.round(box.offsetWidth*D)),h=Math.round(w*box.offsetHeight/box.offsetWidth),u=w/box.offsetWidth,set=[];
+      if(!w||!h)continue;
+      for(let n=0;n<3;n++){
+        await idle();if(mine!==hand)return;
+        const sheet=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;},a=sheet(),b=sheet(),pa=a.getContext('2d'),pb=b.getContext('2d'),s=n*2.4+1;
+        const off=(v,e)=>(Math.sin(v/(u*5.3)+s*1.7+e)*.5+Math.sin(v/(u*8.9)+s*2.9+e*2)*.7)*u*.75;
+        const src=sheet(),ps=src.getContext('2d');ps.imageSmoothingQuality='high';ps.drawImage(img,0,0,w,h);
+        const step=Math.max(2,Math.round(u*1.5));
+        for(let y=0;y<h;y+=step)pa.drawImage(src,0,y,w,step,off(y,0),y,w,step);
+        for(let x=0;x<w;x+=step)pb.drawImage(a,x,0,step,h,x,off(x,4),step,h);
+        b.className=`take w${n}`;set.push(b);
+      }
+      if(mine!==hand)return;
+      img.after(...set);box.classList.add('is-drawn');
+    }
   }
   // As large as lets every bag stand in the case, all on the same ledge.
   function stick(){

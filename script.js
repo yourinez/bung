@@ -642,7 +642,7 @@ function makeTraces(cv) {
   }
   function draw(now) {
     if (!state) return;
-    const dpr = Math.min(1.5, devicePixelRatio || 1);
+    const dpr = Math.min(1.5, devicePixelRatio || 1, Math.sqrt(3.2e6/Math.max(1, cv.clientWidth*cv.clientHeight)));
     const w = Math.round(cv.clientWidth*dpr), h = Math.round(cv.clientHeight*dpr);
     if (cv.width !== w || cv.height !== h) {cv.width = w; cv.height = h;}
     const box = cv.getBoundingClientRect();
@@ -677,7 +677,17 @@ function makeTraces(cv) {
     g.uniform1f(u('uTick'), reducedMotion.matches ? 0 : Math.floor(now/1000*8) % 24);
     g.clearColor(0,0,0,0);
     g.clear(g.COLOR_BUFFER_BIT);
+    // Nothing is worked out beyond the farthest grain there can be.
+    const P = state.prog, S = ramp(P,.1,1), reach = 1.45*(.42 + (far/(r.width/2)*2.3 - .42)*Math.pow(S,1.6));
+    const R = P <= 0 ? 0 : Math.max(Math.hypot(r.width,r.height)/2*(1 + 2.9*P) + 42*P, r.width/2*Math.max(reach*1.5, reach*1.25 + .2));
+    const rx = Math.max(R, r.width/2) + 8, ry = Math.max(R, r.height/2) + 8;
+    const x0 = Math.max(0, Math.floor((cx-rx)*dpr)), x1 = Math.min(w, Math.ceil((cx+rx)*dpr));
+    const y0 = Math.max(0, Math.floor(h-(cy+ry)*dpr)), y1 = Math.min(h, Math.ceil(h-(cy-ry)*dpr));
+    if (x1 <= x0 || y1 <= y0) return;
+    g.enable(g.SCISSOR_TEST);
+    g.scissor(x0, y0, x1-x0, y1-y0);
     g.drawArrays(g.TRIANGLES, 0, 3);
+    g.disable(g.SCISSOR_TEST);
   }
   function loop(now) {
     if (!on) return;
@@ -877,11 +887,25 @@ function voiceInk(i, amount, given) {
   }
   return `url(#ink-voice-${i})`;
 }
+// Safari works ink filters out without the graphics card, the whole word again
+// for every step of its growing. There the seep is a soft shadow of its colour.
+const plainInk = /Apple/.test(navigator.vendor);
+const seepShadow = (amount, size, tone) => amount < .002 ? '' : `0 0 ${(size*.05*amount).toFixed(1)}px ${tone}, 0 0 ${(size*.2*amount).toFixed(1)}px ${tone}`;
 function inkBleed(leadAmount, wordAmount, glitching, leadVoice, leadSize, wordSize) {
   const inner = leadWord.firstElementChild;
   // The lead word hands over from the voices' rounded ink to its own seep.
   const inks = [];
   if (leadVoice) inks.push(leadVoice);
+  if (plainInk) {
+    const seeping = leadAmount >= .002;
+    inner.style.filter = seeping && !leadVoice ? 'none' : '';
+    inner.style.textShadow = seepShadow(leadAmount, leadSize, 'var(--ink-color)');
+    if (leadVoice) inner.style.setProperty('--ink', leadVoice); else inner.style.removeProperty('--ink');
+    leadWord.style.filter = word.style.filter = 'none';
+    leadWord.style.clipPath = !glitching && seeping ? 'none' : '';
+    word.style.clipPath = !glitching && wordAmount >= .002 ? 'none' : '';
+    return;
+  }
   if (setInk(leadInk, leadAmount, leadSize)) inks.push('url(#ink-bleed-lead)');
   if (inks.length) inner.style.setProperty('--ink', inks.join(' '));
   else inner.style.removeProperty('--ink');
@@ -912,7 +936,7 @@ const bObservationFigure = document.querySelector('.b-observation-figure');
 
 // Each pastry canvas draws one photograph. Geometry is worked out per photo,
 // so any of the pastries can become the one the camera moves into.
-const PASTRY_PHOTOS = ['images/fishw-1.webp','images/fishw-2.webp','images/fishw-3.webp','images/fishw-4.webp'];
+const PASTRY_PHOTOS = ['images/fishw-1.webp','images/fishw-2.webp','images/fishw-3.webp?v=2','images/fishw-4.webp'];
 // Edge softness (canvas px) once fully dark, so the outline doesn't cut text.
 const softEdge = 18;
 const photos = new Map();
@@ -1052,7 +1076,13 @@ if (portraitB) setSurfacePhoto(portraitB, 'images/fishw-4.webp');
 const pastryA = fish.find(item => item.selected);
 const fishHint = document.querySelector('.fish-hint');
 let pickOpen = false, picked = 0, pickedAt = 0, lastSpread = 0;
-fish.forEach(item => {item.kx = 0; item.ky = 0;});
+fish.forEach((item, i) => {
+  item.kx = 0; item.ky = 0; item.grain = i;
+  // Which picture it is showing, once that can be drawn.
+  item.photoKey = () => item.node.tagName === 'IMG' ? item.node.complete && item.node.naturalWidth ? item.node.currentSrc.slice(-90) : '' : surfaces.get(item.node)?.ready && lastDraw.get(item.node) ? `own ${lastDraw.get(item.node)}` : '';
+});
+const progressBar = document.querySelector('.reading-progress');
+const titleFish = window.makeTitleFish?.(document.querySelector('.fish-field'), reducedMotion);
 // The pastries start together at the centre of the screen and spread out
 // to every side into the composition set in CSS for this screen shape.
 const outward = item => ({x:(50-item.x)*(1-lastSpread), y:(50-item.y)*(1-lastSpread)});
@@ -1188,7 +1218,7 @@ let soloScale = 1.6, quotePx = 40, headlinePx = 76;
 const TITLE_WEIGHT = 800;
 let previousViewHeight = 0;
 let previousTravel = 0;
-let smoothP = null;
+let smoothP = null, smoothAt = 0, nightWas = null, warmed = false;
 
 function render() {
   scheduled = false;
@@ -1210,14 +1240,21 @@ function render() {
   if (bOpening && bObservationQuote) renderBQuotes();
   // Hide the opening's painted night as soon as the intro is well past it,
   // even when the render returns early below.
-  if (travelled / 14 > .785) {window.nightOut = 1; document.documentElement.style.setProperty('--night-out', 1);}
+  if (travelled / 14 > .785) {window.nightOut = 1; if (document.documentElement.style.getPropertyValue('--night-out') !== '1') document.documentElement.style.setProperty('--night-out', 1);}
   if (secondIntro && renderSecondIntro()) return;
 
   // Wheel scrolling arrives in coarse steps. Ease the intro's progress toward
   // the scroll position so the morphs glide between steps instead of jumping.
   const rawP = clamp(travelled / 14);
-  if (smoothP === null || reducedMotion.matches || glide || Math.abs(rawP - smoothP) > .06) smoothP = rawP;
-  else smoothP += (rawP - smoothP) * .14;
+  // However fast the page is thrown it only falls a little behind; it never
+  // gives up and leaps to catch up, which looked like a stutter.
+  const clock = performance.now(), passed = Math.min(50, clock - smoothAt);
+  smoothAt = clock;
+  if (smoothP === null || reducedMotion.matches || glide || Math.abs(rawP - smoothP) > .3) smoothP = rawP;
+  else {
+    smoothP += (rawP - smoothP) * (1 - Math.exp(-passed/110));
+    smoothP = Math.max(rawP - .06, Math.min(rawP + .06, smoothP));
+  }
   if (Math.abs(rawP - smoothP) > .00015) requestRender();
   else smoothP = rawP;
   const p = smoothP;
@@ -1249,11 +1286,11 @@ function render() {
   window.nightOut = nightOut;
   window.nightPaint = ramp(p, .5, .6);
   window.nightPaper = ramp(p, .69, .77);
-  document.documentElement.style.setProperty('--night-out', nightOut);
+  if (nightWas !== nightOut || document.documentElement.style.getPropertyValue('--night-out') !== String(nightOut)) document.documentElement.style.setProperty('--night-out', nightWas = nightOut);
   stage.style.backgroundColor = color([25, 26, 24], PAPER, light).replace(')', ` / ${nightOut})`);
   stage.style.color = color([246, 244, 237], [36, 35, 31], ink);
   stage.style.setProperty('--ink-color', stage.style.color);
-  stage.style.setProperty('--progress', p);
+  progressBar?.style.setProperty('--progress', p);
 
   quotes.forEach(({node, context, units}, i) => {
     const start = i * .122;
@@ -1303,12 +1340,13 @@ function render() {
   // Its size is known from how far it has grown; asking the page for it each
   // time made the whole page be worked out twice a frame.
   const leadPx = (1-grow)*quotePx + grow*SOLO*headlinePx;
-  inkBleed(seep, swap > 0 ? seep : 0, burst > .01, voiceInk(0, ramp(p, .03, .1) * (1 - ramp(p, .548, .59)), leadPx), leadPx, headlinePx);
+  inkBleed(seep, swap > 0 ? seep : 0, burst > .01, voiceInk(0, ramp(p, .03, .1) * (1 - ramp(p, .548, plainInk ? .558 : .59)), leadPx), leadPx, headlinePx);
   [leadWord, word].forEach(node => {
-    node.setAttribute('data-glitch',node.textContent);
+    if (!node.hasAttribute('data-glitch')) node.setAttribute('data-glitch',node.firstChild.textContent);
     node.style.setProperty('--slice-shift', `${Math.sin(Math.floor(p*1100)*3.7)*burst*(reducedMotion.matches?0:34)}px`);
     const split = reducedMotion.matches ? 0 : burst * 5;
-    node.style.textShadow = split > .05 ? `${split}px 0 rgba(255,70,60,.75), ${-split}px 0 rgba(70,215,255,.65)` : '';
+    const soft = plainInk && node === word && swap > 0 ? seepShadow(seep, headlinePx, 'currentColor') : '';
+    node.style.textShadow = [split > .05 ? `${split}px 0 rgba(255,70,60,.75), ${-split}px 0 rgba(70,215,255,.65)` : '', soft].filter(Boolean).join(', ');
     node.style.setProperty('--ink-edge', edge * .62);
     node.style.setProperty('--noise', reducedMotion.matches ? 0 : burst);
     node.style.setProperty('--jitter', `${jitter * 12}px`);
@@ -1352,6 +1390,16 @@ function render() {
   field.classList.toggle('is-pickable', pickOpen);
   if (fishHint) reveal(fishHint, ramp(p,.81,.835) * (1-ramp(p,.866,.884)) * (1-picked));
   let chosenLaid = 1, chosenOpacity = 0;
+  const others = fish.filter(item => !item.selected);
+  if (titleFish && !warmed && p > .4) {
+    warmed = others.every(item => item.photoKey());
+    if (warmed) titleFish.warm(others);
+  }
+  const inTitle = continuation === 0 && p < .93;
+  const carded = titleFish && inTitle && p > .75 && titleFish.ready(others);
+  const laidNow = [];
+  // Kept as a picture of its own while it shrinks and goes up.
+  question.style.willChange = p > .8 && p < .96 ? 'transform' : '';
   fish.forEach((item, i) => {
     const {node,selected,x,y} = item;
     const shift = outward(item);
@@ -1378,13 +1426,17 @@ function render() {
     node.style.translate = '';
     node.style.rotate = '';
     node.style.scale = '';
-    const inTitle = continuation === 0 && p < .9;
     if (selected) {chosenLaid = laid; chosenOpacity = parseFloat(node.style.opacity) || 0;}
-    node.style.filter = !inTitle || reducedMotion.matches ? '' : `url(#${paintIn(i, laid, 1-ramp(p,.855,.895))}) saturate(.62) contrast(.95)`;
+    if (carded && !selected) {
+      laidNow.push({item, laid, alpha:parseFloat(node.style.opacity) || 0});
+      node.style.opacity = 0;
+    }
+    node.style.filter = selected && traces || carded ? 'none' : !inTitle || reducedMotion.matches ? '' : `url(#${paintIn(i, laid, 1-ramp(p,.855,.895))}) saturate(.62) contrast(.95)`;
   });
+  titleFish?.set(carded ? laidNow : null, BOIL_AMP*.3*(1-ramp(p,.855,.895)));
   // Keep the painted pastries' edges alive while the title is simply looked at.
   clearTimeout(boilTimer);
-  if (p > .77 && p < .9 && continuation === 0 && !reducedMotion.matches) boilTimer = setTimeout(requestRender, 120);
+  if (!carded && p > .77 && p < .9 && continuation === 0 && !reducedMotion.matches) boilTimer = setTimeout(requestRender, 120);
   const morph = ramp(p,.915,.978);
   canvas.style.setProperty('--shake','0px');
   drawPortrait(morph);
