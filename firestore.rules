@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 누구나 읽고, 한 장씩 붙일 수만 있습니다. 고치거나 떼는 일은 Firebase 콘솔에서만 됩니다.
+    match /comments/{id} {
+      allow get: if true;
+      allow list: if request.query.limit <= 50;
+      allow create: if request.resource.data.keys().hasOnly(['text', 'name', 'at'])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 200
+        && (!('name' in request.resource.data)
+          || (request.resource.data.name is string
+            && request.resource.data.name.size() <= 12))
+        && request.resource.data.at == request.time;
+      allow update, delete: if false;
+    }
+  }
+}

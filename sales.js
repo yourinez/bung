@@ -107,7 +107,7 @@
       pen.putImageData(out,0,0);takes.push(take);
     }
   }
-  photo.src='images/fishw-1.png';
+  photo.src='images/fishw-1.webp';
   const fish=Array.from({length:n},(_,i)=>{
     const img=document.createElement('canvas');img.width=BOX[0];img.height=BOX[1];img.id='sale-fish-'+i;plot.append(img);return img;
   });

@@ -67,15 +67,17 @@
 /* The turn is typed in, one syllable at a time. */
 .opening-turn {font-size:clamp(19px,2vw,28px)}
 .has-bookends .opening-turn {transition:none}
-.opening-turn .ch {opacity:0}
+.opening-turn .ch {position:relative;opacity:0}
 .opening-turn .ch.is-in {opacity:1}
 .opening-turn .ch.is-caret::after {
   content:"";
-  display:inline-block;
+  /* Beside the letter and out of the line: it must not make the line taller. */
+  position:absolute;
+  left:calc(100% + 2px);
+  top:50%;
   width:1px;
   height:1.05em;
-  margin-left:2px;
-  vertical-align:-.15em;
+  margin-top:-.52em;
   background:rgba(246,244,237,.75);
 }
 

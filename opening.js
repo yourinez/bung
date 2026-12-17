@@ -70,7 +70,7 @@
   const rand = (a,b) => a+Math.random()*(b-a);
 
   function layout() {
-    dpr = Math.min(2,devicePixelRatio || 1);
+    dpr = Math.min(1.5,devicePixelRatio || 1);
     w = innerWidth;
     h = innerHeight;
     canvas.width = Math.round(w*dpr);
@@ -124,12 +124,24 @@
     // Only while the line itself is on screen (not after a reload further down).
     return !reduced.matches && t >= TYPE_AT-.005 && t < TYPE_AT+.6 && typed < chars.length;
   }
-  addEventListener('wheel',e => {if (e.deltaY > 0 && holding()) {e.preventDefault();rush();}},{passive:false});
+  const wheeled = e => {if (e.deltaY > 0 && holding()) {e.preventDefault();rush();}};
   let touchY = 0;
   addEventListener('touchstart',e => {touchY = e.touches[0].clientY;},{passive:true});
-  addEventListener('touchmove',e => {
+  const dragged = e => {
     if (holding() && e.touches[0].clientY < touchY) {e.preventDefault();rush();}
-  },{passive:false});
+  };
+  // A listener that may hold the page makes every scroll of it wait for the
+  // script, so these are there only around the line itself.
+  let guarded = false;
+  function guard() {
+    const t = travel(), on = !reduced.matches && typed < chars.length && t > TYPE_AT-1.5 && t < TYPE_AT+1.5;
+    if (on === guarded) return;
+    guarded = on;
+    const set = on ? addEventListener : removeEventListener;
+    set('wheel',wheeled,{passive:false});
+    set('touchmove',dragged,{passive:false});
+  }
+  addEventListener('scroll',guard,{passive:true});guard();
   addEventListener('keydown',e => {
     if (holding() && ['ArrowDown','PageDown',' ','End'].includes(e.key)) {e.preventDefault();rush();}
   });
@@ -143,9 +155,10 @@
       c.classList.toggle('is-in',i < n);
       c.classList.toggle('is-caret',i === n-1 && n < chars.length);
     });
+    guard();
   }
 
-  let last = 0,grainAt = 0,panAt = 0,flakeX = 0,flakeY = 0;
+  let snowed = true,last = 0,grainAt = 0,panAt = 0,flakeX = 0,flakeY = 0;
   function frame(now) {
     const dt = Math.min(.05,(now-last)/1000 || 0);
     last = now;
@@ -205,11 +218,14 @@
       const lift = ramp(t,2.75,3.45);
       turn.style.transform = `translateY(${-lift*38}vh)`;
     }
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    ctx.clearRect(0,0,w,h);
-    const fade = Math.max(smear*.65, window.nightPaint || 0);
+    const fade = Math.max(smear*.65, window.nightPaint || 0), snowing = fade < .99;
+    if (snowing || snowed) {
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      ctx.clearRect(0,0,w,h);
+    }
+    snowed = snowing;
 
-    for (const f of flakes) {
+    if (snowing) for (const f of flakes) {
       if (animate) {
         f.y += f.v*dt;
         f.x += (WIND*f.v + Math.sin(now/1000*f.rate+f.phase)*f.sway)*dt;
@@ -250,7 +266,7 @@
       uniform sampler2D uPaint, uFlakes, uSheet;
       uniform vec2 uSize, uRes, uDrift, uStall;
       uniform vec3 uView;
-      uniform float uSky, uTime, uScroll, uSmear, uPx, uFade, uPaper;
+      uniform float uSky, uTime, uScroll, uSmear, uPx, uFade, uPaper, uFine;
       out vec4 outColor;
       float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
       float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
@@ -352,7 +368,7 @@
           float field = big*.88 + fib*.12 + fbm(q/9.)*.04;
           // Film grain, re-exposed about twelve times a second.
           float tick = floor(uTime*12.);
-          float g = hash(floor(s/1.6) + vec2(tick*17.3, tick*5.1)) - .5;
+          float g = hash(floor(s/uFine) + vec2(tick*17.3, tick*5.1)) - .5;
           float thr = mix(1.25, -.45, uPaper);
           // A long, soft front, dithered by the grain like light on film,
           // rather than a clean line between dark and white.
@@ -397,7 +413,7 @@
     const loc = g.getAttribLocation(prog,'a');
     g.enableVertexAttribArray(loc);
     g.vertexAttribPointer(loc,2,g.FLOAT,false,0,0);
-    const u = name => g.getUniformLocation(prog,name);
+    const at = {}, u = name => at[name] ??= g.getUniformLocation(prog,name);
     let ready = 0;
     function texture(unit,src,mips) {
       const tex = g.createTexture();
@@ -427,13 +443,16 @@
     g.uniform2f(u('uStall'),STALL.x,STALL.y);
     return {draw(o) {
       if (ready < 3) return;
-      const ratio = Math.min(1.5,devicePixelRatio || 1);
+      // The sheet that comes over the night is all soft shapes, and the dearest
+      // part to draw: it is drawn a little coarser.
+      const ratio = Math.min(o.paper > 0 || o.fade > .5 ? 1 : 1.5,devicePixelRatio || 1);
       const cw = Math.round(o.width*ratio), ch = Math.round(o.height*ratio);
       if (canvas.width !== cw || canvas.height !== ch) {canvas.width = cw;canvas.height = ch;}
       g.viewport(0,0,cw,ch);
       g.uniform2f(u('uRes'),cw,ch);
       g.uniform3f(u('uView'),o.view[0],o.view[1],o.view[2]/ratio);
       g.uniform1f(u('uPx'),o.view[2]);
+      g.uniform1f(u('uFine'),1.6*ratio/1.5);
       g.uniform1f(u('uTime'),o.time);
       g.uniform1f(u('uScroll'),o.scroll);
       g.uniform2f(u('uDrift'),o.drift[0],o.drift[1]);

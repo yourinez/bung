@@ -1,6 +1,6 @@
 // Part three behind the stall (laid out by bench-art.js). Four things can be
-// chosen. Each does what it does, and the vendor's words come with it on a note
-// that is stuck in the empty display case, and stays there with the others.
+// chosen. Each does what it does, and the vendor's words come with it, written on
+// a paper bag that is set down in front, and stays with the others.
 (()=>{
   const scene=document.querySelector('.bench-scene');
   if(!scene)return;
@@ -10,44 +10,79 @@
   const hint=scene.querySelector('.bench-hint'),next=scene.querySelector('.bench-next');
   const layer=document.createElement('div');
   layer.className='bench-art beat-0';layer.setAttribute('aria-hidden','true');table.prepend(layer);
+  // The kettle stands nearest of all: the bags are set down behind it.
+  const front=layer.cloneNode();front.classList.add('bench-front');scene.querySelector('.bench-notes').after(front);
   // The line of a thing drawn again by hand: three of them, shown in turn.
   pin.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute" aria-hidden="true">${[3,11,27].map((s,i)=>`<filter id="bench-w${i}" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="1" seed="${s}"/><feDisplacementMap in="SourceGraphic" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>`).join('')}</svg>`);
   let open=-1,laid=false,touched=-1e9,over=false,W=0,H=0,A=null,timer=0,hop=-1,pour=0,ticks=0;
-  // Where each note is stuck: side by side, or two by two on an upright page.
-  const ROW=['bag','mould','kettle','clock'],PAIRS=[['bag','mould'],['clock','kettle']];
-  const LEAN={bag:-1.6,mould:1.1,kettle:-.8,clock:1.5},DROP={bag:.1,mould:.8,kettle:.15,clock:.6};
+  // Where each bag is put: side by side, under the things; on an upright page
+  // two in front, in the order they are chosen, and two behind those.
+  const ROW=['bag','mould','kettle','clock'],turns=[];
+  const LEAN={bag:-.7,mould:.5,kettle:-.4,clock:.8};
+  notes.forEach(n=>n.insertAdjacentHTML('afterbegin','<svg class="bag" aria-hidden="true"></svg>'));
+  // A white paper bag at the size it is needed, soft as everything else in the
+  // stall: no straight edge and no sharp corner, thin washes for its folds, and a
+  // pale brown line that breaks off here and there. It stays behind the words.
+  pin.insertAdjacentHTML('beforeend',`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <filter id="bag-pen" x="-3%" y="-3%" width="106%" height="106%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".014" numOctaves="2" seed="5"/><feDisplacementMap in="SourceGraphic" scale="9" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <filter id="bag-wash" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="8" result="b"/><feTurbulence type="fractalNoise" baseFrequency=".013 .016" numOctaves="3" seed="8" result="n"/><feDisplacementMap in="b" in2="n" scale="34" xChannelSelector="R" yChannelSelector="G"/></filter>
+    <filter id="bag-soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.1"/></filter></defs></svg>`);
+  function bagArt(w,h,head,k){
+    const f=x=>x.toFixed(1),H=h+head,y=v=>f(head+v),x=v=>f(w*v),low=v=>f(H-w*v),s=[.02,-.025,.01,-.015][k%4],t=[0,.012,-.01,.006][k%4],id=`bag-${k}`;
+    const rim=`M${x(.012)} ${y(-head*.1)}C${x(.16)} ${y(head*.42)} ${x(.34+s)} ${y(head*.5)} ${x(.52+s)} ${y(head*.46)}C${x(.72)} ${y(head*.44)} ${x(.88)} ${y(head*.3)} ${x(.988)} ${y(-head*.2)}`;
+    const right=`C${x(.998)} ${y(h*.2)} ${x(.968+t)} ${y(h*.42)} ${x(.978)} ${y(h*.62)}C${x(.984)} ${y(h*.78)} ${x(.996)} ${low(.12)} ${x(.984)} ${low(.05)}C${x(.978)} ${low(.018)} ${x(.955)} ${low(.012)} ${x(.92)} ${low(.014)}`;
+    const base=`C${x(.74)} ${low(.004)} ${x(.6+s)} ${low(.022)} ${x(.44)} ${low(.012)}C${x(.3)} ${low(.003)} ${x(.2)} ${low(.018)} ${x(.08)} ${low(.012)}C${x(.04)} ${low(.012)} ${x(.02)} ${low(.025)} ${x(.016)} ${low(.06)}`;
+    const left=`C${x(.004)} ${low(.16)} ${x(.03+t)} ${y(h*.7)} ${x(.026)} ${y(h*.5)}C${x(.022)} ${y(h*.3)} ${x(.002)} ${y(h*.16)} ${x(.012)} ${y(-head*.1)}`;
+    const far=`M${x(.012)} ${y(-head*.1)}C${x(.14)} ${y(-head*.72)} ${x(.34)} ${y(-head*.8)} ${x(.52+s)} ${y(-head*.82)}C${x(.74)} ${y(-head*.84)} ${x(.9)} ${y(-head*.7)} ${x(.988)} ${y(-head*.2)}`;
+    const body=rim+right+base+left+'Z',blot=(d,c,o)=>`<path d="${d}" fill="${c}" fill-opacity="${o}"/>`,pen=(d,b,o,dash='')=>`<path d="${d}" fill="none" stroke="#9a7a5b" stroke-width="${b}" stroke-opacity="${o}" stroke-linecap="round" stroke-linejoin="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+    // A fold is one stroke of a loaded brush: thick in the middle, gone at the ends.
+    const fold=(a,b,c,d,e,g,thick,o)=>`<path d="M${a} ${b}Q${c} ${d} ${e} ${g}Q${f(+c+thick)} ${f(+d+thick)} ${a} ${b}Z" fill="#c3a684" fill-opacity="${o}"/>`;
+    return [`0 0 ${f(w)} ${f(H)}`,`<defs><clipPath id="${id}"><path d="${body}"/></clipPath></defs>
+    <g filter="url(#bag-pen)"><path d="${far}L${x(.9)} ${y(head*.5)}L${x(.1)} ${y(head*.5)}Z" fill="#e9dcc6"/>
+      <path d="${body}" fill="#fffaee"/>
+      <g clip-path="url(#${id})"><g filter="url(#bag-wash)">
+        ${blot(`M${x(.95)} ${y(0)}Q${x(.9)} ${y(h*.5)} ${x(.95)} ${f(H)}L${x(1.1)} ${f(H+20)}L${x(1.1)} ${y(-20)}Z`,'#d9c09c',.62)}
+        ${blot(`M${x(-.1)} ${low(-.1)}L${x(-.1)} ${low(.13)}Q${x(.06)} ${low(.07)} ${x(.2)} ${low(.015)}T${x(.5)} ${low(.03)}T${x(.86)} ${low(.05)}L${x(1.1)} ${low(.16)}L${x(1.1)} ${low(-.1)}Z`,'#d9c09c',.6)}
+        ${blot(`M${x(-.1)} ${y(h*.3)}Q${x(.06)} ${y(h*.55)} ${x(-.02)} ${y(h*.85)}L${x(-.1)} ${y(h*.85)}Z`,'#dfc9a8',.6)}</g>
+        <g filter="url(#bag-soft)">${fold(x(.045),y(h*.8),x(.075),y(h*.88),x(.15),y(h*.93),w*.012,.5)}${fold(x(.955),y(h*.2),x(.925),y(h*.3),x(.945),y(h*.42),w*.01,.45)}${fold(x(.8+s),y(h*.955),x(.89),y(h*.93),x(.955),y(h*.84),w*.011,.45)}${fold(x(.04),y(h*.12),x(.055),y(h*.2),x(.045),y(h*.3),w*.008,.35)}</g></g>
+      ${pen(far,1.2,.38)}${pen(rim,1.5,.5)}${pen(`M${x(.988)} ${y(-head*.2)}${right}${base}${left}`,1.5,.55,`${f(w*.5)} ${f(w*.03)} ${f(w*.28)} ${f(w*.05)}`)}</g>`];
+  }
   // The thing under the cursor, or the one whose turn it is, stirs a little.
   function stir(i){names.forEach((n,k)=>scene.classList.toggle(`at-${n}`,k===i));}
   function plan(){
     const a=pin.clientWidth,b=pin.clientHeight;
     if(!a||A&&a===W&&b===H)return;
-    W=a;H=b;A=layBench(W,H);layer.innerHTML=A.html;
+    W=a;H=b;A=layBench(W,H);layer.innerHTML=A.html;front.replaceChildren(...layer.querySelectorAll('.b-pour,.b-kettle'));
     scene.classList.toggle('is-tall',A.tall);
     items.forEach((el,i)=>['left','top','width','height'].forEach((p,k)=>{el.style[p]=`${A.items[names[i]][k].toFixed(1)}px`;}));
     stick();dial();
   }
-  // As large as lets every note into the case.
+  // As large as lets every bag stand in the case, all on the same ledge.
   function stick(){
-    const [x,y,w,h]=A.board,of=n=>notes[names.indexOf(n)],gap=A.tall?W*.024:W*.013,cols=A.tall?2:4,cw=(w-gap*(cols-1))/cols;
-    notes.forEach((n,i)=>{n.style.width=`${cw.toFixed(1)}px`;n.style.setProperty('--lean',`${LEAN[names[i]]}deg`);});
-    const rows=A.tall?PAIRS:ROW.map(n=>[n]),pad=A.tall?22:14;
-    let size=A.tall?Math.min(25,W*.044):Math.min(29,W*.0165);
-    const tallest=()=>Math.max(...rows.map(c=>c.reduce((s,n)=>s+of(n).offsetHeight,0)+pad*(c.length-1)));
-    for(;size>11.5;size-=.5){notes.forEach(n=>n.style.setProperty('--size',`${size}px`));if(tallest()<=h-8+(A.tall?0:H*.04))break;}
-    let foot=0;
-    rows.forEach((c,k)=>{
-      const free=Math.max(0,h-c.reduce((s,n)=>s+of(n).offsetHeight,0)-pad*(c.length-1));
-      let top=y+(A.tall?Math.min(free*(k?.6:.25),40):free*DROP[c[0]]);
-      c.forEach(n=>{
-        const el=of(n),[bx,by,bw,bh]=A.items[n],left=x+k*(cw+gap);
-        el.style.left=`${left.toFixed(1)}px`;el.style.top=`${top.toFixed(1)}px`;
-        // It comes from the thing it belongs to.
-        el.style.setProperty('--fx',`${(bx+bw/2-left-cw/2).toFixed(0)}px`);el.style.setProperty('--fy',`${(by+Math.min(bh/2,H*.12)-top).toFixed(0)}px`);
-        top+=el.offsetHeight+pad;foot=Math.max(foot,top-pad);
+    const [x,y,w,h]=A.board,of=n=>notes[names.indexOf(n)],gap=A.tall?W*.02:W*.011,cols=A.tall?2:4,cw=(w-gap*(cols-1))/cols;
+    const queue=[...turns,...ROW.filter(n=>!turns.includes(n))],rows=A.tall?[queue.slice(2),queue.slice(0,2)]:[ROW],head=cw*.085,floor=y+h+(A.tall?H*.012:H*.026),over=A.tall?head*.6:0;
+    notes.forEach((n,i)=>{n.style.width=`${cw.toFixed(1)}px`;n.style.height='';n.style.setProperty('--lean',`${LEAN[names[i]]}deg`);});
+    let size=A.tall?Math.min(25,W*.044):Math.min(29,W*.0165),tall=[];
+    for(;size>11.5;size-=.5){
+      notes.forEach(n=>n.style.setProperty('--size',`${size}px`));
+      const high=Math.max(...notes.map(n=>n.offsetHeight));tall=rows.map(()=>high);
+      if((high+head)*rows.length-over<=floor-y)break;
+    }
+    // What room is left is shared out, so that the bags are not squat.
+    const spare=Math.max(0,floor-y+over-(tall[0]+head)*rows.length);
+    tall=tall.map(v=>v+Math.min(spare/rows.length*(A.tall?.4:.7),cw*.16));
+    let stand=floor;
+    [...rows].reverse().forEach((r,k)=>{
+      const high=tall[rows.length-1-k];
+      r.forEach((n,c)=>{
+        const el=of(n),bag=el.querySelector('.bag'),[box,art]=bagArt(cw,high,head,names.indexOf(n));
+        el.style.left=`${(x+c*(cw+gap)).toFixed(1)}px`;el.style.top=`${(stand-high).toFixed(1)}px`;el.style.height=`${high.toFixed(1)}px`;el.style.zIndex=A.tall&&!k?2:1;
+        bag.setAttribute('viewBox',box);bag.style.top=`${(-head).toFixed(1)}px`;bag.style.height=`${(high+head).toFixed(1)}px`;bag.innerHTML=art;
       });
+      stand-=high+head-over;
     });
-    // As near the middle as it can be without lying on a note.
-    next.style.top=`${Math.min(H*.86,Math.max(H*.5,foot+H*.03)).toFixed(0)}px`;
+    // Just under them.
+    next.style.top=`${Math.min(H*.86,Math.max(H*.5,floor+H*.03)).toFixed(0)}px`;
   }
   function choose(i){
     open=i;touched=performance.now();hop=-1;stir(-1);clearTimeout(pour);
@@ -55,6 +90,7 @@
     scene.classList.remove('is-pouring');
     if(i<0)return;
     const n=names[i];
+    if(!turns.includes(n)){turns.push(n);if(A.tall)stick();}
     notes[i].style.setProperty('--wait',n==='kettle'?'1.5s':n==='mould'?'.9s':'.45s');
     notes[i].classList.add('is-on');notes[i].inert=false;scene.classList.add(`done-${n}`);
     const left=notes.filter(x=>!x.classList.contains('is-on')).length;
@@ -91,7 +127,8 @@
     layer.querySelector('.b-day').style.opacity=free?(day*.6).toFixed(2):0;layer.querySelector('.b-night').style.opacity=free?(night*.66).toFixed(2):0;
   }
   const clock=names.indexOf('clock');
-  const now=()=>{const d=new Date();return d.getHours()*60+d.getMinutes();};
+  // Seventeen past three in the afternoon, whenever the page is read.
+  const now=()=>15*60+17;
   // It runs on, half a day or more, slows down, and stops at that hour.
   const TURN=2600;
   function spin(t){
@@ -105,7 +142,7 @@
 
   function tick(){
     ticks++;
-    if(!still.matches)layer.className=`bench-art beat-${ticks%3}`;
+    if(!still.matches){layer.className=`bench-art beat-${ticks%3}`;front.className=`${layer.className} bench-front`;}
     if(ticks%3===0&&open!==clock)show(now(),ticks%6===0);
     // Left alone, the ones not yet chosen stir in turn, to show that they can be.
     if(laid&&!shut&&!over&&!still.matches&&performance.now()-touched>5000){
@@ -139,6 +176,7 @@
     const dim=calm?0:1-soft(eye,1.6,BLINK);
     layer.style.filter=dim>0&&eye>.7?`blur(${(Math.round(dim*22)/2).toFixed(1)}px) brightness(${(1+dim*.16).toFixed(3)})`:'';
     layer.style.transform=dim>0?`scale(${(1+dim*.05).toFixed(4)})`:'';
+    front.style.filter=layer.style.filter;front.style.transform=layer.style.transform;
     const was=laid;laid=eye>1.92;if(was!==laid){scene.classList.toggle('is-laid',laid);touched=Math.max(touched,now-3500);}
     if(eye!==goal){eyeAt=now;eyeRaf=requestAnimationFrame(look);}else eyeAt=0;
   }

@@ -392,16 +392,11 @@ main {background:#19120f}
 .account p + p {margin-top:1.35em}
 /* The copy flows across the last pinned viewport, then scrolls with the page. */
 .is-interactive .account {margin-top:calc(-94svh - var(--story-hold,0svh))}
-.is-interactive .account-rise {padding-bottom:var(--story-hold,0svh)}
-/* Held back against the scroll, half as fast in the middle of the screen. The
-   browser does it along with the scroll itself; moved by the script a moment
-   later (renderAccountRise, for browsers without this), the text trembles.
-   130svh is STORY_HOLD in script.js, 224svh that and the .94 above. */
-@supports (animation-timeline:--account) {
-  .is-interactive .account:has(> .account-rise) {view-timeline:--account block}
-  .is-interactive .account-rise {animation:account-hold linear both;animation-timeline:--account;animation-range:cover 0px cover 224svh;will-change:transform}
-}
-@keyframes account-hold {0% {transform:translateY(0.000svh)} 5% {transform:translateY(3.721svh)} 10% {transform:translateY(8.320svh)} 15% {transform:translateY(13.699svh)} 20% {transform:translateY(19.760svh)} 25% {transform:translateY(26.406svh)} 30% {transform:translateY(33.540svh)} 35% {transform:translateY(41.064svh)} 40% {transform:translateY(48.880svh)} 45% {transform:translateY(56.891svh)} 50% {transform:translateY(65.000svh)} 55% {transform:translateY(73.109svh)} 60% {transform:translateY(81.120svh)} 65% {transform:translateY(88.936svh)} 70% {transform:translateY(96.460svh)} 75% {transform:translateY(103.594svh)} 80% {transform:translateY(110.240svh)} 85% {transform:translateY(116.301svh)} 90% {transform:translateY(121.680svh)} 95% {transform:translateY(126.279svh)} 100% {transform:translateY(130.000svh)}}
+.is-interactive .account-hold {position:sticky;top:34svh}
+/* It stands still for STORY_HOLD (script.js) and the 28svh more that it would
+   take to reach the top, so the stage and the text leave together. */
+.is-interactive .account-rise::after {content:"";display:block;height:calc(var(--story-hold,0svh) + 28svh)}
+@media(max-width:650px){.is-interactive .account-hold {top:26svh}.is-interactive .account-rise::after {height:calc(var(--story-hold,0svh) + 20svh)}}
 @media(max-width:650px){.account{margin-inline:max(24px,7vw) auto;width:calc(100% - 2 * max(24px,7vw))}}
 
 .family-scene {width:min(80vw,72rem);margin:clamp(34px,6svh,64px) 0 clamp(60px,12svh,130px)}
@@ -440,6 +435,8 @@ main {background:#19120f}
 .is-interactive .family-quotes .family-reply {opacity:var(--reply-opacity,0)}
 
 .is-interactive .second-intro {height:615svh}
+/* It comes over the end of A's story, which is empty dark by then. */
+.is-interactive .second-intro {margin-top:-45svh}
 .second-stage {background:#19120f}
 .is-interactive .second-stage .profile {visibility:hidden}
 .is-interactive .account.b-account {margin-top:0}
@@ -895,7 +892,7 @@ html:not(.is-interactive) .chapter-two .part {position:static;transform:none}
 .sales-end>div>* {grid-area:1/1}
 .sales-end h3 {margin:0}
 .is-interactive .chapter-transition {height:665svh}
-.is-interactive .freedom-transition {height:735svh}
+.is-interactive .freedom-transition {height:775svh}
 .freedom-transition .stage {background:#19120f}
 .part-two-title {min-height:66svh;display:grid;align-content:center;text-align:center;background:var(--page);color:#24231f;padding:24px;font-family:var(--serif)}
 .part-two-title h2 {margin:0;font-size:clamp(30px,6vw,76px);word-break:keep-all}
@@ -934,7 +931,19 @@ main .bridge-dialogue p:is(.dialogue-question,.dialogue-answer),main .bridge-dia
 .bridge-dialogue p.dialogue-question {justify-self:end;border-radius:1.15em 1.15em .15em 1.15em;background:#79502d;color:#fff;transform-origin:100% 100%}
 .dialogue-question::before,.answer-surface::after {display:none}
 .bridge-dialogue p.dialogue-answer {justify-self:start;margin-left:calc(var(--face) + var(--aside));font-weight:700}
-.is-interactive .bridge-dialogue .answer-anchor {color:inherit}
+.answer-anchor {white-space:nowrap}
+.answer-anchor i {display:inline-block;width:.4em;height:.4em;margin:0 .15em;border-radius:50%;background:#6d5f52;vertical-align:.14em}
+.is-interactive .answer-anchor i {background:none}
+/* The answer is being written: the dots beat in turn, until they leave the bubble */
+.freedom-dots {display:none}
+.is-interactive .freedom-dots {display:block;position:absolute;z-index:4;inset:0;pointer-events:none}
+.freedom-dots b {position:absolute;left:-10px;top:-10px;width:20px;height:20px;visibility:hidden}
+.freedom-dots i {display:block;width:100%;height:100%;border-radius:50%;background:#3b322a;animation:writing 1.35s ease-in-out infinite}
+.freedom-dots b:nth-child(2) i {animation-delay:.18s}
+.freedom-dots b:nth-child(3) i {animation-delay:.36s}
+@keyframes writing {0%,62%,100% {transform:none;opacity:calc(1 - .62*var(--beat,1))}28% {transform:translateY(calc(-46%*var(--beat,1)));opacity:1}}
+@media(prefers-reduced-motion:reduce){.freedom-dots i {animation:none}}
+.freedom-live span {display:inline-block}
 @media(min-width:760px){.ask-break {display:none}}
 .answer-surface {border-radius:1.15em 1.15em 1.15em .15em;background:#fff;transform-origin:0 100%}
 .answer-surface::before {content:"";position:absolute;bottom:0;left:calc((var(--face) + var(--aside))*-1);width:var(--face);height:var(--face);border-radius:50%;background:url(images/vendor-profile.webp?v=1) center/cover}
@@ -1102,8 +1111,8 @@ main .bridge-dialogue p:is(.dialogue-question,.dialogue-answer),main .bridge-dia
    by one. When IMF arrives each one tears in two, and the torn pieces stay
    on the screen while the account rises over them. */
 .jobs {
-  --tag-w:clamp(220px,min(31vw,48svh),460px);
-  --tag-h:calc(var(--tag-w) * .35);
+  --tag-w:clamp(210px,min(29.5vw,45.6svh),437px);
+  --tag-h:calc(var(--tag-w) * .3146);
 }
 .job-card {
   display:block;
@@ -1126,7 +1135,7 @@ main .bridge-dialogue p:is(.dialogue-question,.dialogue-answer),main .bridge-dia
 .job-card:nth-child(3) {--x:33;--y:66;--tilt:-1.5deg}
 .job-card:nth-child(4) {--x:67;--y:79;--tilt:2.5deg}
 @media (max-aspect-ratio:4/5) {
-  .jobs {--tag-w:clamp(180px,60vw,380px)}
+  .jobs {--tag-w:clamp(171px,57vw,361px)}
   .job-card:nth-child(1) {--x:38;--y:40}
   .job-card:nth-child(2) {--x:62;--y:53}
   .job-card:nth-child(3) {--x:38;--y:66}
@@ -1151,13 +1160,13 @@ main .bridge-dialogue p:is(.dialogue-question,.dialogue-answer),main .bridge-dia
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .52 0 0 0 0 .47 0 0 0 -.5 .42'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0/220px 220px,
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='140'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .03' numOctaves='3' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .8 0 0 0 0 .77 0 0 0 0 .72 0 0 0 .9 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E") center/100% 100%,
     linear-gradient(112deg, rgba(255,255,255,.16), rgba(255,255,255,0) 42%, rgba(60,45,30,.1)),
-    url("images/label-blank.png") center/100% 100% no-repeat;
+    url("images/label-red.webp") center/100% 100% no-repeat;
   background-blend-mode:multiply, multiply, soft-light, normal;
   /* Only where the label is, less the corner that has lifted. */
-  -webkit-mask:url("images/label-blank.png") center/100% 100% no-repeat,
+  -webkit-mask:url("images/label-red.webp") center/100% 100% no-repeat,
     linear-gradient(var(--cut,225deg), transparent calc(var(--tag-h) * var(--peel,.2) * .7071), #000 calc(var(--tag-h) * var(--peel,.2) * .7071 + .6px));
   -webkit-mask-composite:source-in;
-  mask:url("images/label-blank.png") center/100% 100% no-repeat,
+  mask:url("images/label-red.webp") center/100% 100% no-repeat,
     linear-gradient(var(--cut,225deg), transparent calc(var(--tag-h) * var(--peel,.2) * .7071), #000 calc(var(--tag-h) * var(--peel,.2) * .7071 + .6px));
   mask-composite:intersect;
 }
@@ -1208,7 +1217,7 @@ main .bridge-dialogue p:is(.dialogue-question,.dialogue-answer),main .bridge-dia
   top:50%;
   transform:translateY(-52%);
   text-align:center;
-  font-size:calc(var(--tag-w) * .15);
+  font-size:calc(var(--tag-w) * .158);
   line-height:1;
   letter-spacing:.06em;
   white-space:nowrap;
@@ -1415,4 +1424,6 @@ main .jobs .card-title {
 .sales-screen {background:var(--page-grain,none) 0 0/var(--page-grain-size,160px)}
 /* So does the scene with the price signs. */
 .price-lead {margin-top:-2px!important}
+/* The text before it takes over the grain of the page towards its end. */
+.is-interactive .day-reading::after {content:"";position:absolute;z-index:7;inset:auto 0 0;height:160px;pointer-events:none;background:var(--page-grain,none) 0 0/var(--page-grain-size,160px);-webkit-mask-image:linear-gradient(transparent,#000);mask-image:linear-gradient(transparent,#000)}
 .price-lead .step-pin {background:var(--page-grain,none) 0 0/var(--page-grain-size,160px)}

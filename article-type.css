@@ -118,7 +118,8 @@ main .part-two-scene .part-two-title p {margin-bottom:.35em}
 
 /* ---- Who is speaking: "67세 A씨 / 지역 · 자리 · 경력", the same everywhere ---- */
 .is-interactive main .stage .profile,main .witness .c-id {
-  position:absolute;inset:45svh 24px auto;transform:translateY(-50%);text-align:center;
+  /* The one place for who is speaking: the middle of the screen. */
+  position:absolute;inset:50svh 24px auto;transform:translateY(-50%);text-align:center;
 }
 main .stage .profile h2,main .witness .c-id .c-name {
   position:static;margin:0;

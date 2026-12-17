@@ -94,7 +94,7 @@
   const LEAVE = 7.8, TITLE = LEAVE+2.3;
   const air = scene.querySelector('.map-air'), sky = air.getContext('2d');
 
-  const print = picture('images/pastry-print.png?v=4');
+  const print = picture('images/pastry-print.webp?v=4');
   const chart = picture('images/phone-map.jpg?v=3');
   const ready = image => image.complete && image.naturalWidth;
 
@@ -345,20 +345,24 @@
   // What people say, as the pastries go. With room they gather either side
   // of the phone and stay; on a narrow screen they pass up over it.
   const says = [...scene.querySelectorAll('.map-says li')];
-  // Side, height, and place across the margin (0 by the phone, 1 far out).
-  // A few touch the phone: some lie over its edge, some slip behind it. The
-  // last number is the turn in which each one turns up.
-  const SEATS = [
-    [-1,.515,'over',0],[1,.105,.62,2],[-1,.12,.8,3],[1,.87,.2,1],[-1,.88,.3,5],
-    [1,.465,'under',4],[-1,.31,'under',7],[1,.655,.85,6],[-1,.69,.95,8],[1,.285,'over',9]
+  // Down the left and down the right: which one, and its place across the
+  // margin (0 by the phone, 1 far out). A few touch the phone: some lie over
+  // its edge, some slip behind it.
+  const SIDES = [
+    [-1,[[3,.8],[13,.12],[9,'under'],[2,.9],[0,'over'],[12,.95],[5,.3],[6,.75]]],
+    [1,[[1,.62],[8,.1],[15,'over'],[11,.95],[7,'under'],[10,.8],[14,'over'],[4,.5]]]
   ];
+  const SEATS = [];
+  for (const [side,list] of SIDES) for (const [i,place] of list) SEATS[i] = [side,place];
+  // The turn in which each one turns up, so that they come from all over.
+  const TURN = [0,2,5,3,1,7,9,4,12,8,6,11,13,10,15,14];
   const OVER = 30, UNDER = 46;
   let aside = false;
   function seat() {
     const room = (W-phone.w)/2, range = document.createRange();
     aside = room >= 240;
     says.forEach((li,i) => {
-      const [side,height,place] = SEATS[i%SEATS.length], near = side < 0 ? 'Right' : 'Left';
+      const [side,place] = SEATS[i], near = side < 0 ? 'Right' : 'Left';
       const lap = place === 'over' ? OVER : place === 'under' ? UNDER : 0;
       li.removeAttribute('style');
       li.style.maxWidth = aside ? `${Math.round(Math.min(430,room-44)+lap)}px` : '84%';
@@ -375,22 +379,29 @@
       if (!aside) {li.style.top = '0';li.style[i%2 ? 'right' : 'left'] = '16px';return;}
       const gap = lap ? -lap : 32+place*Math.max(0,room-wide-60);
       li.style[side < 0 ? 'right' : 'left'] = `${Math.round(W/2+phone.w/2+gap)}px`;
-      li.style.top = `${Math.round(H*height-li.offsetHeight/2)}px`;
       if (place === 'under') {
         const cut = UNDER+2;
         li.style.clipPath = side < 0 ? `inset(-50px ${cut}px -50px -50px)` : `inset(-50px -50px -50px ${cut}px)`;
         li.style.setProperty('--shade',`linear-gradient(to ${side < 0 ? 'left' : 'right'},transparent ${cut}px,rgba(40,30,20,calc(.26 - .26*var(--out,0))) ${cut}px,transparent ${cut+26}px)`);
       }
     });
+    // From the top of the screen to the foot, with even room between them.
+    if (aside) for (const [side,list] of SIDES) {
+      const cards = list.map(([i]) => says[i]), high = cards.map(li => li.offsetHeight);
+      const edge = H*(side < 0 ? .045 : .065), gap = (H-edge*2-high.reduce((a,b) => a+b,0))/(cards.length-1);
+      let top = edge;
+      cards.forEach((li,k) => {li.style.top = `${Math.round(top)}px`;top += high[k]+gap;});
+    }
   }
   function talk(t) {
     if (still.matches) {says.forEach(li => li.removeAttribute('style'));return;}
     says.forEach((li,i) => {
-      const start = 5.5+(aside ? SEATS[i%SEATS.length][3] : i)*(aside ? .145 : .165);
+      const start = 5.5+(aside ? TURN[i]*.098 : i*.165);
       let seen, y;
       if (aside) {seen = ramp(t,start,start+.16);y = (1-seen)*10;}
       else {
-        const run = (t-start)/1.05;
+        // One after another up the phone, counted in screens of scrolling.
+        const run = ((t < 7.05 ? 5.5+(t-5.5)*2.55/1.55 : t+1)-start)/1.05;
         seen = ramp(run,0,.14)*(1-ramp(run,.84,1));
         y = H*mix(.84,.16,clamp(run));
       }
@@ -401,8 +412,8 @@
   }
 
   // The whole country is held a while, and the change from land to phone takes
-  // twice the scroll of everything else.
-  const pace = s => s < 3.75 ? s : s < 4.2 ? 3.75+(s-3.75)/3 : s < 6.3 ? 3.9+(s-4.2)/2 : s-1.35;
+  // twice the scroll of everything else. While people talk it goes slower too.
+  const pace = s => s < 3.75 ? s : s < 4.2 ? 3.75+(s-3.75)/3 : s < 6.3 ? 3.9+(s-4.2)/2 : s < 6.85 ? s-1.35 : s < 9.4 ? 5.5+(s-6.85)*1.55/2.55 : s-2.35;
   // How dark it is round the edges. The light is poor from the first sight of
   // the land; as the pastries drop away it closes in and cannot keep steady,
   // and with the last of them it goes out altogether.

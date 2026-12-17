@@ -21,3 +21,18 @@ python3 -m http.server 4173
 붕어빵 이미지는 내장 ImageGen으로 제작했습니다.
 
 > Photorealistic editorial cutout photograph of one Korean bungeoppang fish-shaped baked street pastry, viewed nearly from above, horizontal head left and fan tail right, authentic embossed fish scales and fin, irregular golden-brown crisp baked surface, soft neutral daylight, understated newspaper food photography. One whole pastry filling the frame with margin, sitting on genuinely transparent background, no other objects, no props, no lettering, no cast shadow.
+
+## 공개 댓글
+
+마지막 페이지의 댓글 게시판은 로그인 없이 한 장씩 붙이는 포스트잇입니다. 글은 Firebase의 Cloud Firestore에 저장됩니다.
+
+연결하는 순서:
+
+1. [Firebase 콘솔](https://console.firebase.google.com)에서 프로젝트를 만듭니다. Google 애널리틱스는 꺼도 됩니다.
+2. Firestore Database에서 데이터베이스를 만듭니다. ID는 `(default)` 그대로, 위치는 서울(`asia-northeast3`), 시작 방식은 프로덕션 모드로 고릅니다.
+3. Firestore의 ‘규칙’ 탭에 [firestore.rules](firestore.rules)의 내용을 통째로 붙여넣고 게시합니다.
+4. 프로젝트 설정에서 웹 앱(`</>`)을 추가하고, 화면에 나오는 `projectId`와 `apiKey`를 [comments-config.js](comments-config.js)에 적습니다.
+
+두 값은 웹페이지에 공개되는 식별자입니다. 읽고 쓰는 권한은 규칙이 정하며, 방문자는 200자 이하의 글과 12자 이하의 닉네임(선택)을 새로 붙일 수만 있고 고치거나 지울 수 없습니다. 부적절한 글은 Firebase 콘솔의 `comments`에서 지웁니다.
+
+값이 비어 있으면 내 컴퓨터에서는 미리보기로 열려 그 브라우저에만 저장되고, 배포된 페이지에서는 ‘준비하고 있어요’로 표시됩니다.

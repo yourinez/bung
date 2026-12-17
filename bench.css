@@ -1,6 +1,6 @@
 /* ---- Part three: the stall as the vendor sees it, filling the page. Four
-   things in it can be chosen, and each brings a note with it, stuck in the empty
-   display case, where it stays (bench-art.js lays it out, bench.js runs it). ---- */
+   things in it can be chosen, and each brings a paper bag with it, set down in
+   front, where it stays (bench-art.js lays it out, bench.js runs it). ---- */
 .bench-scene {position:relative;z-index:3;background:#c9a687;color:#33241a}
 /* It lies over the end of the title, unseen, until the lids are shut (blink.js) */
 .is-interactive .bench-scene {height:640svh;margin-top:-260svh;background:none;pointer-events:none}
@@ -11,6 +11,7 @@
 .bench-lids {position:absolute;inset:0;z-index:9;width:100%;height:100%;pointer-events:none}
 .bench-art :is(.bench-back,.bench-sky,.bench-counter,.bench-prop,.b-pour) {position:absolute;display:block}
 .bench-art,.bench-art * {pointer-events:none}
+.bench-front {position:absolute;z-index:5;left:0;top:0;width:100%;height:0}
 .bench-counter {background:url(images/bench-counter.webp?v=9) 50% 0/cover}
 .bench-sky {-webkit-mask-size:100% 100%;mask-size:100% 100%}
 .bench-sky i {position:absolute;inset:0;opacity:0;transition:opacity .25s linear}
@@ -36,7 +37,7 @@
 .is-interactive .is-laid .bench-hint:not(#_) {opacity:1}
 .is-interactive .is-full .bench-hint:not(#_) {opacity:0}
 
-/* The clock: the reader's own time; chosen, the hours run as they like, and
+/* The clock: seventeen past three; chosen, the hours run as they like, and
    the street goes from day to night with them */
 .bench-digits {position:absolute;left:11.5%;top:35.25%;width:77%;height:40%;overflow:visible}
 .bench-digits path {fill:#ff9a4c;fill-opacity:.05}
@@ -66,15 +67,26 @@
 .on-bag .b-bag {animation:bench-hold 2.6s ease-in-out .2s infinite}
 @keyframes bench-hold {0%,100% {transform:none}45% {transform:scale(.97,1.07) rotate(-.9deg)}}
 
-/* The notes, stuck in the case one after another */
+/* The bags, set down in front one after another (drawn in bench.js): each comes
+   down out of the hand, gives a little as it lands, and stands */
 .is-interactive .bench-notes {position:absolute;inset:0;z-index:5;pointer-events:none}
-main .bench-note {box-sizing:border-box;background:#fffaec;color:#33241a}
-.is-interactive .bench-note {position:absolute;padding:1.35em 1em .95em;font-size:var(--size,17px);box-shadow:0 5px 10px -4px rgba(80,52,34,.45);rotate:var(--lean,0deg);opacity:0;visibility:hidden;transform:translate(var(--fx,0),var(--fy,120px)) scale(.35) rotate(8deg);transform-origin:50% 0}
-.is-interactive .bench-note.is-on {opacity:1;visibility:visible;transform:none;transition:transform .75s cubic-bezier(.22,.9,.3,1.08) var(--wait,.5s),opacity .2s ease var(--wait,.5s),visibility 0s var(--wait,.5s)}
-.bench-note::before {content:"";position:absolute;left:50%;top:-.6em;width:4.4em;height:1.35em;translate:-50% 0;rotate:-2deg;background:rgba(236,196,110,.82);clip-path:polygon(0 0,3% 25%,0 50%,3% 75%,0 100%,100% 100%,97% 75%,100% 50%,97% 25%,100% 0)}
-html:not(.is-interactive) .bench-note::before {content:none}
+main .bench-note {box-sizing:border-box;color:#33241a}
+.is-interactive .bench-note {position:absolute;display:grid;align-items:center;padding:1.6em 1.35em 1.5em;font-size:var(--size,17px);rotate:var(--lean,0deg);opacity:0;visibility:hidden;transform-origin:50% 100%}
+.is-interactive .bench-note.is-on {will-change:transform;opacity:1;visibility:visible;animation:bag-set .78s var(--wait,.5s) both}
+@keyframes bag-set {
+  0% {opacity:0;transform:translateY(-58px) rotate(3.2deg) scale(1.07);animation-timing-function:cubic-bezier(.4,.1,.75,.7)}
+  22% {opacity:1}
+  56% {transform:none;animation-timing-function:ease-out}
+  70% {transform:scale(1.018,.968)}
+  86% {transform:scale(.996,1.008)}
+  100% {opacity:1;transform:none}
+}
+.bench-note > blockquote {position:relative;text-align:center}
+.bench-note .bag {position:absolute;left:0;width:100%;overflow:visible;filter:drop-shadow(0 4px 6px rgba(70,44,28,.26))}
+html:not(.is-interactive) .bench-note .bag {display:none}
+html:not(.is-interactive) .bench-note {background:#fffaec}
 .bench-note blockquote {margin:0;padding:0;border:0}
-main .bench-note blockquote p:not(#_) {margin:0;font-size:1em;font-weight:800;line-height:1.55;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere;text-wrap:pretty;color:#1d120b}
+main .bench-note blockquote p:not(#_) {margin:0;font-size:1em;font-weight:800;line-height:1.55;letter-spacing:-.025em;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;color:#170d07}
 main .bench-note blockquote p + p:not(#_) {margin-top:.45em}
 
 /* All four read: a slip under the notes says that the day can be ended */

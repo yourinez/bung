@@ -225,9 +225,9 @@ const familyScene = familyQuotes?.closest('.family-scene');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 // The sticky stage releases when the IMF fade ends, as the article takes over.
-// The stage stays pinned this much longer (in screens) while the account
-// rises over it, so the text can climb at about half the scroll speed.
-const STORY_HOLD = 1.3;
+// It stays pinned this much longer (in screens) while the account, risen over
+// it at the page's own pace, stands still to be read (.account-hold).
+const STORY_HOLD = .9;
 const accountRise = document.querySelector('.account-rise');
 accountRise.parentElement.style.setProperty('--story-hold', `${STORY_HOLD * 100}svh`);
 intro.style.setProperty('--intro-height', `${(collapseStart + crisisFadeEnd + 1 + STORY_HOLD) * 100}svh`);
@@ -276,7 +276,7 @@ const pencil = (() => {
   cv.setAttribute('aria-hidden','true');
   host.append(cv);
   const ctx = cv.getContext('2d');
-  let frames = null, geo = null, building = false, on = false, raf = 0, last = 0, started = 0;
+  let frames = null, geo = null, building = false, stale = false, on = false, raf = 0, last = 0, started = 0;
 
   const hash = (x, y, s=0) => {const v = Math.sin(x*127.1 + y*311.7 + s*74.7)*43758.5453; return v - Math.floor(v);};
   const vnoise = (x, y, s=0) => {
@@ -288,6 +288,8 @@ const pencil = (() => {
   const sstep = (a, b, x) => {const t = Math.min(1, Math.max(0, (x-a)/(b-a))); return t*t*(3-2*t);};
 
   function measure() {
+  voiceInks.forEach(f => {f.size = 0;});
+  quotes.forEach(({node}) => {node.away = false;});
     const cs = getComputedStyle(host);
     const size = parseFloat(cs.fontSize);
     const pad = Math.round(size*.3);
@@ -323,14 +325,19 @@ const pencil = (() => {
   }
 
   const MUD = [146,78,14], BEAN = [122,56,14], OCHRE = [188,112,16], INK = [84,44,12];
-  function makeFrame(g, A, k) {
+  // Worked out a few milliseconds at a time: in one go each of these stops
+  // the page for a sixth of a second, in the middle of the scroll.
+  async function makeFrame(g, A, k) {
     const f = document.createElement('canvas');
     f.width = g.W; f.height = g.H;
     const c = f.getContext('2d');
     const img = c.createImageData(g.W, g.H), d = img.data;
     const u = g.size*g.scale;
     const es = u*.045, ang = -.07, ca = Math.cos(ang), sa = Math.sin(ang);
-    for (let y = 0; y < g.H; y++) for (let x = 0; x < g.W; x++) {
+    let until = performance.now() + 4;
+    for (let y = 0; y < g.H; y++) {
+      if (performance.now() > until) {await new Promise(requestAnimationFrame); until = performance.now() + 4;}
+      for (let x = 0; x < g.W; x++) {
       const i = y*g.W + x, a = A[i];
       if (a < .03) continue;
       // A tidy edge, only a little uneven; it shifts very slightly between states.
@@ -360,6 +367,7 @@ const pencil = (() => {
         d[o+ch] = v;
       }
       d[o+3] = alpha*255;
+      }
     }
     c.putImageData(img, 0, 0);
     return f;
@@ -368,7 +376,7 @@ const pencil = (() => {
   function paint(now) {
     if (!frames) return;
     ctx.clearRect(0, 0, geo.W, geo.H);
-    if (reducedMotion.matches) {ctx.drawImage(frames[0], 0, 0); return;}
+    if (building || reducedMotion.matches) {ctx.drawImage(frames[0], 0, 0); return;}
     // An even, slow passage between states; 'lighter' on an empty canvas
     // gives the exact mix of the two, with no dip in between.
     const t = Math.max(0, now - started)/HOLD;
@@ -393,12 +401,15 @@ const pencil = (() => {
     cv.style.width = `${g.w + g.pad*2}px`; cv.style.height = `${g.h + g.pad*2}px`;
     const A = glyphAlpha(g);
     geo = g;
+    stale = false;
     const made = [];
     for (let k = 0; k < (reducedMotion.matches ? 1 : FRAMES); k++) {
-      made.push(makeFrame(g, A, k));
-      await new Promise(r => setTimeout(r, 0));
+      made.push(await makeFrame(g, A, k));
+      // The page was resized meanwhile: once more, at the new size.
+      if (stale) {frames = null; building = false; build(); return;}
+      // The first state stands still until the others are there.
+      if (!k) {frames = made; if (on) paint(performance.now());}
     }
-    frames = made;
     started = performance.now();
     building = false;
     paint(performance.now());
@@ -411,6 +422,7 @@ const pencil = (() => {
   }
 
   return {
+    prepare() {if (!frames && !building) build();},
     show(visible) {
       if (visible && !frames && !building) build();
       if (visible === on) return;
@@ -421,6 +433,7 @@ const pencil = (() => {
     },
     invalidate() {
       frames = null;
+      stale = true;
       if (on) build();
     }
   };
@@ -528,7 +541,7 @@ function makeTraces(cv) {
       float sA = stain*(1. - skip*.65);
       vec3 pc = mix(base, pig, sA);
       // Painted in: pigment appears in patches and thickens into the shape.
-      float laidM = clamp((4.*fbm(apx/95. + 3.) - 3.3 + 3.6*uLaid)*3., 0., 1.);
+      float laidM = clamp(2.2*fbm(apx/95. + 3.) - 2. + 3.1*uLaid, 0., 1.);
       aP *= uLaid >= 1. ? 1. : laidM;
       // The same slight wear along the outline as the other pastries.
       float band = (1. - smoothstep(.55, .98, bE.a))*step(.01, o0.a);
@@ -593,7 +606,7 @@ function makeTraces(cv) {
   const loc = g.getAttribLocation(pr, 'p');
   g.enableVertexAttribArray(loc);
   g.vertexAttribPointer(loc, 2, g.FLOAT, false, 0, 0);
-  const u = n => g.getUniformLocation(pr, n);
+  const at = {}, u = n => at[n] ??= g.getUniformLocation(pr, n);
   const tex = g.createTexture();
   let uploaded = null, state = null, raf = 0, on = false, lastTick = -1;
   function upload(atlas) {
@@ -656,6 +669,12 @@ function makeTraces(cv) {
     raf = requestAnimationFrame(loop);
   }
   return {
+    // Sent to the card and drawn once unseen, so nothing stalls on the way in.
+    warm(s) {
+      if (state) return;
+      upload(s.atlas);
+      state = s; draw(0); state = null;
+    },
     // Returns whether the field has taken over from the pastry canvas.
     set(s) {
       if (!s) {
@@ -700,8 +719,8 @@ function paintIn(i, laid, calm = 1) {
     svg.style.position = 'absolute';
     svg.innerHTML = `<filter id="paint-${i}" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
       <feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="4" seed="${i*7+3}" result="n"/>
-      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4 0 0 0 -3" result="m"/>
-      <feComponentTransfer in="m" result="mask"><feFuncA type="linear" slope="3" intercept="0"/></feComponentTransfer>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.83 0 0 0 -1.67" result="m"/>
+      <feComponentTransfer in="m" result="mask"><feFuncA type="linear" slope="1.2" intercept="0"/></feComponentTransfer>
       <feComposite in="SourceGraphic" in2="mask" operator="in" result="laid"/>
       <feTurbulence type="fractalNoise" baseFrequency=".02 .026" numOctaves="2" seed="1" result="b"/>
       <feDisplacementMap in="laid" in2="b" scale="2" xChannelSelector="R" yChannelSelector="G" result="d"/>
@@ -736,12 +755,12 @@ function paintIn(i, laid, calm = 1) {
   const key = laid >= 1 ? 999 : Math.round(laid*400);
   if (key !== f.last) {
     f.last = key;
-    const cut = laid >= 1 ? 5 : -3.3 + laid*3.6;
-    f.matrix.setAttribute('values', `0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  4 0 0 0 ${cut.toFixed(3)}`);
+    const cut = laid >= 1 ? 5 : -1.67 + laid*2.58;
+    f.matrix.setAttribute('values', `0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.83 0 0 0 ${cut.toFixed(3)}`);
   }
   return `paint-${i}`;
 }
-let boilTimer = 0;
+let boilTimer = 0, tracesWarm = false;
 const questionGrain = window.makeQuestionGrain?.(stage, question);
 
 // Ink bleed filter for the growing word. Fine noise pushes the outline about
@@ -826,7 +845,8 @@ const voiceInks = quotes.map(({node}, i) => {
 function voiceInk(i, amount) {
   if (amount < .004) return '';
   const f = voiceInks[i];
-  const size = parseFloat(getComputedStyle(f.inner).fontSize) || 40;
+  // Only the lead phrase changes its size, so the others are measured once.
+  const size = i && f.size || (f.size = parseFloat(getComputedStyle(f.inner).fontSize) || 40);
   const key = `${Math.round(amount*200)}/${Math.round(size)}`;
   if (key !== f.last) {
     f.last = key;
@@ -845,10 +865,10 @@ function inkBleed(leadAmount, wordAmount, glitching, leadVoice = '') {
   // The lead word hands over from the voices' rounded ink to its own seep.
   const inks = [];
   if (leadVoice) inks.push(leadVoice);
-  if (setInk(leadInk, leadAmount, parseFloat(getComputedStyle(leadWord).fontSize) || 40)) inks.push('url(#ink-bleed-lead)');
+  if (setInk(leadInk, leadAmount, leadAmount < .002 ? 40 : parseFloat(getComputedStyle(leadWord).fontSize) || 40)) inks.push('url(#ink-bleed-lead)');
   if (inks.length) inner.style.setProperty('--ink', inks.join(' '));
   else inner.style.removeProperty('--ink');
-  const on = setInk(wordInk, wordAmount, parseFloat(getComputedStyle(word).fontSize) || 40);
+  const on = setInk(wordInk, wordAmount, wordAmount < .002 ? 40 : parseFloat(getComputedStyle(word).fontSize) || 40);
   word.style.filter = on ? 'url(#ink-bleed-word) contrast(calc(1 + var(--noise) * .24))' : '';
   // The slice glitch clips each word to its box, which would cut the seep
   // off at the edges; it is lifted whenever the glitch is not running.
@@ -875,7 +895,7 @@ const bObservationFigure = document.querySelector('.b-observation-figure');
 
 // Each pastry canvas draws one photograph. Geometry is worked out per photo,
 // so any of the pastries can become the one the camera moves into.
-const PASTRY_PHOTOS = ['images/fishw-1.png','images/fishw-2.png','images/fishw-3.png','images/fishw-4.png'];
+const PASTRY_PHOTOS = ['images/fishw-1.webp','images/fishw-2.webp','images/fishw-3.webp','images/fishw-4.webp'];
 // Edge softness (canvas px) once fully dark, so the outline doesn't cut text.
 const softEdge = 18;
 const photos = new Map();
@@ -1006,8 +1026,8 @@ function loadPair(back, front) {
   }).catch(() => {});
   return entry;
 }
-setSurfacePhoto(canvas, 'images/fishw-1.png');
-if (portraitB) setSurfacePhoto(portraitB, 'images/fishw-4.png');
+setSurfacePhoto(canvas, 'images/fishw-1.webp');
+if (portraitB) setSurfacePhoto(portraitB, 'images/fishw-4.webp');
 
 // On the 1부 title the reader may pick any pastry; the camera then moves
 // into that one. Picking swaps it with A's pastry canvas (photo and place),
@@ -1169,7 +1189,6 @@ function render() {
   }
   previousViewHeight = viewHeight;
   previousTravel = travelled;
-  renderAccountRise();
   if (familyScene) renderFamilyQuotes();
   if (bOpening && bObservationQuote) renderBQuotes();
   // Hide the opening's painted night as soon as the intro is well past it,
@@ -1222,6 +1241,10 @@ function render() {
   quotes.forEach(({node, context, units}, i) => {
     const start = i * .122;
     const exit = i === 0 ? 1 : 1 - ramp(p, .491, .537);
+    // Gone and put away: nothing about it changes any more.
+    const away = i > 0 && p > .62;
+    if (away && node.away) return;
+    node.away = away;
     // The whole sentence is said first; then everything but the phrase that
     // stayed with the speaker drifts out of focus and is gone.
     const recede = ramp(p, start + .05, start + .105);
@@ -1279,7 +1302,7 @@ function render() {
   // Once the screen has gone black the heading above it goes too.
   reveal(question, swap * (1 - ramp(p, .95, .978)));
   // The rest of the question gathers out of crumbs of the word (question-grain.js).
-  const asked = questionGrain && !reducedMotion.matches ? questionGrain((p-.7)/.095) : surround;
+  const asked = questionGrain && !reducedMotion.matches ? questionGrain((p-.7)/.095, p > .45) : surround;
   reveal(document.querySelector(".part"), asked * (1-ramp(p,.872,.9)));
   reveal(prefix, asked);
   reveal(suffix, asked);
@@ -1290,6 +1313,7 @@ function render() {
   // becomes a coloured-pencil drawing that keeps being redrawn by hand.
   const pencilIn = ramp(p, .722, .764) * (1 - ramp(continuation, .03, .2));
   question.style.setProperty('--pencil', pencilIn);
+  if (p > .6 && p < .9) pencil.prepare();
   pencil.show(pencilIn > 0);
   // The marks around the word reach past its box, so it is not clipped.
   if (pencilIn > 0) word.style.clipPath = 'none';
@@ -1361,6 +1385,10 @@ function render() {
   // painted onto the title page to dissolving into the dark: one picture,
   // never swapped for another. The canvas only keeps its place and size.
   const photo = surfaces.get(canvas);
+  if (traces && !tracesWarm && photo?.ready && p > .45 && p < .7) {
+    tracesWarm = true;
+    (window.requestIdleCallback||setTimeout)(() => traces.warm({el:canvas,atlas:photo.atlas,off:[photo.source.x,photo.source.y],prog:.1,laid:.5,boil:0,opacity:0}));
+  }
   if (traces && photo?.ready && chosenOpacity > 0) {
     const pan = ramp(morph,0,.7);
     traces.set({
@@ -1442,20 +1470,6 @@ function render() {
   }
   if (static_) requestRender();
 
-}
-
-// The first account text is held back against the scroll: it slows most in
-// the middle of the screen, and is level with the page again by the time the
-// stage lets go, so the two leave together.
-const heldByScroll = CSS.supports('animation-timeline:--account');
-function renderAccountRise() {
-  // style.css does it. After a jump of the page the browser looks at the scroll
-  // again only with the next frame, so one is asked for.
-  if (heldByScroll) {requestAnimationFrame(() => {}); return;}
-  const view = stage.offsetHeight;
-  const u = clamp((view - accountRise.parentElement.getBoundingClientRect().top) / (view*(.94 + STORY_HOLD)));
-  const held = .5*u + .5*u*u*(3 - 2*u);
-  accountRise.style.transform = `translateY(${(held*STORY_HOLD*view).toFixed(1)}px)`;
 }
 
 // Transfer the existing scene between sticky stages, so the pattern uses the
@@ -1558,7 +1572,7 @@ function renderBQuotes() {
 // B's is the pastry above A's: the camera goes up to it. On the title it lies
 // below the page; while A's still fills the screen, with all others out of
 // sight, the two trade places and pictures, and trade back on the way up.
-const B_PHOTO = 'images/fishw-4.png';
+const B_PHOTO = 'images/fishw-4.webp';
 let aboveA = null;
 function placeB(slotA) {
   if (!aboveA) {
@@ -1599,8 +1613,9 @@ function renderSecondIntro() {
   // together, in the same order, so they layer as they did above.
   if (field.parentElement !== secondStage) secondStage.prepend(field, traceField, profile);
   const travel = -top/height;
-  const pullback = ramp(travel,0,1.05);
-  const pan = ramp(travel,1.16,2.42);
+  // The page is light again behind the grains before the first of them let go.
+  const pullback = ramp(travel,0,.25);
+  const pan = ramp(travel,1.36,2.45);
   const morph = ramp(travel,2.48,3.45);
   const fill = ramp(travel,4.10,5.15);
   const slotA = fish.find(item => item.selected);
@@ -1618,7 +1633,7 @@ function renderSecondIntro() {
     // in front of or beside B's growing silhouette.
     // While A's dark pastry still fills the screen every other pastry,
     // B's included, stays hidden; they return only as its crust comes back.
-    const back = ramp(travel,1.30,1.95);
+    const back = ramp(travel,1,1.55);
     node.style.opacity = node === portraitB ? back : node === canvas ? (1-.62*pan)*(1-ramp(travel,2.48,3.0)) : back*(1-.62*pan)*(1-ramp(travel,2.48,3.0));
     node.style.zIndex = node === portraitB ? 3 : node === canvas ? 2 : '';
     node.style.setProperty('--shake','0px');
@@ -1627,7 +1642,9 @@ function renderSecondIntro() {
   // Once A's caption is gone the grains gather back into A's pastry, the
   // reverse of how it came apart. Then B comes apart the same way A did:
   // it moves only a little closer while its grains fill the screen.
-  const restoreA = 1-ramp(travel,1.30,1.95);
+  // It takes as long over it as it did to come apart.
+  const gathered = clamp((travel-.08)/1.45);
+  const restoreA = 1-.5*gathered-.5*ramp(gathered,0,1);
   const scatterB = Math.min(1, ramp(travel,2.48,3.4)*.82 + ramp(travel,3.4,3.9)*.18);
   canvas.style.setProperty('--box-zoom',pastryZoom(canvas,.26*restoreA,secondStage.clientWidth,1.05*height));
   portraitB.style.setProperty('--box-zoom',pastryZoom(portraitB,.26*ramp(travel,2.48,4.2),secondStage.clientWidth,1.05*height));
@@ -1728,9 +1745,8 @@ function writeRank(on, finish, calm) {
     c.span.classList.toggle('is-dry', p === 1);
   }
   const rest = since - ink.length;
-  // Some of it stays in the line while the last word comes up, and dies away
-  // with the sentence.
-  const crackle = !on || reducedMotion.matches ? 0 : Math.max(.42, 1 - ramp(rest, 0, 620))*(1 - calm);
+  // It has died away by the time the last word comes up.
+  const crackle = !on || reducedMotion.matches ? 0 : (1 - ramp(rest, -200, 420))*(1 - calm);
   if (crackle > 0) {
     if (now - ink.jolt > 65) {
       ink.jolt = now;
@@ -1738,7 +1754,7 @@ function writeRank(on, finish, calm) {
       // Mostly a fine buzz, now and then a harder tear.
       const hit = Math.random() < .2 ? .72 : .18 + Math.random()*.34;
       ink.bands.setAttribute('seed', 1 + Math.floor(Math.random()*90));
-      ink.push.setAttribute('scale', (size*.5*hit*crackle).toFixed(1));
+      ink.push.setAttribute('scale', (size*.28*hit*crackle).toFixed(1));
     }
     requestRender();
   }
@@ -1763,7 +1779,7 @@ function inkFilter(markup) {
 
 // The word arrives as wet patches that spread, run together and draw in to
 // the letters. It ends on exactly the edge that #ink-clean gives.
-const wellInk = inkFilter(`<filter id="ink-well" x="-45%" y="-45%" width="190%" height="190%" color-interpolation-filters="sRGB">
+const wellInk = inkFilter(`<filter id="ink-well" x="-70%" y="-90%" width="240%" height="280%" color-interpolation-filters="sRGB">
   <feTurbulence type="fractalNoise" baseFrequency=".022 .028" numOctaves="3" seed="8" result="paper"/>
   <feDisplacementMap data-ink="run" in="SourceGraphic" in2="paper" scale="0" xChannelSelector="R" yChannelSelector="G" result="run"/>
   <feGaussianBlur data-ink="wet" in="run" stdDeviation=".7" result="wet"/>
@@ -1976,7 +1992,7 @@ function renderChapterTransition() {
   const ink = isolate > 0 ? wetHead(exchange === 1 ? 1-.25*fit : isolate, exchange === 1 ? mix(targetSize,sentenceSize,fit) : mix(size,targetSize,centre)) : '';
   result.style.filter = exchange === 1 ? ink : '';
   // melt.js plays the change itself; the page's own words wait at rest under it.
-  const melting = !reducedMotion.matches && melt?.((travel-1.25)/.5, targetSize, travel > .2 && travel < 2.2);
+  const melting = !reducedMotion.matches && melt?.((travel-1.25)/.5, targetSize, travel > -1 && travel < 2.2);
   turnRank(morph, melting && exchange < 1 ? 0 : exchange, size, targetSize, bounds.width, ink && ink+crackling);
   // Paste or blood: a little under the word as it sets, then all round them.
   const half = sentence.getBoundingClientRect();
@@ -2076,7 +2092,7 @@ render();
 
   // The grain steps back while there is text to read, and over the
   // photograph it is fainter still and turns over slowly.
-  const texts = document.querySelectorAll('.account-rise,.family-follow,.b-story-copy,.b-observation-notes,.place-copy');
+  const texts = document.querySelectorAll('.account-hold,.family-follow,.b-story-copy,.b-observation-notes,.place-copy');
   const photo = document.querySelector('.b-story');
   const shown = (node, view) => {
     const box = node.getBoundingClientRect();
@@ -2110,6 +2126,12 @@ render();
       else above = Math.max(above, Math.min(view, box.bottom - (scene === mapScene ? 0 : 2)));
     }
     paper.style.clipPath = above + below >= view - 3 ? 'inset(100% 0 0 0)' : above || below ? `inset(${snap(above)}px 0 ${snap(below)}px 0)` : '';
+    // Into the price signs there is no edge at all: the layer thins out over the
+    // end of the text as that text's own grain comes in (.day-reading::after).
+    // Cut off there, it left a hairline whenever the page stood between two pixels.
+    const join = priceScene ? priceScene.getBoundingClientRect().top + 2 : -1;
+    const thin = join > 0 && join < view + 160 ? `linear-gradient(#000 ${(join - 160).toFixed(1)}px,transparent ${join.toFixed(1)}px)` : '';
+    if (paper.style.maskImage !== thin) paper.style.maskImage = thin;
     // Nothing flickers over the phone and what people say around it.
     const map = mapScene && mapScene.getBoundingClientRect();
     const phone = map && map.bottom > 0 ? ramp(-map.top/view, 3.3, 4) : 0;

@@ -148,8 +148,15 @@ function tune(){
  tv.day=day;
  if(t!==(tv.on?TV_LONG:0))tv.frame=requestAnimationFrame(tune);
 }
-setSurfacePhoto(document.querySelector('.witness .c-portrait'),['images/fishw-2.png','images/fishw-3.png']);
+setSurfacePhoto(document.querySelector('.witness .c-portrait'),['images/fishw-2.webp','images/fishw-3.webp']);
 const grains=makeTraces(document.querySelector('.c-grain'));
+// The picture goes to the graphics card in a quiet moment, well before its turn.
+(function warm(tries){
+ const portrait=document.querySelector('.witness .c-portrait'),photo=surfaces.get(portrait);
+ if(!grains||!tries)return;
+ if(!photo?.ready){setTimeout(warm,400,tries-1);return}
+ (window.requestIdleCallback||setTimeout)(()=>grains.warm({el:portrait,atlas:photo.atlas,size:photo.size,end:UMBER,off:[photo.source.x,photo.source.y],prog:.1,laid:.5,boil:0,opacity:0}));
+})(50);
 const chat=document.querySelector('.messages');
 for(const [speaker,text] of placeReport.chat){const p=document.createElement('p');p.className=speaker+(chat.lastElementChild?.classList.contains(speaker)?'':' first');p.textContent=text;chat.append(p)}
 // A bubble whose words have wrapped is as wide as its longest line, no wider.
@@ -243,7 +250,7 @@ function render(){
  // As in part one: the pastry is painted onto the page, trembles there, then
  // comes apart into grains that fill the screen. Counted in screens.
  const portrait=pin.querySelector('.c-portrait'),s=-r.top/innerHeight;
- const laid=ramp(s,0,.42),melt=ramp(s,.7,1.62)*.82+ramp(s,1.62,2.05)*.18;
+ const laid=ramp(s,-.12,.5),melt=ramp(s,.7,1.62)*.82+ramp(s,1.62,2.05)*.18;
  const photo=surfaces.get(portrait),night=UMBER;
  // The article's own ground as it arrives, then the warm paper of part one.
  const paper=PAGE.map((v,i)=>v+(PAPER[i]-v)*ramp(s,0,.4));

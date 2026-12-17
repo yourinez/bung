@@ -143,25 +143,26 @@ void main(){
     for (const node of [old,next]) {node.style.visibility = 'hidden';node.style.filter = 'none';stage.append(node);}
     const base = stage.getBoundingClientRect(), range = document.createRange();
     const bw = Math.ceil(size*4.4), bh = Math.ceil(size*2.6);
-    const w = Math.ceil(bw*sheet), h = Math.ceil(bh*sheet), data = new Uint8Array(w*h*4);
+    const page = document.createElement('canvas'), pen = page.getContext('2d');
+    page.width = Math.ceil(bw*sheet);page.height = Math.ceil(bh*sheet);
+    pen.fillRect(0,0,page.width,page.height);
+    pen.scale(sheet,sheet);pen.globalCompositeOperation = 'lighter';
     [old.firstChild.firstChild,next.firstChild].forEach((text,c) => {
-      const page = document.createElement('canvas');
-      page.width = w;page.height = h;
-      const pen = page.getContext('2d',{willReadFrequently:true}), style = getComputedStyle(text.parentElement);
-      pen.scale(sheet,sheet);
+      const style = getComputedStyle(text.parentElement);
       pen.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      pen.fillStyle = c ? '#0f0' : '#f00';
       for (let i = 0; i < text.length; i++) {
         range.setStart(text,i);range.setEnd(text,i+1);
         const r = range.getBoundingClientRect();
         pen.fillText(text.data[i],r.left-base.left-W/2+bw/2,r.top-base.top-H/2+bh/2+pen.measureText(text.data[i]).fontBoundingBoxAscent);
       }
-      const px = pen.getImageData(0,0,w,h).data;
-      // Upside down, as the card counts from the bottom.
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) data[((h-1-y)*w+x)*4+c] = px[(y*w+x)*4+3];
     });
     old.remove();next.remove();
     gl.bindTexture(gl.TEXTURE_2D,kit.words);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,data);
+    // Upside down, as the card counts from the bottom.
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,page);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
     gl.generateMipmap(gl.TEXTURE_2D);
     const dpr = Math.min(1.5,devicePixelRatio||1);
     canvas.width = Math.round(W*dpr);canvas.height = Math.round(H*dpr);
@@ -212,7 +213,7 @@ void main(){
   document.fonts.ready.then(()=>{cut = null;});
   // x runs from -.09 (the old word at rest) to 1.1 (the new one).
   const FROM = -.09, TO = 1.1;
-  let goal = FROM, x = FROM, frame = 0, last = 0, flow = 0;
+  let goal = FROM, x = FROM, frame = 0, last = 0, flow = 0, type = 0;
   function hide() {
     cancelAnimationFrame(frame);frame = 0;
     canvas.style.visibility = 'hidden';stage.classList.remove('is-melting');
@@ -225,6 +226,10 @@ void main(){
     if (Math.abs(goal-x) < .0005) x = goal;
     flow += dt/1000*(.55+.75*Math.sin(clamp(x)*Math.PI));
     if (x <= FROM || x >= TO) {hide();return;}
+    // The type is thrown away when the fonts arrive or the card comes back,
+    // which can be in the middle of this.
+    if (!kit) {hide();return;}
+    if (!cut) setType(type);
     const seen = Math.min(ramp(x,FROM,0),1-ramp(x,1,TO));
     draw(x,flow);
     canvas.style.visibility = 'visible';canvas.style.opacity = seen;
@@ -234,6 +239,7 @@ void main(){
   // Returns false when the card cannot do it and the filters have to.
   return (at, size, near) => {
     if (!kit) return false;
+    type = size;
     // Everything is made ready a little ahead, so nothing stalls on the way in.
     if (near && (!cut || cut.size !== size || cut.W !== stage.clientWidth || cut.H !== stage.clientHeight)) {setType(size);draw(.5,flow);}
     goal = Math.max(FROM,Math.min(TO,at));

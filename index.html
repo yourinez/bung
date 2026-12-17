@@ -5,13 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="붕어빵 틀 앞에 선 사람들의 말에서 시작하는 이야기.">
 <title>붕어빵 틀 앞에 서게 된 사람들</title>
-<link rel="stylesheet" href="style.css?v=1324a">
-<link rel="stylesheet" href="article-type.css?v=1324a">
-<link rel="stylesheet" href="bookends.css?v=1324a">
-<link rel="stylesheet" href="opening.css?v=1324a">
-<script src="opening.js?v=1324a" defer></script>
-<script src="people.js?v=1324a" defer></script><script src="night.js?v=1324a" defer></script><script src="money.js?v=1324a" defer></script><script src="bookends.js?v=1324a" defer></script><script src="title-grain.js?v=1324a" defer></script>
-<script src="stain.js?v=1324a" defer></script><script src="melt.js?v=1324a" defer></script><script src="question-grain.js?v=1324a" defer></script><script src="script.js?v=1324a" defer></script><script src="freedom.js?v=1324a" defer></script>
+<link rel="stylesheet" href="style.css?v=1331c">
+<link rel="stylesheet" href="article-type.css?v=1331c">
+<link rel="stylesheet" href="bookends.css?v=1331c">
+<link rel="stylesheet" href="opening.css?v=1331c">
+<link rel="stylesheet" href="comments.css?v=1331c">
+<!-- Opened from disk, the pictures come from here: tools/local-images.py -->
+<script>if(location.protocol==='file:')document.write('<script src="local-images.js"><\/script>')</script>
+<script src="opening.js?v=1331c" defer></script>
+<script src="people.js?v=1331c" defer></script><script src="night.js?v=1331c" defer></script><script src="money.js?v=1331c" defer></script><script src="bookends.js?v=1331c" defer></script><script src="title-grain.js?v=1331c" defer></script>
+<script src="stain.js?v=1331c" defer></script><script src="melt.js?v=1331c" defer></script><script src="question-grain.js?v=1331c" defer></script><script src="script.js?v=1331c" defer></script><script src="freedom.js?v=1331c" defer></script>
 </head>
 <body>
 <main>
@@ -50,10 +53,10 @@
   <span class="question-tail" aria-hidden="true">되었을까</span>
 </h1>
 <div class="fish-field" aria-hidden="true">
-  <img class="fish" data-slot="1" src="images/fishw-3.png" alt="">
-  <img class="fish" data-slot="2" src="images/fishw-2.png" alt="">
-  <img class="fish" data-slot="3" src="images/fishw-2.png" alt="">
-  <img class="fish" data-slot="4" src="images/fishw-4.png" alt="">
+  <img class="fish" data-slot="1" src="images/fishw-3.webp" alt="">
+  <img class="fish" data-slot="2" src="images/fishw-2.webp" alt="">
+  <img class="fish" data-slot="3" src="images/fishw-2.webp" alt="">
+  <img class="fish" data-slot="4" src="images/fishw-4.webp" alt="">
   <canvas class="fish fish-b-portrait" data-slot="5" width="800" height="640"></canvas>
   <canvas class="fish fish-e" data-slot="6" width="800" height="640"></canvas>
 </div>
@@ -84,10 +87,10 @@
 </div>
 </section>
 <article class="account" aria-label="외환위기 이후 A씨의 이야기">
-  <div class="account-rise">
+  <div class="account-rise"><div class="account-hold">
   <p>1997년, IMF 외환위기는 수많은 사람의 생업을 뒤흔들었다.<br>일자리를 잃거나 하던 사업을 접고 새로운 생계 수단을 찾아야 하는 사람들이 늘어났다.</p>
   <p>당시 부동산업에 종사했던 A씨 역시 외환위기를 겪었다. 이후 여러 직업을 거치며 생업을 이어갔다.</p>
-  </div>
+  </div></div>
 <svg class="ink-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
   <!-- Marker ink on soft paper: the strokes wander a little, swell into
        rounded blobs and leave a faint bleed around them. -->
@@ -155,7 +158,7 @@
 </div>
 <article class="account b-account" aria-label="B씨의 이야기">
 <div class="b-story">
-  <div class="b-story-backdrop"><img src="images/person-b.jpg" width="1204" height="1600" alt="골목에 있는 B씨의 수선집 입구. 안쪽 벽에 실타래가 걸려 있고 마네킹이 서 있다."></div>
+  <div class="b-story-backdrop"><img src="images/person-b.webp" width="1204" height="1600" alt="골목에 있는 B씨의 수선집 입구. 안쪽 벽에 실타래가 걸려 있고 마네킹이 서 있다."></div>
   <div class="b-story-copy">
     <p>약 10년간 수선 일을 해온 B씨(64). 수선집을 운영하던 B씨는 지난해 10월부터 붕어빵 장사를 시작했다.</p>
     <p>수선집 장사가 계속 기울고 있던 때, 지인이 붕어빵 장사를 권했다. 별도의 점포를 마련할 필요 없이 기존 수선집 공간을 활용할 수 있었기에 장사를 시작하기도 수월했다.</p>
@@ -198,16 +201,22 @@
 <section class="map-scene" aria-label="남한 지도와 휴대폰 지도 위의 붕어빵이 하나씩 사라지는 그림">
   <div class="map-stage">
     <canvas aria-hidden="true"></canvas><canvas class="map-air" aria-hidden="true"></canvas>
-    <ul class="map-says" aria-label="붕어빵 값에 대한 댓글">
+    <ul class="map-says" aria-label="붕어빵에 대한 댓글">
       <li>요즘 붕어빵 시세 미쳤네;;</li>
       <li>붕어빵 요즘 가격 개싸가지잖아</li>
+      <li>예전에는 천 원 들고 나가서 사 먹었는데</li>
       <li>요즘 길거리 붕어빵 이런거 파시는 분들이 많이 없어져서 옛날이 그리워..</li>
       <li>붕어빵 물가 왜이러냐</li>
+      <li>요즘은 붕어빵 파는 곳 찾는 게 일이네</li>
       <li>붕어빵이 금값이다</li>
       <li>저 초딩때는 천원에 3개였음.</li>
+      <li>작년에 있던 자리 가봤는데 없어졌더라</li>
       <li>붕세권 앱 켜고 15분 찾았는데 2마리 3천원이라 순간 내 눈을 의심했음.</li>
       <li>이제는 붕어빵도 맘 편히 못&nbsp;먹는 금어빵 시대가 왔다ㅋㅋ</li>
+      <li>가격 보고 그냥 지나쳤다…</li>
       <li>붕어빵 너무 비싸서 굳이.</li>
+      <li>붕세권 사는 사람들 진짜 부럽다</li>
+      <li>붕어빵 먹고 싶은데 어디서 파는지 모르겠음</li>
       <li>붕어빵 지도에 있는 곳 세&nbsp;군데 가봤는데 다 없어짐ㅠ</li>
     </ul>
   </div>
@@ -340,10 +349,10 @@
   </div>
 </div>
 <div class="mould-says">
-  <p class="mould-say">팥이랑 반죽 쉴까 봐 걱정이에요.</p>
-  <p class="mould-say">어떻게 해야 할지 모르겠어요.</p>
+  <p class="mould-say">팥이랑 반죽 쉴까 봐 걱정이에요…</p>
+  <p class="mould-say">어떻게 해야 할지 모르겠어요…</p>
   <p class="mould-say">솔직하게 말했으면 그냥 줬을 텐데…</p>
-  <p class="mould-say">아무 말도 없이 가버렸어요.</p>
+  <p class="mould-say">아무 말도 없이 가버렸어요…</p>
 </div>
 <p class="mould-hint">붕어빵을 하나 골라, 사장님의 이야기를 들어보세요.</p>
 <div class="mould-picks">
@@ -401,13 +410,14 @@
       <p class="dialogue-question">그럼, 붕어빵 장사를 하면서 <br class="ask-break">좋은 점은 뭐예요?</p>
       <p class="dialogue-answer">
         <span class="answer-surface" aria-hidden="true"></span>
-        <span class="answer-anchor">자유</span><span class="answer-bang">!</span><span class="answer-context"></span>
+        <span class="answer-anchor" role="img" aria-label="대답을 적는 중"><i></i><i></i><i></i></span>
       </p>
     </div>
-    <span class="freedom-live" aria-hidden="true">자유</span>
+    <span class="freedom-live" aria-hidden="true"><span>그</span><span>래</span><span>도</span><span>,</span></span>
+    <span class="freedom-dots" aria-hidden="true"><b><i></i></b><b><i></i></b><b><i></i></b></span>
     <header class="chapter-two">
       <p class="part">3부</p>
-      <h2 id="chapter-three-title"><span class="title-anchor">자유</span><span class="title-completion">로운 사장님</span></h2>
+      <h2 id="chapter-three-title"><span class="title-anchor">그래도,</span> <span class="title-completion">붕어빵</span></h2>
     </header>
 </div></section>
 <section class="bench-scene" aria-label="노점 안"><div class="bench-pin">
@@ -428,11 +438,26 @@
 <div class="bench-dusk" aria-hidden="true"></div>
 <div class="bench-end"><p>하루의 매상과 날씨에 발이 묶이는 고단한 일상이지만, 누구의 눈치도 보지 않고 자신만의 리듬으로 살아가는 자유로움은 쉽게 꺾이지 않는다.</p><p>‘붕어빵 사장님’이라는 이름 뒤에 놓인 저마다의 사연은, 오늘을 온전히 자신의 힘으로 살아가는 사람들의 이야기다.</p></div>
 </div></section>
-<link rel="stylesheet" href="map.css?v=1324a"><script src="map.js?v=1324a" defer></script>
-<link rel="stylesheet" href="place.css?v=1324a"><script src="place-report.js?v=1324a" defer></script><script src="place.js?v=1324a" defer></script>
-<script src="sales-data.js?v=1324a"></script>
-<script src="sales-outline.js?v=1324a"></script>
-<script src="steps.js?v=1324a" defer></script><script src="stall.js?v=1324a" defer></script><script src="pair.js?v=1324a" defer></script><script src="mould.js?v=1324a" defer></script><link rel="stylesheet" href="bench.css?v=1324a"><script src="bench-art.js?v=1324a" defer></script><script src="blink.js?v=1324a" defer></script><script src="bench.js?v=1324a" defer></script><script src="signs.js?v=1324a" defer></script><script src="sales.js?v=1324a" defer></script><script src="tidy.js?v=1324a" defer></script><script src="voice.js?v=1324a" defer></script>
+<section class="reader-board" aria-labelledby="reader-board-title">
+  <h2 id="reader-board-title">올겨울, <span class="keep">붕어빵 드셨나요?</span></h2>
+  <div class="note-wall">
+    <form class="note note-form">
+      <textarea aria-label="메시지" maxlength="200" rows="4" placeholder="메시지 남기기"></textarea>
+      <p class="note-status" role="status"></p>
+      <div class="note-foot">
+        <input type="text" aria-label="닉네임" maxlength="12" placeholder="닉네임" autocomplete="off" spellcheck="false">
+        <button type="submit" class="note-send" disabled>붙이기</button>
+      </div>
+    </form>
+    <ul class="note-list" aria-label="독자들이 남긴 말"></ul>
+  </div>
+  <button type="button" class="note-more" hidden>더 보기</button>
+</section>
+<link rel="stylesheet" href="map.css?v=1331c"><script src="map.js?v=1331c" defer></script>
+<link rel="stylesheet" href="place.css?v=1331c"><script src="place-report.js?v=1331c" defer></script><script src="place.js?v=1331c" defer></script>
+<script src="sales-data.js?v=1331c"></script>
+<script src="sales-outline.js?v=1331c"></script>
+<script src="steps.js?v=1331c" defer></script><script src="stall.js?v=1331c" defer></script><script src="pair.js?v=1331c" defer></script><script src="mould.js?v=1331c" defer></script><link rel="stylesheet" href="bench.css?v=1331c"><script src="bench-art.js?v=1331c" defer></script><script src="blink.js?v=1331c" defer></script><script src="bench.js?v=1331c" defer></script><script src="signs.js?v=1331c" defer></script><script src="sales.js?v=1331c" defer></script><script src="tidy.js?v=1331c" defer></script><script src="voice.js?v=1331c" defer></script><script src="comments-config.js?v=1331c" defer></script><script src="comments.js?v=1331c" defer></script>
 </main>
 </body>
 </html>
