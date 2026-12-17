@@ -45,6 +45,7 @@ const crisisGlow = document.querySelector('.crisis-glow');
 const traceField = document.querySelector('.trace-field');
 // Each label is built as two pieces cut along a ragged line down the
 // middle, so it can tear. One random corner has come a little unstuck.
+const cuts = [];
 jobs.forEach((job, index) => {
   const face = job.querySelector('.card-face');
   let seed = index*97 + 29;
@@ -97,7 +98,9 @@ jobs.forEach((job, index) => {
     piece.style.setProperty('--ty', `${dy.toFixed(1)}svh`);
     piece.style.setProperty('--tr', `${(side*(6 + rnd()*14) * (rnd() < .25 ? -1 : 1)).toFixed(1)}deg`);
   }
+  cuts[index] = {a, b, line, corner, fold:k, peel:parseFloat(job.style.getPropertyValue('--peel'))};
 });
+window.bakeLabels?.(jobs, cuts);
 // The profile and interview take 2.4 screens after the intro (was 3.5),
 // so '67세 A씨' does not hold the reader for long.
 const CONTINUATION = 2.4;
@@ -276,7 +279,7 @@ const pencil = (() => {
   cv.setAttribute('aria-hidden','true');
   host.append(cv);
   const ctx = cv.getContext('2d');
-  let soon = 0, frames = null, geo = null, building = false, stale = false, on = false, raf = 0, last = 0, started = 0;
+  let soon = 0, frames = null, geo = null, building = false, stale = false, on = false, raf = 0, last = 0, started = 0, shownAt = 0, made_ = '';
 
   const hash = (x, y, s=0) => {const v = Math.sin(x*127.1 + y*311.7 + s*74.7)*43758.5453; return v - Math.floor(v);};
   const vnoise = (x, y, s=0) => {
@@ -295,6 +298,8 @@ const pencil = (() => {
     const scale = Math.min(3, (devicePixelRatio || 1)*1.5);
     return {cs, size, pad, w, h, scale, W:Math.ceil((w+pad*2)*scale), H:Math.ceil((h+pad*2)*scale)};
   }
+
+  const sizeOf = g => [g.size, g.w, g.h, g.scale, g.cs.fontFamily, g.cs.fontWeight].join();
 
   function glyphAlpha(g) {
     const m = document.createElement('canvas');
@@ -396,6 +401,7 @@ const pencil = (() => {
     try {await document.fonts.ready;} catch {}
     const g = measure();
     if (!g.w || !g.h) {building = false; return;}
+    made_ = sizeOf(g);
     cv.width = g.W; cv.height = g.H;
     cv.style.left = `${-g.pad}px`; cv.style.top = `${-g.pad}px`;
     cv.style.width = `${g.w + g.pad*2}px`; cv.style.height = `${g.h + g.pad*2}px`;
@@ -408,7 +414,7 @@ const pencil = (() => {
       // The page was resized meanwhile: once more, at the new size.
       if (stale) {frames = null; building = false; build(); return;}
       // The first state stands still until the others are there.
-      if (!k) {frames = made; if (on) paint(performance.now());}
+      if (!k) {frames = made; shownAt = performance.now(); paint(shownAt); requestRender();}
     }
     started = performance.now();
     building = false;
@@ -422,6 +428,14 @@ const pencil = (() => {
   }
 
   return {
+    // How far the drawing may stand in for the live word: not at all until it
+    // is there, so the word itself is never missing.
+    ready() {
+      if (!frames) return 0;
+      const t = reducedMotion.matches ? 1 : Math.min(1, (performance.now() - shownAt)/320);
+      if (t < 1) requestRender();
+      return t;
+    },
     prepare() {if (!frames && !building) build();},
     show(visible) {
       if (visible && !frames && !building) build();
@@ -432,6 +446,8 @@ const pencil = (() => {
       else if (on) paint(performance.now());
     },
     invalidate() {
+      // A phone's address bar coming and going changes nothing about the word.
+      if ((frames || building) && sizeOf(measure()) === made_) return;
       frames = null;
       stale = true;
       if (on) build();
@@ -1316,7 +1332,7 @@ function render() {
   // Once the word is in the sentence and the page has turned to paper, it
   // becomes a coloured-pencil drawing that keeps being redrawn by hand.
   const pencilIn = ramp(p, .722, .764) * (1 - ramp(continuation, .03, .2));
-  question.style.setProperty('--pencil', pencilIn);
+  question.style.setProperty('--pencil', pencilIn > 0 ? pencilIn * pencil.ready() : 0);
   if (p > .6 && p < .9) pencil.prepare();
   pencil.show(pencilIn > 0);
   // The marks around the word reach past its box, so it is not clipped.
@@ -1355,7 +1371,8 @@ function render() {
     // Each pastry is painted onto the sheet: pigment marks appear here and
     // there over its shape and thicken until the whole pastry is there.
     // Once complete its edges keep shifting very slightly, as if redrawn.
-    const laid = ramp(p, .772 + i*.008, .81 + i*.008);
+    // All of them at once.
+    const laid = ramp(p, .766, .796);
     node.style.opacity = ramp(laid,0,.12) * (selected ? 1 : 1-ramp(focus,0,.6));
     node.style.clipPath = '';
     node.style.translate = '';
@@ -1441,8 +1458,14 @@ function render() {
     job.style.setProperty('--red', (shock*(1-.4*recedeLabels)).toFixed(3));
     // It arrives from right in front of the screen: large and out of
     // focus, shrinking onto the glass where it sticks.
-    job.style.setProperty('--arrive', Math.pow(1-entry,1.5).toFixed(4));
+    const arrive = Math.pow(1-entry,1.5);
+    job.style.setProperty('--arrive', arrive.toFixed(4));
     job.style.setProperty('--tear', tear);
+    // The same for the pictures (job-labels.js): sharp under soft, red, dark.
+    job.style.setProperty('--soft', ramp(arrive,.03,.3).toFixed(3));
+    job.style.setProperty('--sharp', (1-ramp(arrive,.28,.6)).toFixed(3));
+    job.style.setProperty('--soaked', shock.toFixed(3));
+    job.style.setProperty('--late', recedeLabels.toFixed(3));
   });
   reveal(screenCrack,0);
   // As IMF arrives the screen closes in: dark at the centre, red at the edges.

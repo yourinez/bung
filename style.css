@@ -1179,6 +1179,16 @@ main .bridge-dialogue p:is(.dialogue-question,.dialogue-answer),main .bridge-dia
   filter:drop-shadow(-2px 3px 3px rgba(0,0,0,.3));
 }
 .job-card .flap.tr {top:0;right:0}
+/* Once drawn as pictures (job-labels.js) a label is only moved and faded */
+.job-name {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.is-baked > .piece:not(.baked) {display:none}
+.is-interactive .job-card.is-baked {filter:none;will-change:transform,opacity}
+.baked {will-change:transform}
+.baked canvas {position:absolute;left:calc(var(--tag-w) * var(--bake-pad) * -1);top:calc(var(--tag-w) * var(--bake-pad) * -1);width:calc(100% + var(--tag-w) * var(--bake-pad) * 2);height:calc(100% + var(--tag-w) * var(--bake-pad) * 2)}
+.baked:is(.is-shade,.is-paper) {opacity:var(--sharp,1);will-change:transform,opacity}
+.baked.is-soft {opacity:var(--soft,0);will-change:opacity}
+.baked .is-red {opacity:var(--soaked,0);will-change:opacity}
+.baked .is-dark {opacity:var(--late,0);will-change:opacity}
 /* IMF soaks the labels red, as if the light in the room had changed. */
 .card-face::after {
   content:"";
@@ -1199,6 +1209,7 @@ main .bridge-dialogue p:is(.dialogue-question,.dialogue-answer),main .bridge-dia
 .crisis-glow {display:none}
 .is-interactive .crisis-glow {
   display:block;
+  will-change:opacity;
   position:absolute;
   inset:0;
   z-index:5;

@@ -17,6 +17,7 @@
   letter-spacing: -.035em;
   text-align: center;
   word-break: keep-all;
+  color: #4a2412;
 }
 .reader-board .keep {display: inline-block;}
 
